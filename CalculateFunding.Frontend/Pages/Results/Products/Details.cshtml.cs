@@ -19,9 +19,9 @@ namespace CalculateFunding.Frontend.Pages.Budgets.Results.Products
         {
             Budget = (await _apiClient.GetBudget(id))?.Content;
 
-            Product = Budget.FundingPolicies
-                .SelectMany(x => x.AllocationLines.SelectMany(y =>
-                    y.ProductFolders.SelectMany(z => z.Products).Where(p => p.Id == productId))).FirstOrDefault();
+            //Product = Budget.FundingPolicies
+            //    .SelectMany(x => x.AllocationLines.SelectMany(y =>
+            //        y.ProductFolders.SelectMany(z => z.Products).Where(p => p.Id == productId))).FirstOrDefault();
 
             var response = await _apiClient.PostPreview(new PreviewRequest
             {
@@ -40,9 +40,9 @@ namespace CalculateFunding.Frontend.Pages.Budgets.Results.Products
         {
             Budget = (await _apiClient.GetBudget(id))?.Content;
 
-            Product = Budget.FundingPolicies
-                .SelectMany(x => x.AllocationLines.SelectMany(y => y.ProductFolders.SelectMany(z => z.Products)))
-                .Skip(1).FirstOrDefault();
+            //Product = Budget.FundingPolicies
+            //    .SelectMany(x => x.AllocationLines.SelectMany(y => y.ProductFolders.SelectMany(z => z.Products)))
+            //    .Skip(1).FirstOrDefault();
 
 
             var response = await _apiClient.PostPreview(new PreviewRequest
@@ -62,7 +62,7 @@ namespace CalculateFunding.Frontend.Pages.Budgets.Results.Products
 
         public PreviewResponse Preview { get; set; }
 
-        public Budget Budget { get; set; }
+        public ApiClient.Models.Specification Budget { get; set; }
         public Product Product { get; set; }
         public List<ProviderTestResult> TestResults { get; set; }
     }
