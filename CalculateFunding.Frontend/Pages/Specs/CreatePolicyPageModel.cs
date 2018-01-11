@@ -67,6 +67,4 @@ namespace CalculateFunding.Frontend.Pages.Specs
             return Redirect($"/specs/policies?specificationId={specificationId}");
         }
     }
-
-
 }
