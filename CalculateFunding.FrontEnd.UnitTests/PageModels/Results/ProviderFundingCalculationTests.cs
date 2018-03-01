@@ -7,7 +7,7 @@
     using CalculateFunding.Frontend.Helpers;
     using CalculateFunding.Frontend.Interfaces.ApiClient;
     using CalculateFunding.Frontend.Pages.Results;
-    using Castle.Core.Logging;
+    using Serilog;
     using FluentAssertions;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.VisualStudio.TestTools.UnitTesting;
@@ -16,6 +16,7 @@
     using System.Collections.Generic;
     using System.Net;
     using System.Threading.Tasks;
+    using Microsoft.AspNetCore.Mvc.RazorPages;
 
     [TestClass]
     public class ProviderFundingCalculationTests
@@ -31,28 +32,377 @@
 
             IMapper mapper = CreateMapper();
 
-            ProviderCalcsResultsPageModel providerCalcPageModel = CreatePageModel(resultsApiClient, specsClient, mapper);
+            ILogger logger = Substitute.For<ILogger>();
 
-            ILogger logger = Substitute.For<ILogger>();           
-        
+            ProviderCalcsResultsPageModel providerCalcPageModel = CreatePageModel(resultsApiClient, specsClient, mapper, logger);
+
             // Act - Assert
             Assert.ThrowsExceptionAsync<ArgumentNullException>(async () => await providerCalcPageModel.OnGetAsync(null, string.Empty, string.Empty));
 
         }
 
         [TestMethod]
-        public async Task onGetAsync_GivenValidPeriodIdReturnsValidAcademicYearAsync()
+        public void onGetAsync_ReturnsErrorWhenAcademicYearResponseIsNull()
         {
             // Arrange
-           IResultsApiClient resultsApiClient = CreateApiClient();
+            IResultsApiClient resultsApiClient = CreateApiClient();
 
             ISpecsApiClient specsClient = CreateSpecsApiClient();
 
             IMapper mapper = CreateMapper();
 
-            ProviderCalcsResultsPageModel provideCalcPageModel = CreatePageModel(resultsApiClient, specsClient, mapper);
+            ILogger logger = CreateLogger();
 
-            Provider provider = new Provider()
+            ProviderCalcsResultsPageModel provideCalcPageModel = CreatePageModel(resultsApiClient, specsClient, mapper, logger);
+
+            Provider provider = CreateProvider();
+
+            IEnumerable<Reference> academicYears = null;
+
+            IList<SpecificationSummary> specSummary = GetSpecSummary();
+
+            IList<CalculationResultItem> calResult = GetCalcResults();
+
+            IList<AllocationLineResultItem> allocResult = GetAllocationResults();
+
+            resultsApiClient.GetProviderByProviderId(Arg.Any<string>())
+                .Returns(new ApiResponse<Provider>(HttpStatusCode.OK, provider));
+
+            ProviderResults providerResults = new ProviderResults()
+            {
+                AllocationResults = allocResult,
+                CalculationResults = calResult
+            };
+
+            var academicyears = specsClient.GetAcademicYears()
+                .Returns(new ApiResponse<IEnumerable<Reference>>(HttpStatusCode.NotFound, academicYears));
+
+            resultsApiClient.GetProviderResults(Arg.Is("2"), Arg.Is("2"))
+               .Returns(new ApiResponse<ProviderResults>(HttpStatusCode.OK, providerResults));
+
+            resultsApiClient.GetSpecifications("2")
+                .Returns(new ApiResponse<IEnumerable<SpecificationSummary>>(HttpStatusCode.OK, specSummary));
+
+            // Act
+
+            Func<Task> test = async () => await provideCalcPageModel.OnGetAsync("2", "1617", "2");
+
+            // Assert
+            test
+               .Should()
+               .ThrowExactly<System.InvalidOperationException>().WithMessage("Unable to retreive Periods: Status Code = NotFound");
+        }
+
+        [TestMethod]
+        public async Task OnGetAsync_ReturnsValidAcademicYearAsync()
+        {
+            // Arrange
+            IResultsApiClient resultsApiClient = CreateApiClient();
+
+            ISpecsApiClient specsClient = CreateSpecsApiClient();
+
+            IMapper mapper = CreateMapper();
+
+            ILogger logger = CreateLogger();
+
+            ProviderCalcsResultsPageModel provideCalcPageModel = CreatePageModel(resultsApiClient, specsClient, mapper, logger);
+
+            Provider provider = CreateProvider();
+
+            IEnumerable<Reference> academicYears = new[] { new Reference("1617", "2016-2017"), new Reference("1718", "2017-2018"), new Reference("1819", "2018-2019") };
+
+            IList<SpecificationSummary> specSummary = GetSpecSummary();
+
+            IList<CalculationResultItem> calResult = GetCalcResults();
+
+            IList<AllocationLineResultItem> allocResult = GetAllocationResults();
+
+            ProviderResults providerResults = new ProviderResults()
+            {
+                AllocationResults = allocResult,
+                CalculationResults = calResult
+            };
+
+            resultsApiClient.GetProviderByProviderId(Arg.Any<string>())
+                .Returns(new ApiResponse<Provider>(HttpStatusCode.OK, provider));
+
+            var academicyears = specsClient.GetAcademicYears()
+                .Returns(new ApiResponse<IEnumerable<Reference>>(HttpStatusCode.OK, academicYears));
+
+            resultsApiClient.GetProviderResults(Arg.Is("2"), Arg.Is("2"))
+                .Returns(new ApiResponse<ProviderResults>(HttpStatusCode.OK, providerResults));
+
+
+            resultsApiClient.GetSpecifications("2")
+                .Returns(new ApiResponse<IEnumerable<SpecificationSummary>>(HttpStatusCode.OK, specSummary));
+
+            // Act
+            IActionResult result = await provideCalcPageModel.OnGetAsync("2", "1617", "2");
+
+            // Assert
+            PageResult pageResult = result as PageResult;
+
+            pageResult.Should().NotBeNull();
+
+            provideCalcPageModel.Periods.Should().NotBeNull();
+
+        }
+
+        [TestMethod]
+        public void onGetAsync_WhenGettingProviderResponseIsNotSuccess_ThrowsException()
+        {
+            // Arrange
+            IResultsApiClient resultsApiClient = CreateApiClient();
+
+            ISpecsApiClient specsClient = CreateSpecsApiClient();
+
+            IMapper mapper = CreateMapper();
+
+            ILogger logger = CreateLogger();
+
+            ProviderCalcsResultsPageModel provideCalcPageModel = CreatePageModel(resultsApiClient, specsClient, mapper, logger);
+
+            IEnumerable<Reference> academicYears = new[] { new Reference("1617", "2016-2017"), new Reference("1718", "2017-2018"), new Reference("1819", "2018-2019") };
+
+            Provider provider = null;
+
+            IList<SpecificationSummary> specSummary = GetSpecSummary();
+
+            IList<CalculationResultItem> calResult = GetCalcResults();
+
+            IList<AllocationLineResultItem> allocResult = GetAllocationResults();
+
+            ProviderResults providerResults = new ProviderResults()
+            {
+                AllocationResults = allocResult,
+                CalculationResults = calResult
+            };
+
+            resultsApiClient.GetProviderByProviderId(Arg.Any<string>())
+                .Returns(new ApiResponse<Provider>(HttpStatusCode.NotFound, provider));
+
+            var academicyears = specsClient.GetAcademicYears()
+                .Returns(new ApiResponse<IEnumerable<Reference>>(HttpStatusCode.OK, academicYears));
+
+            resultsApiClient.GetProviderResults(Arg.Is("2"), Arg.Is("2"))
+                .Returns(new ApiResponse<ProviderResults>(HttpStatusCode.OK, providerResults));
+
+            resultsApiClient.GetSpecifications("2")
+                .Returns(new ApiResponse<IEnumerable<SpecificationSummary>>(HttpStatusCode.OK, specSummary));
+
+            // Act
+            Func<Task> test = async () => await provideCalcPageModel.OnGetAsync("2", "1617", "2");
+
+            // Assert
+            test
+            .Should()
+            .ThrowExactly<System.InvalidOperationException>().WithMessage("Unable to retreive Provider information: Status Code = NotFound");
+
+        }
+
+        [TestMethod]
+        public async Task onGetAsync_WhenGettingProviderResponseIsSuccess_PopulatesProviderDetails()
+        {
+            // Arrange
+            IResultsApiClient resultsApiClient = CreateApiClient();
+
+            ISpecsApiClient specsClient = CreateSpecsApiClient();
+
+            IMapper mapper = CreateMapper();
+
+            ILogger logger = CreateLogger();
+
+            ProviderCalcsResultsPageModel provideCalcPageModel = CreatePageModel(resultsApiClient, specsClient, mapper, logger);
+
+            IEnumerable<Reference> academicYears = new[] { new Reference("1617", "2016-2017"), new Reference("1718", "2017-2018"), new Reference("1819", "2018-2019") };
+
+            Provider provider = CreateProvider();
+
+            IList<SpecificationSummary> specSummary = GetSpecSummary();
+
+            IList<CalculationResultItem> calResult = GetCalcResults();
+
+            IList<AllocationLineResultItem> allocResult = GetAllocationResults();
+
+            ProviderResults providerResults = new ProviderResults()
+            {
+                AllocationResults = allocResult,
+                CalculationResults = calResult
+            };
+
+            resultsApiClient.GetProviderByProviderId(Arg.Any<string>())
+                .Returns(new ApiResponse<Provider>(HttpStatusCode.OK, provider));
+
+            var academicyears = specsClient.GetAcademicYears()
+                .Returns(new ApiResponse<IEnumerable<Reference>>(HttpStatusCode.OK, academicYears));
+
+            resultsApiClient.GetProviderResults(Arg.Is("2"), Arg.Is("2"))
+                .Returns(new ApiResponse<ProviderResults>(HttpStatusCode.OK, providerResults));
+
+            resultsApiClient.GetSpecifications("2")
+            .Returns(new ApiResponse<IEnumerable<SpecificationSummary>>(HttpStatusCode.OK, specSummary));
+
+            // Act
+            IActionResult result = await provideCalcPageModel.OnGetAsync("2", "1617", "2");
+
+            // Assert
+            provideCalcPageModel.ViewModel.Should().NotBeNull();
+            provideCalcPageModel.ViewModel.Upin.Should().Be(234234);
+            provideCalcPageModel.ViewModel.Ukprn.Should().Be(345345);
+            provideCalcPageModel.ViewModel.Urn.Should().Be(2234);
+            provideCalcPageModel.ViewModel.ProviderType.Should().Be("Academy");
+        }
+
+        [TestMethod]
+        public async Task onGetAsync_WhenGettingProviderResultsIsSuccess_CalculationDetails_Populated()
+        {
+            // Arrange
+            IResultsApiClient resultsApiClient = CreateApiClient();
+
+            ISpecsApiClient specsClient = CreateSpecsApiClient();
+
+            IMapper mapper = CreateMapper();
+
+            ILogger logger = CreateLogger();
+
+            ProviderCalcsResultsPageModel provideCalcPageModel = CreatePageModel(resultsApiClient, specsClient, mapper, logger);
+
+            IEnumerable<Reference> academicYears = new[] { new Reference("1617", "2016-2017"), new Reference("1718", "2017-2018"), new Reference("1819", "2018-2019") };
+
+            Provider provider = CreateProvider();
+
+            IList<SpecificationSummary> specSummary = GetSpecSummary();
+
+            IList<CalculationResultItem> calResult = GetCalcResults();
+
+            IList<AllocationLineResultItem> allocResult = GetAllocationResults();
+
+            ProviderResults providerResults = new ProviderResults()
+            {
+                AllocationResults = allocResult,
+                CalculationResults = calResult
+            };
+
+            resultsApiClient.GetProviderByProviderId(Arg.Any<string>())
+                .Returns(new ApiResponse<Provider>(HttpStatusCode.OK, provider));
+
+            var academicyears = specsClient.GetAcademicYears()
+                .Returns(new ApiResponse<IEnumerable<Reference>>(HttpStatusCode.OK, academicYears));
+
+            resultsApiClient.GetProviderResults(Arg.Is("2"), Arg.Is("2"))
+                .Returns(new ApiResponse<ProviderResults>(HttpStatusCode.OK, providerResults));
+
+            resultsApiClient.GetSpecifications("2")
+                .Returns(new ApiResponse<IEnumerable<SpecificationSummary>>(HttpStatusCode.OK, specSummary));
+
+            // Act
+            IActionResult result = await provideCalcPageModel.OnGetAsync("2", "1617", "2");
+
+            // Assert
+            provideCalcPageModel.ViewModel.CalculationItems.Should().HaveSameCount(calResult);
+
+        }
+
+        [TestMethod]
+        public async Task onGetAsync_WhenGettingProviderResultsIsNotSuccess_CalculationDetails_NotPopulated()
+        {
+            // Arrange
+            IResultsApiClient resultsApiClient = CreateApiClient();
+
+            ISpecsApiClient specsClient = CreateSpecsApiClient();
+
+            IMapper mapper = CreateMapper();
+
+            ILogger logger = CreateLogger();
+
+            ProviderCalcsResultsPageModel provideCalcPageModel = CreatePageModel(resultsApiClient, specsClient, mapper, logger);
+
+            IEnumerable<Reference> academicYears = new[] { new Reference("1617", "2016-2017"), new Reference("1718", "2017-2018"), new Reference("1819", "2018-2019") };
+
+            Provider provider = CreateProvider();
+
+            IList<SpecificationSummary> specSummary = GetSpecSummary();
+
+            IList<CalculationResultItem> calResult = GetCalcResults();
+
+            IList<AllocationLineResultItem> allocResult = GetAllocationResults();
+
+            ProviderResults providerResults = null;
+
+            resultsApiClient.GetProviderByProviderId(Arg.Any<string>())
+                .Returns(new ApiResponse<Provider>(HttpStatusCode.OK, provider));
+
+            var academicyears = specsClient.GetAcademicYears()
+                .Returns(new ApiResponse<IEnumerable<Reference>>(HttpStatusCode.OK, academicYears));
+
+            resultsApiClient.GetProviderResults(Arg.Is("2"), Arg.Is("2"))
+                .Returns(new ApiResponse<ProviderResults>(HttpStatusCode.NoContent, providerResults));
+
+            resultsApiClient.GetSpecifications("2")
+                .Returns(new ApiResponse<IEnumerable<SpecificationSummary>>(HttpStatusCode.OK, specSummary));
+
+            // Act
+            IActionResult result = await provideCalcPageModel.OnGetAsync("2", "1617", "2");
+
+            // Assert
+            PageResult pageResult = result as PageResult;
+            pageResult.Should().NotBeNull();
+            provideCalcPageModel.ViewModel.AllocationLineItems.Should().HaveCount(0);
+            provideCalcPageModel.ViewModel.CalculationItems.Should().HaveCount(0);
+        }
+
+
+        [TestMethod]
+        public void onGetAsync_WhenGettingSpecificationSummaryIsNotSuccess_ThrowsError()
+        {
+            // Arrange
+            IResultsApiClient resultsApiClient = CreateApiClient();
+
+            ISpecsApiClient specsClient = CreateSpecsApiClient();
+
+            IMapper mapper = CreateMapper();
+
+            ILogger logger = CreateLogger();
+
+            ProviderCalcsResultsPageModel provideCalcPageModel = CreatePageModel(resultsApiClient, specsClient, mapper, logger);
+
+            IEnumerable<Reference> academicYears = new[] { new Reference("1617", "2016-2017"), new Reference("1718", "2017-2018"), new Reference("1819", "2018-2019") };
+
+            Provider provider = CreateProvider();
+
+            IList<SpecificationSummary> specSummary = null;
+
+            IList<CalculationResultItem> calResult = GetCalcResults();
+
+            IList<AllocationLineResultItem> allocResult = GetAllocationResults();
+
+            ProviderResults providerResults = null;
+
+            resultsApiClient.GetProviderByProviderId(Arg.Any<string>())
+                .Returns(new ApiResponse<Provider>(HttpStatusCode.OK, provider));
+
+            var academicyears = specsClient.GetAcademicYears()
+                .Returns(new ApiResponse<IEnumerable<Reference>>(HttpStatusCode.OK, academicYears));
+
+            resultsApiClient.GetProviderResults(Arg.Is("2"), Arg.Is("2"))
+                .Returns(new ApiResponse<ProviderResults>(HttpStatusCode.NoContent, providerResults));
+
+            resultsApiClient.GetSpecifications("2")
+                .Returns(new ApiResponse<IEnumerable<SpecificationSummary>>(HttpStatusCode.OK, specSummary));
+
+           
+            // Act
+            Func<Task> test = async () => await provideCalcPageModel.OnGetAsync("2", "1617", "2");
+
+            // Assert
+            test
+            .Should()
+            .ThrowExactly<System.ArgumentNullException>();        
+        }
+
+        private Provider CreateProvider()
+        {
+            return new Provider()
             {
                 ProviderType = "Academy",
                 ProviderSubtype = "Academy",
@@ -60,30 +410,29 @@
                 UPIN = 234234,
                 UKPRN = 345345,
                 URN = 2234,
-                DateOpened = new DateTime(12,01,23),
-                Id = "10923",
+                DateOpened = new DateTime(12, 01, 23),
+                Id = "2",
                 Name = "Test school"
             };
 
+        }
 
-            IEnumerable<Reference> academicYears = new[] { new Reference("1617", "2016-2017"), new Reference("1718", "2017-2018"), new Reference("1819", "2018-2019") };
-
-            // string expectedYear = "2016-2017";
-
+        private IList<SpecificationSummary> GetSpecSummary()
+        {
             SpecificationSummary specsummary1 = new SpecificationSummary()
             {
-                 FundingStream = new Reference() { Id="1", Name="Test Funding Stream"},
-                  Period = new Reference() {Id="1617",Name= "2016-2017" },
-                  Id = "234",
-                  Name = "Test Spec"
+                FundingStream = new Reference() { Id = "1", Name = "Test Funding Stream 1" },
+                Period = new Reference() { Id = "1617", Name = "2016-2017" },
+                Id = "1",
+                Name = "Test Spec 1"
             };
 
             SpecificationSummary specsummary2 = new SpecificationSummary()
             {
-                FundingStream = new Reference() { Id = "1", Name = "Test Funding Stream" },
+                FundingStream = new Reference() { Id = "2", Name = "Test Funding Stream 2" },
                 Period = new Reference() { Id = "1617", Name = "2016-2017" },
-                Id = "234",
-                Name = "Test Spec"
+                Id = "2",
+                Name = "Test Spec 2"
             };
 
             IList<SpecificationSummary> specSummary = new List<SpecificationSummary>
@@ -91,10 +440,15 @@
                 specsummary1,
                 specsummary2
             };
+            return specSummary;
+        }
 
-            CalculationResultItem cal1 = new CalculationResultItem(){
-                Calculation = new Reference {Id ="1", Name ="Calc 1"},
-                Value =234234234              
+        private IList<CalculationResultItem> GetCalcResults()
+        {
+            CalculationResultItem cal1 = new CalculationResultItem()
+            {
+                Calculation = new Reference { Id = "1", Name = "Calc 1" },
+                Value = 234234234
             };
             CalculationResultItem cal2 = new CalculationResultItem()
             {
@@ -109,8 +463,14 @@
                 cal2
             };
 
-            AllocationLineResultItem alloc1 = new AllocationLineResultItem() {
-                AllocationLine = new Reference {Id="1", Name="Alloc 1" },
+            return calResult;
+        }
+
+        private IList<AllocationLineResultItem> GetAllocationResults()
+        {
+            AllocationLineResultItem alloc1 = new AllocationLineResultItem()
+            {
+                AllocationLine = new Reference { Id = "1", Name = "Alloc 1" },
                 Value = 234234
             };
 
@@ -126,54 +486,8 @@
                 alloc2
             };
 
-            ProviderResults providerResults = new ProviderResults()
-            {
-                 AllocationResults = allocResult,
-                 CalculationResults = calResult
-            }; 
-
-            resultsApiClient.GetProviderByProviderId(Arg.Any<string>())
-                .Returns(new ApiResponse<Provider>(HttpStatusCode.OK, provider) );
-
-            specsClient.GetAcademicYears()
-                .Returns(new ApiResponse<IEnumerable<Reference>>(HttpStatusCode.OK, academicYears));
-
-            resultsApiClient.GetProviderResults(Arg.Is("2"), Arg.Is("2"))
-                .Returns(new ApiResponse<ProviderResults>(HttpStatusCode.OK, providerResults));
-
-            resultsApiClient.GetSpecifications("2")
-                .Returns(new ApiResponse<IEnumerable<SpecificationSummary>>(HttpStatusCode.OK, specSummary));
-
-
-            IActionResult result = await provideCalcPageModel.OnGetAsync("2", "1617", "2");
-
-            // Assert
-
-            result.Should().NotBeNull();
-            //result.
-
-                   
+            return allocResult;
         }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
         private static IResultsApiClient CreateApiClient()
         {
@@ -189,9 +503,14 @@
         {
             return MappingHelper.CreateFrontEndMapper();
         }
-        private static ProviderCalcsResultsPageModel CreatePageModel(IResultsApiClient resultsApiClient, ISpecsApiClient specsApiClient, IMapper mapper)
+        private static ProviderCalcsResultsPageModel CreatePageModel(IResultsApiClient resultsApiClient, ISpecsApiClient specsApiClient, IMapper mapper, ILogger logger)
         {
-            return new ProviderCalcsResultsPageModel( resultsApiClient,  specsApiClient,  mapper);
+            return new ProviderCalcsResultsPageModel(resultsApiClient, specsApiClient, mapper, logger);
+        }
+
+        private static ILogger CreateLogger()
+        {
+            return Substitute.For<ILogger>();
         }
 
     }
