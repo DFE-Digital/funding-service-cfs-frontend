@@ -2,15 +2,11 @@
 namespace CalculateFunding.Frontend.Clients.ScenariosClient.Models
 {
     using CalculateFunding.Frontend.Clients.CommonModels;
+    using CalculateFunding.Frontend.Clients.ResultsClient.Models;
     using Newtonsoft.Json;
     using System;
     public class Scenario : Reference
     {
-       // [JsonProperty("specificationId")]
-      //  public string SpecificationId { get; set; }
-
-      //  public string PeriodName { get; set; }
-
         [JsonProperty("description")]
         public string ScenarioDescription { get; set; }
 
@@ -28,5 +24,11 @@ namespace CalculateFunding.Frontend.Clients.ScenariosClient.Models
 
         [JsonProperty("version")]
         public int Version { get; set; }
+
+        [JsonProperty("current")]
+        public CurrentScenarioVersion CurrentVersion { get; set; }
+
+        [JsonProperty("specification")]
+        public SpecificationSummary Specification { get; set; }
     }
 }
