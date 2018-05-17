@@ -217,10 +217,10 @@ namespace calculateFunding.createTestScenario {
             };
 
             let request = $.ajax({
-                url: "/api/specs/" + this.specificationId() + "/scenarios",
+                url: "/api/specs/" + this.specificationId() + "/testscenarios",
                 data: JSON.stringify(data),
                 dataType: "json",
-                method: "PUT",
+                method: "POST",
                 contentType: "application/json"
             });
 
@@ -239,7 +239,8 @@ namespace calculateFunding.createTestScenario {
             });
 
             request.done((response) => {
-                alert("Test scenario created");
+                let responseModel : ICreateNewTestScenarioResponseModel = response ;
+                window.location.href = "/scenarios/edittestscenario/" +responseModel.id;
             });
         }
 
@@ -482,7 +483,7 @@ namespace calculateFunding.createTestScenario {
     //Required in future for Edit scenario page  
     export interface ICreateNewTestScenarioResponseModel {
         specificationId: string;
-        scenarioId: string;
+        id: string;
         author: IAuthorReference;
         name: string;
         description: string;
