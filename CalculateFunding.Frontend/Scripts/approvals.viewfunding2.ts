@@ -1,4 +1,4 @@
-﻿namespace calculateFunding.approvals {
+﻿namespace calculateFunding.approvals.two {
     /** Main view model that the page will be bound to */
     export class ViewFundingViewModel {
         private settings: IViewFundingSettings;
@@ -121,7 +121,7 @@
                         function (item: SpecificationResponse) {
                             return (item.id === self.selectedSpecification().id);
                         });
-                    self.FundingStreams(spec.fundingstreams);                    
+                    self.FundingStreams(spec.fundingstreams);
                 }
                 else {
                     self.FundingStreams([]);
@@ -240,7 +240,7 @@
                 }
 
                 let start = j * batchSize;
-                
+
                 for (let i = start; i < start + batchSize; i++) {
                     let selectedItem = selectedItems.allocationLines[i];
                     if (selectedItem === undefined) {
@@ -253,7 +253,7 @@
                 tasks.push(updateModel);
             }
 
-            this.executeStatusChange(tasks, 0, changeStatusUrl, successMessage, failureMessage);            
+            this.executeStatusChange(tasks, 0, changeStatusUrl, successMessage, failureMessage);
         }
 
         /** Execute a unit of work by calling the change status endpoint */
@@ -363,8 +363,9 @@
             this.isWorkingVisible(false);
         }
 
-        /** Has the used selected at least one allocation line result that can be published */
-        canPublish: KnockoutComputed<boolean> = ko.pureComputed(function () {
+        // Has the used selected at least one allocation line result that can be published
+
+        canPublish: KnockoutComputed<boolean > = ko.pureComputed(function () {
             // Disable the publish button if configured so (Story #62313)
             if (!this.isPublishButtonEnabled) {
                 return false;
@@ -431,7 +432,7 @@
         publish() {
             this.callChangeStatusEndpoint(StatusAction.Publish);
         }
-      
+
         /** This provides a shortcut to evaluating the UI for performing the select all operation */
         private executingSelectAll: KnockoutObservable<boolean> = ko.observable(false);
 
@@ -679,7 +680,7 @@
                     self.FundingPeriods(newPeriodArray);
 
                     // If the query string contains a funding period then try and pre-select it
-                    let givenPeriod:string = self.getQueryStringValue("fundingPeriodId");
+                    let givenPeriod: string = self.getQueryStringValue("fundingPeriodId");
                     if (givenPeriod) {
                         let foundItem = ko.utils.arrayFirst(newPeriodArray, function (item) {
                             return item.id == givenPeriod;
@@ -696,9 +697,9 @@
                 })
         }
 
-        private getQueryStringValue(key:string) {
+        private getQueryStringValue(key: string) {
             return decodeURIComponent(window.location.search.replace(new RegExp("^(?:.*[&\\?]" + encodeURIComponent(key).replace(/[\.\+\*]/g, "\\$&") + "(?:\\=([^&]*))?)?.*$", "i"), "$1"));
-        }  
+        }
     }
 
     /** Execution status for a specification */
@@ -725,7 +726,7 @@
         Error,
         Finished
     }
-    
+
     /** A published provider result */
     class PublishedProviderResultViewModel {
         providerName: string;
