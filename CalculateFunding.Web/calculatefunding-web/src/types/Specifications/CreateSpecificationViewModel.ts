@@ -5,3 +5,4 @@ export interface CreateSpecificationViewModel {
     description: string;
     fundingPeriodId: string;
 }
+
