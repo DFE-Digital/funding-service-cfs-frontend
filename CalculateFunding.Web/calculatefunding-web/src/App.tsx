@@ -16,6 +16,7 @@ import {SelectSpecification} from "./pages/Specifications/SelectSpecification";
 import {SpecificationsList} from "./pages/Specifications/SpecificationsList";
 import {ViewSpecificationResults} from "./pages/Specifications/ViewSpecificationResults";
 import {ViewSpecification} from "./pages/Specifications/ViewSpecification";
+import {CreateAdditionalCalculation} from "./pages/Calculations/CreateAdditionalCalculation";
 
 const App: React.FunctionComponent = () => {
   return (
@@ -33,6 +34,7 @@ const App: React.FunctionComponent = () => {
        <Route path="/Datasets/CreateDataset/:specificationId" component={CreateDatasetPage} />
        <Route path="/Specifications/CreateSpecification" component={CreateSpecification} />
        <Route path="/Specifications/EditSpecification/:specificationId" component={EditSpecification} />
+       <Route path="/Specifications/CreateAdditionalCalculation/:specificationId" component={CreateAdditionalCalculation} />
        <Route path="*">
             <NoMatch />
           </Route>
