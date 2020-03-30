@@ -15,6 +15,7 @@ import {compileCalculationPreviewService, createAdditionalCalculationService} fr
 import {Calculation} from "../../types/CalculationSummary";
 import {CompilerOutputViewModel, PreviewResponse, SourceFile} from "../../types/Calculations/PreviewResponse";
 import {GdsMonacoEditor} from "../../components/GdsMonacoEditor";
+import {LoadingStatus} from "../../components/LoadingStatus";
 
 export interface CreateAdditionalCalculationRouteProps {
     specificationId: string;
@@ -94,7 +95,7 @@ export function CreateAdditionalCalculation({match}: RouteComponentProps<CreateA
             setFormValid({formSubmitted: true, formValid: false});
         }
 
-        if (formValidation.formValid) {
+        if (additionalCalculationName !== "" && additionalCalculationSourceCode !== "" && additionalCalculationBuildSuccess.buildSuccess && additionalCalculationBuildSuccess.compileRun) {
             setFormValid({formValid: true, formSubmitted: true});
             setIsLoading(true);
             let createAdditionalCalculationViewModel: CreateAdditionalCalculationViewModel = {
@@ -161,7 +162,7 @@ export function CreateAdditionalCalculation({match}: RouteComponentProps<CreateA
         });
     }
 
-    function updateSourceCode(sourceCode:string) {
+    function updateSourceCode(sourceCode: string) {
         setAdditionalCalculationBuildSuccess(initalBuildSuccess);
         setAdditionalCalculationSourceCode(sourceCode);
     }
@@ -170,7 +171,9 @@ export function CreateAdditionalCalculation({match}: RouteComponentProps<CreateA
         <Header location={Section.Specifications}/>
         <div className="govuk-width-container">
             <Banner bannerType="Left" breadcrumbs={breadcrumbs} title="" subtitle=""/>
-            <fieldset className="govuk-fieldset">
+            <LoadingStatus title={"Creating additional calculation"} hidden={!isLoading}
+                           subTitle={"Please wait whilst the calculation is created"}/>
+            <fieldset className="govuk-fieldset" hidden={isLoading}>
                 <legend className="govuk-fieldset__legend govuk-fieldset__legend--xl">
                     <h1 className="govuk-fieldset__heading">
                         Create additional calculation
@@ -202,13 +205,19 @@ export function CreateAdditionalCalculation({match}: RouteComponentProps<CreateA
                     <label className="govuk-label" htmlFor="more-detail">
                         Calculation script
                     </label>
-                              <GdsMonacoEditor specificationId={specificationId} value="" language="vbs" change={updateSourceCode} minimap={true} key={'1'} />
+                    <GdsMonacoEditor specificationId={specificationId} value="" language="vbs" change={updateSourceCode}
+                                     minimap={true} key={'1'}/>
                     <button data-prevent-double-click="true" className="govuk-button" data-module="govuk-button"
                             onClick={buildCalculation}>
                         Build calculation
                     </button>
                 </div>
-
+                <div className="govuk-panel govuk-panel--confirmation"
+                     hidden={!additionalCalculationBuildSuccess.buildSuccess}>
+                    <div className="govuk-panel__body">
+                        Build successful
+                    </div>
+                </div>
                 <div
                     className={"govuk-form-group" + ((additionalCalculationBuildSuccess.compileRun && !additionalCalculationBuildSuccess.buildSuccess) ? " govuk-form-group--error" : "")}>
                     <div
@@ -236,7 +245,7 @@ export function CreateAdditionalCalculation({match}: RouteComponentProps<CreateA
                 </div>
                 <button className="govuk-button govuk-!-margin-right-1" data-module="govuk-button"
                         onClick={submitAdditionalCalculation}
-                        disabled={!additionalCalculationBuildSuccess.buildSuccess}>
+                        disabled={!additionalCalculationBuildSuccess.buildSuccess} type={"button"}>
                     Save and continue
                 </button>
                 <a href={`/app/ViewSpecification/${specificationId}`} className="govuk-button govuk-button--secondary"
