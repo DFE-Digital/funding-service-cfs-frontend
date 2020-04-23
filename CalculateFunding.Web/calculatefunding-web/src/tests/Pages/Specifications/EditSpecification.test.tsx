@@ -33,9 +33,7 @@ describe("<EditSpecification />", () => {
         const wrapper = mount(<Provider store={store}><EditSpecification match={editSpecificationRoutePropsMatch} history={history} location={location} />></Provider>);
         expect(wrapper.find(".govuk-breadcrumbs__list").children().length).toBe(3);
     });
-});
 
-describe("<EditSpecification />", () => {
     it('will have the correct <H1 /> title', () => {
 
         const wrapper = mount(<Provider store={store}><EditSpecification match={editSpecificationRoutePropsMatch} history={history} location={location} />></Provider>);
