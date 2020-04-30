@@ -16,4 +16,8 @@ export interface EffectiveSpecificationPermission{
     specificationId:            string;
     canEditQaTests:             boolean;
     canDeleteQaTests:           boolean;
+    canCreateTemplates:         boolean;
+    canEditTemplates:           boolean;
+    canDeleteTemplates:         boolean;
+    canApproveTemplates:        boolean;
 }
