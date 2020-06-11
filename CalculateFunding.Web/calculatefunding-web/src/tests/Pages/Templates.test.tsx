@@ -82,8 +82,7 @@ describe("Templates homepage when I have permissions to create templates", () =>
     
     it("renders a create template link", () => {
         const wrapper = mount(<MemoryRouter><Templates /></MemoryRouter>);
-        expect(wrapper.find("#create-template").text()).toContain("Start building a new template");
-        expect(wrapper.find("#create-template").find(Link).prop('to')).toBe('/templatebuilder');
+        expect(wrapper.find("#create-template-link").find(Link).prop('to')).toBe('/CreateTemplate');
     });
 
     it("does not render a permission status warning", () => {
