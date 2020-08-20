@@ -27,6 +27,8 @@ export function FundingLineStep(props: { fundingStructureItem: IFundingStructure
                             key={index}
                             uniqueKey={index.toString()}
                             title={displayFundingType?fundingType: ""}
+                            calculationType={innerFundingLineItem.calculationType != null ? innerFundingLineItem.calculationType : ""}
+                            value={innerFundingLineItem.value != null? innerFundingLineItem.value : ""}
                             description={innerFundingLineItem.name}
                             status={(innerFundingLineItem.calculationPublishStatus != null && innerFundingLineItem.calculationPublishStatus !== '') ?
                                 innerFundingLineItem.calculationPublishStatus: ""}
