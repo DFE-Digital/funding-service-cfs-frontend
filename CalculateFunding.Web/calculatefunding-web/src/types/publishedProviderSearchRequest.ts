@@ -19,3 +19,23 @@ export interface PublishedProviderSearchRequest {
     searchFields: string[],
 }
 
+export const buildInitialPublishedProviderSearchRequest = (fundingStreamId: string, fundingPeriodId: string, specificationId: string): 
+    PublishedProviderSearchRequest => {return {
+    searchTerm: "",
+    status: [],
+    providerType: [],
+    providerSubType: [],
+    localAuthority: [],
+    fundingStreamId: fundingStreamId,
+    specificationId: specificationId,
+    hasErrors: undefined,
+    searchMode: SearchMode.All,
+    pageSize: 50,
+    pageNumber: 1,
+    includeFacets: true,
+    facetCount: 0,
+    fundingPeriodId: fundingPeriodId,
+    errorToggle: "",
+    searchFields: []
+}};
+
