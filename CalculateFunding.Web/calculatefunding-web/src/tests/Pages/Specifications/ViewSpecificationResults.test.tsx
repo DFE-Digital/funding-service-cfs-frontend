@@ -1,6 +1,6 @@
 import React from "react";
 import {MemoryRouter} from "react-router";
-import {render} from "@testing-library/react";
+import {render, screen} from "@testing-library/react";
 import {Route, Switch} from "react-router-dom";
 import {waitFor} from "@testing-library/dom";
 import * as specHook from "../../../hooks/useSpecificationSummary";
@@ -9,6 +9,7 @@ import {QueryClient, QueryClientProvider} from "react-query";
 import * as useLatestSpecificationJobWithMonitoringHook from "../../../hooks/Jobs/useLatestSpecificationJobWithMonitoring";
 import {LatestSpecificationJobWithMonitoringResult} from "../../../hooks/Jobs/useLatestSpecificationJobWithMonitoring";
 import {RunningStatus} from "../../../types/RunningStatus";
+import '@testing-library/jest-dom/extend-expect';
 
 function renderViewSpecificationResults() {
     const {ViewSpecificationResults} = require('../../../pages/Specifications/ViewSpecificationResults');
@@ -60,6 +61,13 @@ describe("<ViewSpecificationResults />  ", () => {
         await waitFor(() => expect(getByTestId("tab-fundingline-structure").textContent).toContain("Funding line structure"));
         await waitFor(() => expect(getByTestId("tab-additional-calculations").textContent).toContain("Additional Calculations"));
         await waitFor(() => expect(getByTestId("tab-downloadable-reports").textContent).toContain("Downloadable Reports"));
+    });
+
+    it("does not show error notification badge give job has not failed", async () => {
+        renderViewSpecificationResults();
+        await waitFor(() => {
+            expect(screen.queryByTestId(`notification-badge`) as HTMLSpanElement).not.toBeInTheDocument()
+        });
     });
 });
 
