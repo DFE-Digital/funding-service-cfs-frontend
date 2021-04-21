@@ -17,5 +17,7 @@
         public string[] LocalAuthority { get; set; }
         
         public bool? HasErrors { get; set; }
+        string[] MonthYearOpened { get; set; }
+        string[] Indicative { get; set; }
     }
 }
