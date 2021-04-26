@@ -4,6 +4,7 @@ import {getSpecificationSummaryService} from "../../../services/specificationSer
 import {ProviderSource} from "../../../types/CoreProviderSummary";
 import {ApprovalMode} from "../../../types/ApprovalMode";
 import userEvent from "@testing-library/user-event";
+import {UpdateCoreProviderVersion} from "../../../types/Provider/UpdateCoreProviderVersion";
 
 const test = SpecificationTestData();
 
@@ -16,7 +17,7 @@ describe("<EditSpecification />", () => {
             test.mockSpecificationService(spec);
             test.mockProviderService();
             test.mockProviderVersionService();
-            test.mockPolicyService(ProviderSource.FDZ, ApprovalMode.All);
+            test.mockPolicyService(ProviderSource.FDZ, ApprovalMode.All, UpdateCoreProviderVersion.ToLatest);
             test.haveSpecificationMonitorHookWithNoJob();
 
             await test.renderEditSpecificationPage(spec.id);
@@ -129,7 +130,7 @@ describe("<EditSpecification />", () => {
                 const templateVersionOptions = screen.getAllByTestId("templateVersion-option");
                 expect((templateVersionOptions[0] as HTMLOptionElement).value).toEqual("3.2");
                 expect((templateVersionOptions[1] as HTMLOptionElement).value).toEqual("9.9");
-                
+
                 const option = within(templateVersionSelect).getByRole("option", {name: test.template2.templateVersion}) as HTMLOptionElement;
                 expect(option.selected).toBeTruthy()
             });
