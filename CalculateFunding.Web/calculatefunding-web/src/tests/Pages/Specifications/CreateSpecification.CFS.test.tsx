@@ -6,6 +6,7 @@ import userEvent from "@testing-library/user-event";
 import {ProviderSource} from "../../../types/CoreProviderSummary";
 import {ApprovalMode} from "../../../types/ApprovalMode";
 import {CreateSpecificationModel} from "../../../types/Specifications/CreateSpecificationModel";
+import { UpdateCoreProviderVersion } from '../../../types/Provider/UpdateCoreProviderVersion';
 
 const test = SpecificationTestData();
 
@@ -13,7 +14,7 @@ describe("<CreateSpecification />", () => {
 
     describe("<CreateSpecification /> with CFS provider source", () => {
         beforeEach(async () => {
-            test.mockPolicyService(ProviderSource.CFS, ApprovalMode.All);
+            test.mockPolicyService(ProviderSource.CFS, ApprovalMode.All, UpdateCoreProviderVersion.Manual);
             test.hasCreatePermissions();
             test.mockSpecificationService();
             test.mockProviderService();
