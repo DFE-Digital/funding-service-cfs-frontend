@@ -7,15 +7,13 @@ import { ErrorProps } from "../../hooks/useErrors";
 import { getCalculationSummaryBySpecificationId } from "../../services/calculationService";
 import { getFundingLineStructureService } from "../../services/fundingStructuresService";
 import { getFundingStructureResultsForProviderAndSpecification } from "../../services/providerService";
-import { approveFundingLineStructureService } from "../../services/specificationService";
 import { CalculationSummary } from "../../types/CalculationDetails";
 import { FundingStructureItemViewModel, FundingStructureType } from "../../types/FundingStructureItem";
 import { MonitorFallback, MonitorMode } from "../../types/Jobs/JobSubscriptionModels";
 import { JobType } from "../../types/jobType";
 import { ProviderResultForSpecification } from "../../types/Provider/ProviderResultForSpecification";
-import { PublishStatus } from "../../types/PublishStatusModel";
+import { SpecificationSummary } from "../../types/SpecificationSummary";
 import { ValueFormatType } from "../../types/TemplateBuilderDefinitions";
-import { ApproveStatusButton } from "../ApproveStatusButton";
 import { BackToTop } from "../BackToTop";
 import { CollapsibleSteps, setCollapsibleStepsAllStepsStatus } from "../CollapsibleSteps";
 import { formatNumber, NumberType } from "../FormattedNumber";
@@ -32,38 +30,25 @@ import {
 } from "./FundingLineStructureHelper";
 
 export interface FundingLineResultsProps {
-  specificationId: string;
-  fundingPeriodId: string;
-  fundingStreamId: string;
-  status: PublishStatus;
+  specification: SpecificationSummary;
   providerId?: string;
   addError: (props: ErrorProps) => void;
   clearErrorMessages: (fieldNames?: string[]) => void;
-  setStatusToApproved?: () => void;
   refreshFundingLines?: boolean | undefined;
-  showApproveButton: boolean;
-  useCalcEngine: boolean;
   jobTypes: JobType[];
 }
 
 export function FundingLineResults({
-  specificationId,
-  fundingPeriodId,
-  fundingStreamId,
-  status,
+  specification,
   providerId,
   addError,
   clearErrorMessages,
-  setStatusToApproved,
   refreshFundingLines,
   jobTypes,
-  showApproveButton = false,
-  useCalcEngine = true,
 }: FundingLineResultsProps) {
   const [fundingLinesExpandedStatus, setFundingLinesExpandedStatus] = useState(false);
   const [isLoadingFundingLineStructure, setIsLoadingFundingLineStructure] = useState(true);
   const [fundingLineStructureError, setFundingLineStructureError] = useState<boolean>(false);
-  const [fundingLinePublishStatus, setFundingLinePublishStatus] = useState<string>(status);
   const [fundingLineSearchSuggestions, setFundingLineSearchSuggestions] = useState<string[]>([]);
   const [fundingLines, setFundingLines] = useState<FundingStructureItemViewModel[]>([]);
   const [providerResults, setProviderResults] = useState<ProviderResultForSpecification>();
@@ -78,7 +63,7 @@ export function FundingLineResults({
   const refreshFundingLinesRef = React.useRef(false);
 
   const { circularReferenceErrors, isLoadingCircularDependencies } = useCalculationCircularDependencies(
-    specificationId,
+    specification.id,
     (err) => addError({ error: err, description: "Error while checking for circular reference errors" })
   );
 
@@ -90,23 +75,6 @@ export function FundingLineResults({
     onError: (err) =>
       addError({ error: err, description: "An error occurred while monitoring background jobs" }),
   });
-
-  const handleApproveFundingLineStructure = async (specificationId: string) => {
-    const response = await approveFundingLineStructureService(specificationId);
-    if (response.status === 200) {
-      setFundingLinePublishStatus(PublishStatus.Approved);
-      if (setStatusToApproved) {
-        setStatusToApproved();
-      }
-    } else {
-      addError({
-        error: `${response.statusText} ${response.data}`,
-        description: "Error whilst approving funding line structure",
-        fieldName: "funding-line-results",
-      });
-      setFundingLinePublishStatus(status);
-    }
-  };
 
   function searchFundingLines(calculationName: string) {
     const fundingLinesCopy: FundingStructureItemViewModel[] =
@@ -250,30 +218,28 @@ export function FundingLineResults({
 
   const fetchData = async () => {
     try {
-      if (specificationId !== "" && fundingPeriodId !== "" && fundingStreamId !== "") {
-        const fundingLineStructureResponse = await getFundingLineStructureService(
-          specificationId,
-          fundingPeriodId,
-          fundingStreamId
+      const fundingLineStructureResponse = await getFundingLineStructureService(
+        specification.id,
+        specification.fundingPeriod.id,
+        specification.fundingStreams[0].id
+      );
+      const fundingStructureItems: FundingStructureItemViewModel[] = fundingLineStructureResponse.data;
+      setFundingLines(fundingStructureItems);
+      setInitialExpandedStatus(fundingStructureItems, false);
+
+      const calculationSummariesResponse = await getCalculationSummaryBySpecificationId(specification.id);
+      setCalculationSummaries(calculationSummariesResponse.data);
+
+      if (providerId) {
+        const providerResultsResponse = await getFundingStructureResultsForProviderAndSpecification(
+          specification.id,
+          providerId,
+          true
         );
-        const fundingStructureItems: FundingStructureItemViewModel[] = fundingLineStructureResponse.data;
-        setFundingLines(fundingStructureItems);
-        setInitialExpandedStatus(fundingStructureItems, false);
-
-        const calculationSummariesResponse = await getCalculationSummaryBySpecificationId(specificationId);
-        setCalculationSummaries(calculationSummariesResponse.data);
-
-        if (providerId) {
-          const providerResultsResponse = await getFundingStructureResultsForProviderAndSpecification(
-            specificationId,
-            providerId,
-            useCalcEngine
-          );
-          setProviderResults(providerResultsResponse.data);
-        }
-
-        clearErrorMessages(["funding-line-results"]);
+        setProviderResults(providerResultsResponse.data);
       }
+
+      clearErrorMessages(["funding-line-results"]);
     } catch (err: any) {
       setIsLoadingFundingLineStructure(false);
       setFundingLineStructureError(true);
@@ -285,16 +251,6 @@ export function FundingLineResults({
     }
   };
 
-  function getLinkValue(calculationId: string | null | undefined, showApproveButton: boolean): string {
-    if (calculationId) {
-      return showApproveButton
-        ? `/app/Specifications/EditCalculation/${calculationId}`
-        : `/app/ViewCalculationResults/${calculationId}`;
-    }
-
-    return "";
-  }
-
   useEffect(() => {
     fetchData();
 
@@ -302,7 +258,7 @@ export function FundingLineResults({
     if (jobTypes?.length) {
       addSub({
         filterBy: {
-          specificationId: specificationId,
+          specificationId: specification.id,
           jobTypes: jobTypes,
         },
         monitorMode: MonitorMode.SignalR,
@@ -385,16 +341,7 @@ export function FundingLineResults({
           <>
             <div className="govuk-grid-row">
               <div className="govuk-grid-column-two-thirds">
-                <h2 className="govuk-heading-l">
-                  Funding line structure
-                  {showApproveButton && (
-                    <ApproveStatusButton
-                      id={specificationId}
-                      status={fundingLinePublishStatus}
-                      callback={handleApproveFundingLineStructure}
-                    />
-                  )}
-                </h2>
+                <h2 className="govuk-heading-l">Funding line structure</h2>
               </div>
               <div className="govuk-grid-column-one-third"></div>
               <div className="govuk-grid-column-two-thirds">
@@ -429,38 +376,35 @@ export function FundingLineResults({
               </button>
             </div>
             <ul className="collapsible-steps">
-              {fundingLines.map((f, index) => {
-                const linkValue: string = getLinkValue(f.calculationId, showApproveButton);
-                return (
-                  <li key={"collapsible-steps-top" + index} className="collapsible-step step-is-shown">
-                    <CollapsibleSteps
-                      customRef={f.customRef}
-                      key={"collapsible-steps" + index}
-                      uniqueKey={index.toString()}
-                      title={f.type === FundingStructureType.FundingLine ? "Funding Line" : f.type}
-                      value={f.value != null ? f.value : ""}
-                      description={f.name}
-                      status={f.calculationPublishStatus}
-                      step={f.level.toString()}
-                      expanded={fundingLinesExpandedStatus || f.expanded === true}
-                      link={linkValue}
-                      hasChildren={f.fundingStructureItems != null}
+              {fundingLines.map((f, index) => (
+                <li key={"collapsible-steps-top" + index} className="collapsible-step step-is-shown">
+                  <CollapsibleSteps
+                    customRef={f.customRef}
+                    key={"collapsible-steps" + index}
+                    uniqueKey={index.toString()}
+                    title={f.type === FundingStructureType.FundingLine ? "Funding Line" : f.type}
+                    value={f.value != null ? f.value : ""}
+                    description={f.name}
+                    status={f.calculationPublishStatus}
+                    step={f.level.toString()}
+                    expanded={fundingLinesExpandedStatus || f.expanded === true}
+                    link={f.calculationId ? `/app/ViewCalculationResults/${f.calculationId}` : ""}
+                    hasChildren={f.fundingStructureItems != null}
+                    callback={collapsibleStepsChanged}
+                    calculationErrorMessage={f.errorMessage}
+                    providerId={providerId}
+                  >
+                    <FundingLineStep
+                      key={f.name.replace(" ", "") + index}
+                      showResults={true}
+                      expanded={fundingLinesExpandedStatus}
+                      fundingStructureItem={f}
                       callback={collapsibleStepsChanged}
-                      calculationErrorMessage={f.errorMessage}
                       providerId={providerId}
-                    >
-                      <FundingLineStep
-                        key={f.name.replace(" ", "") + index}
-                        showResults={!showApproveButton}
-                        expanded={fundingLinesExpandedStatus}
-                        fundingStructureItem={f}
-                        callback={collapsibleStepsChanged}
-                        providerId={providerId}
-                      />
-                    </CollapsibleSteps>
-                  </li>
-                );
-              })}
+                    />
+                  </CollapsibleSteps>
+                </li>
+              ))}
             </ul>
           </>
         )}
