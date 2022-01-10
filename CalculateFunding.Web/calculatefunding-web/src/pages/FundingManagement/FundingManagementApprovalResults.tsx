@@ -209,7 +209,7 @@ export const FundingManagementApprovalResults = ({
         );
       } else {
         history.push(
-          `/FundingManagementApprovalsConfirmFunding/${fundingStreamId}/${fundingPeriodId}/${specificationId}/`
+          `/FundingManagement/Approve/Confirm/${fundingStreamId}/${fundingPeriodId}/${specificationId}/`
         );
       }
     }
