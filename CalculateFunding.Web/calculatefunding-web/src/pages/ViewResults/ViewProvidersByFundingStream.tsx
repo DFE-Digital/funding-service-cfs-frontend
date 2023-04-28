@@ -335,7 +335,7 @@ export function ViewProvidersByFundingStream({
                     </span>
                     <span>
                       Date opened:
-                       <strong>
+                      <strong>
                         {providerVersionSearchResult.dateOpened ? (
                           <DateTimeFormatter date={providerVersionSearchResult.dateOpened} />
                         ) : (
@@ -351,11 +351,7 @@ export function ViewProvidersByFundingStream({
           ) : (
             <LoadingStatus title={"Loading providers"} />
           )}
-
-          <NoData hidden={providerVersionSearchResults.items.length > 0 || isLoading} />
-
-          <BackToTop id="top" />
-
+          <NoData hidden={providerVersionSearchResults.items.length > 0 || isLoading} /> 
           {!isLoading && (
             <TableNavBottom
               currentPage={providerVersionSearchResults?.pagerState?.currentPage}
@@ -366,6 +362,7 @@ export function ViewProvidersByFundingStream({
               onPageChange={pageChange}
             />
           )}
+          <BackToTop id="top" />
         </div>
       </div>
     </Main>

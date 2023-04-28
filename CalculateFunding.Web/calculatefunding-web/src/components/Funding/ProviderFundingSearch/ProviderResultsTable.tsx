@@ -138,9 +138,6 @@ export function ProviderResultsTable({
           </tbody>
         </table>
       )}
-
-      <BackToTop id="top" />
-
       {totalResults > 0 && providerSearchResults && (
           <TableNavBottom
               totalCount={totalResults}
@@ -150,6 +147,7 @@ export function ProviderResultsTable({
               lastPage={providerSearchResults.pagerState.lastPage}
               onPageChange={handlePageChange} />
       )}
+      <BackToTop id="top" />
     </>
   );
 }

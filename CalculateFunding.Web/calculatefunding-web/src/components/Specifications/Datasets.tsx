@@ -14,6 +14,7 @@ import { DateTimeFormatter } from "../DateTimeFormatter";
 import { LoadingStatus } from "../LoadingStatus";
 import { MultipleErrorSummary } from "../MultipleErrorSummary";
 import { TextLink } from "../TextLink";
+import { BackToTop } from "components/BackToTop";
 
 export function Datasets({
   specificationId,
@@ -198,6 +199,7 @@ export function Datasets({
           })}
         </tbody>
       </table>
+      <BackToTop id={"top"} />
     </section>
   );
 }

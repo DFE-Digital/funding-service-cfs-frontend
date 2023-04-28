@@ -20,6 +20,7 @@ import { LoadingFieldStatus } from "../LoadingFieldStatus";
 import { LoadingStatus } from "../LoadingStatus";
 import { TableNavBottom } from "../TableNavBottom";
 import { TextLink } from "../TextLink";
+import { BackToTop } from "components/BackToTop";
 
 export interface AdditionalCalculationsProps {
   specificationId: string;
@@ -345,6 +346,7 @@ export function AdditionalCalculations({
         endItemNumber={additionalCalculations?.endItemNumber}
         onPageChange={movePage}
       />
+      <BackToTop id="top" />
     </section>
   );
 }

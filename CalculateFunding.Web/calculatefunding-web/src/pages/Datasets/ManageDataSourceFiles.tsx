@@ -305,8 +305,7 @@ export function ManageDataSourceFiles() {
                             </tbody>
                         </table> :
                         <NoData hidden={isLoading}/> : <></>
-                    }
-                    <BackToTop id={"top"}/>
+                    }                    
                     {manageDataSourceFilesResults.totalResults > 0 && (
                         <TableNavBottom
                             totalCount={manageDataSourceFilesResults.totalResults}
@@ -316,7 +315,8 @@ export function ManageDataSourceFiles() {
                             lastPage={manageDataSourceFilesResults.pagerState.lastPage}
                             onPageChange={movePage}/>
                     )}
-                </div>
+                    <BackToTop id={"top"}/>
+                </div>                
             </div>
         </Main>
     );

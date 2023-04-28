@@ -16,6 +16,7 @@ import {
   DatasetVersionSearchResponse,
 } from "../../types/Datasets/DatasetVersionSearchResponse";
 import { Section } from "../../types/Sections";
+import { BackToTop } from "components/BackToTop";
 
 export interface DatasetHistoryRouteProps {
   datasetId: string;
@@ -136,16 +137,17 @@ export function DatasetHistory({ match }: RouteComponentProps<DatasetHistoryRout
           </tbody>
         </table>
       </div>
+      <BackToTop id={"top"} />
       <section className="govuk-grid-row">
         {datasetHistory?.pagerState && datasetHistory.totalResults > 0 && datasetHistory.startItemNumber > 0 && (
-         <TableNavBottom
-             totalCount={datasetHistory.totalResults}
-             startItemNumber={datasetHistory.startItemNumber}
-             endItemNumber={datasetHistory.endItemNumber}
-             currentPage={datasetHistory.currentPage}
-             lastPage={datasetHistory.pagerState.lastPage}
-             onPageChange={setPageNumber}
-         />
+        <TableNavBottom
+          totalCount={datasetHistory.totalResults}
+          startItemNumber={datasetHistory.startItemNumber}
+          endItemNumber={datasetHistory.endItemNumber}
+          currentPage={datasetHistory.currentPage}
+          lastPage={datasetHistory.pagerState.lastPage}
+          onPageChange={setPageNumber}
+        />
         )}
       </section>
     </Main>

@@ -299,16 +299,16 @@ export function MapDataSourceFiles() {
                 </tr>
               ))}
             </tbody>
-          </table>
-          <BackToTop id={"top"} />
+          </table>          
           {!isLoading && datasetRelationships.totalCount > 0 && (
               <TableNavBottom totalCount={datasetRelationships.totalCount}
-                              startItemNumber={datasetRelationships.startItemNumber}
-                              endItemNumber={datasetRelationships.endItemNumber}
-                              currentPage={datasetRelationships.pagerState.currentPage}
-                              lastPage={datasetRelationships.pagerState.lastPage}
-                              onPageChange={movePage} />
+                startItemNumber={datasetRelationships.startItemNumber}
+                endItemNumber={datasetRelationships.endItemNumber}
+                currentPage={datasetRelationships.pagerState.currentPage}
+                lastPage={datasetRelationships.pagerState.lastPage}
+                onPageChange={movePage} />
           )}
+          <BackToTop id={"top"} />
         </div>
       </div>
     </Main>

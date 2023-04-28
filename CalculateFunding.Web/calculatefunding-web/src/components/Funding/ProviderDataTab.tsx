@@ -5,6 +5,7 @@ import { useErrorContext } from "../../context/ErrorContext";
 import { useProviderVersion } from "../../hooks/Providers/useProviderVersion";
 import { DateFormatter } from "../DateFormatter";
 import { LoadingFieldStatus } from "../LoadingFieldStatus";
+import { BackToTop } from "components/BackToTop";
 
 export const ProviderDataTab = ({
   providerId,
@@ -240,6 +241,7 @@ export const ProviderDataTab = ({
           <dd className="govuk-summary-list__value">{providerDetails.paymentOrganisationIdentifier}</dd>
         </div>
       </dl>
+      <BackToTop id="top" />
     </section>
   );
 };

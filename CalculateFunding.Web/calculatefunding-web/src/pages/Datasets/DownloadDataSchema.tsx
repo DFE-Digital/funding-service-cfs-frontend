@@ -245,8 +245,7 @@ export function DownloadDataSchema() {
                             </tbody>
                         </table> :
                         <NoData/> : <></>
-                    }
-                    <BackToTop id={"top"}/>
+                    }                    
                     {(!isLoading || datasetDefinitionsResults.totalResults > 0) && (
                         <TableNavBottom
                             totalCount={datasetDefinitionsResults.totalResults}
@@ -256,6 +255,7 @@ export function DownloadDataSchema() {
                             lastPage={datasetDefinitionsResults.pagerState.lastPage}
                             onPageChange={movePage}/>
                     )}
+                    <BackToTop id={"top"}/>
                 </div>
             </div>
         </Main>
