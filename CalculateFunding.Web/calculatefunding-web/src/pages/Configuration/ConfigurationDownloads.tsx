@@ -12,6 +12,7 @@ import { useErrors } from "../../hooks/useErrors";
 import { getAllProfilePatterns } from "../../services/profilingService";
 import { FundingStreamPeriodProfilePattern } from "../../types/ProviderProfileTotalsForStreamAndPeriod";
 import { Section } from "../../types/Sections";
+import { BackToTop } from "components/BackToTop";
 
 export interface ConfigurationDownloadsRouteProps {
   fundingStreamId: string;
@@ -60,9 +61,8 @@ export function ConfigurationDownloads({ match }: RouteComponentProps<Configurat
           Funding configuration
         </a>
       </p>
-
-      <h2 className="govuk-heading-m">Funding line patterns</h2>
-
+      <h2 className="govuk-heading-m">Funding line patterns</h2>    
+      
       <LoadingFieldStatus title="Loading funding line patterns" hidden={!isFetchingProfilePatterns} />
       {profilePatterns &&
         profilePatterns.map((s) => {
@@ -84,7 +84,8 @@ export function ConfigurationDownloads({ match }: RouteComponentProps<Configurat
               <div className="govuk-body">{s.profilePatternDisplayName}</div>
             </div>
           );
-        })}
+        })} 
+        <BackToTop id={"top"} />
     </Main>
   );
 }

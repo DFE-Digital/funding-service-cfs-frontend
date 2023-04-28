@@ -12,6 +12,7 @@ import { ProfileVariationPointer } from "../../types/Specifications/ProfileVaria
 import ProfilePatternSelector from "../Funding/ProfilePatternSelector";
 import { LoadingStatusNotifier } from "../LoadingStatusNotifier";
 import { NoData } from "../NoData";
+import { BackToTop } from "components/BackToTop";
 
 export interface VariationManagementProps {
   specificationId: string;
@@ -460,6 +461,7 @@ export function VariationManagement({ specificationId, fundingPeriodId, fundingS
           </div> 
         </>
       )}
+      <BackToTop id={"top"} />
     </section>
   );
 }

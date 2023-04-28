@@ -18,6 +18,7 @@ import { FacetValue } from "../../types/Facet";
 import { Section } from "../../types/Sections";
 import { SpecificationListResults } from "../../types/Specifications/SpecificationListResults";
 import { SpecificationSearchRequestViewModel } from "../../types/SpecificationSearchRequestViewModel";
+import { BackToTop } from "components/BackToTop";
 
 export function SpecificationsList() {
   const [specificationListResults, setSpecificationListResults] = useState<SpecificationListResults>({
@@ -151,7 +152,7 @@ export function SpecificationsList() {
         searchTerm.length === 0 ||
         searchTerm.length > 1
       ) { 
-         setStatusFacets(initialStatuses.filter((x) => x.name.toLowerCase().includes(searchTerm.toLowerCase())));
+          setStatusFacets(initialStatuses.filter((x) => x.name.toLowerCase().includes(searchTerm.toLowerCase())));
       }
     },
     [initialStatuses]
@@ -311,6 +312,7 @@ export function SpecificationsList() {
                     onPageChange={movePage}
                   />
                 </div>
+                <BackToTop id="top" />
               </div>
             </>
           )}
