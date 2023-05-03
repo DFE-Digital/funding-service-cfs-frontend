@@ -6,4 +6,5 @@
   isSetAsProviderData: boolean;
   addAnotherAfter: boolean;
   converterEnabled: boolean;
+  isFDSData: boolean;
 }

@@ -74,7 +74,7 @@ const DataSetDetails = ({ item }: DataSetDetailsProps) => {
       <summary className="govuk-details__summary">
         <span className="govuk-details__summary-text">Data set details</span>
       </summary>
-      {item.relationshipType === DatasetRelationshipType.Uploaded ? (
+      {item.relationshipType === DatasetRelationshipType.Uploaded || item.relationshipType === DatasetRelationshipType.FDS ? (
         <div className="govuk-details__text">
           <p className="govuk-body">
             <strong>Data schema:</strong> {item.definitionName}
@@ -130,7 +130,8 @@ const DataRelationshipItemRow = React.memo(({ item, converterWizardJobs }: DataR
         <DataSetDetails item={item} />
       </th>
       <td className="govuk-table__cell">
-        {item.relationshipType === DatasetRelationshipType.ReleasedData ? "Released data" : "Uploaded data"}
+        {item.relationshipType === DatasetRelationshipType.ReleasedData ? "Released data" : 
+          item.relationshipType === DatasetRelationshipType.Uploaded ? "Uploaded data" : "FDS data"}
       </td>
       <td className="govuk-table__cell">
         {hasConverterWizardRunning ? (

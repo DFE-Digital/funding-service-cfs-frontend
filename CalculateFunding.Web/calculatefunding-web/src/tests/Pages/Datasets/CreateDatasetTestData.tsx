@@ -38,6 +38,7 @@ export function createDatasetTestSetup() {
     enableConverterDataMerge: false,
     releaseChannels:[],
     enableCarryForward: false,
+    useFDSData: false,
   };
   const mockFdzFundingConfiguration: FundingConfiguration = {
     updateCoreProviderVersion: UpdateCoreProviderVersion.Manual,
@@ -49,6 +50,7 @@ export function createDatasetTestSetup() {
     enableConverterDataMerge: false,
     releaseChannels:[],
     enableCarryForward: false,
+    useFDSData: false,
   };
   const testSpec: SpecificationSummary = {
     coreProviderVersionUpdates: ProviderDataTrackingMode.UseLatest,

@@ -12,6 +12,7 @@ import { useErrors } from "../../../hooks/useErrors";
 import { useSpecificationSummary } from "../../../hooks/useSpecificationSummary";
 import { Permission } from "../../../types/Permission";
 import { Section } from "../../../types/Sections";
+import { useFundingConfiguration } from "hooks/useFundingConfiguration";
 
 export interface CreateDatasetRouteProps {
   forSpecId: string;
@@ -23,6 +24,8 @@ export function SelectDatasetTypeToCreate({
   const forSpecId: string = match.params.forSpecId;
   const { errors, addError, clearErrorMessages } = useErrors();
   const [referenceReleased, setReferenceReleased] = useState<boolean | undefined>();
+  const [referenceFDSData, setReferenceFDSData] = useState<boolean | undefined>();
+  const [uploadedData, setUploadedData] = useState<boolean | undefined>();
   const { isCheckingForPermissions, isPermissionsFetched, hasMissingPermissions, missingPermissions } =
     useSpecificationPermissions(forSpecId, [Permission.CanEditSpecification]);
   const { specification } = useSpecificationSummary(forSpecId, (err) =>
@@ -30,6 +33,11 @@ export function SelectDatasetTypeToCreate({
       error: err,
       description: "Error while loading specification",
     })
+  );
+  const { fundingConfiguration } = useFundingConfiguration(
+    specification?.fundingStreams[0]?.id,
+    specification?.fundingPeriod?.id,
+    (err) => addError({ error: err, description: "Error while loading funding configuration" })
   );
   const history = useHistory();
 
@@ -39,10 +47,20 @@ export function SelectDatasetTypeToCreate({
 
   const onSelectReferencedData = () => {
     setReferenceReleased(true);
+    setReferenceFDSData(false);
+    setUploadedData(false);
   };
 
   const onSelectUploadedData = () => {
     setReferenceReleased(false);
+    setReferenceFDSData(false);
+    setUploadedData(true);
+  };
+
+  const onSelectFDSData = () => {
+    setReferenceFDSData(true);
+    setReferenceReleased(false);
+    setUploadedData(false);
   };
 
   const onSubmit = (e: React.MouseEvent<HTMLButtonElement>) => {
@@ -58,7 +76,12 @@ export function SelectDatasetTypeToCreate({
 
     referenceReleased
       ? history.push(`/Datasets/Create/SelectReferenceSpecification/${forSpecId}`)
-      : history.push(`/Datasets/CreateDataset/${forSpecId}`);
+      : uploadedData 
+      ? history.push(`/Datasets/CreateDataset/${forSpecId}`)
+      : history.push({
+        pathname:`/Datasets/CreateDataset/${forSpecId}`,
+        state: "fds"
+      });
   };
 
   return (
@@ -95,10 +118,21 @@ export function SelectDatasetTypeToCreate({
                   label="Uploaded data"
                   value="uploaded"
                   disabled={hasMissingPermissions}
-                  checked={referenceReleased === false}
+                  checked={uploadedData === true}
                   callback={onSelectUploadedData}
                   hint="Data set referencing data uploaded into CFS"
                 />
+                {(fundingConfiguration?.useFDSData) ? (
+                <RadioOption
+                  token="fdsdata"
+                  label="FDS data"
+                  value="fdsdata"
+                  disabled={hasMissingPermissions}
+                  checked={referenceFDSData === true}
+                  callback={onSelectFDSData}
+                  hint="Data set referencing data uploaded into FDS"
+                />
+                ) : ""}
               </div>
             </div>
           </div>

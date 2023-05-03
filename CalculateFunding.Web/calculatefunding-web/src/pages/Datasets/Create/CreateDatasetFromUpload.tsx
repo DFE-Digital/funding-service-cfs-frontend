@@ -168,6 +168,7 @@ export function CreateDatasetFromUpload({
         isSetAsProviderData: !!isSetAsProviderData,
         addAnotherAfter: continueAddingAfter,
         converterEnabled: !!converterEnabled,
+        isFDSData: history.location?.state === "fds" ? true:false,
       };
       setAndAnother(continueAddingAfter);
 

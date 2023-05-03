@@ -146,6 +146,7 @@ const makeFundingConfiguration = (overrides: Partial<FundingConfiguration> = {})
     updateCoreProviderVersion: UpdateCoreProviderVersion.Manual,
     releaseChannels: [],
     enableCarryForward: false,
+    useFDSData:false,
     ...overrides,
   };
 };
