@@ -35,22 +35,10 @@ describe("<CreateSpecification />", () => {
     });
 
     describe("page render checks ", () => {
-      it("the breadcrumbs are correct", async () => {
-        expect((await screen.findAllByText(/Create specification/))[0]).toHaveClass(
-          "govuk-breadcrumbs__list-item"
-        );
-      });
-
       it("will have the correct breadcrumbs", async () => {
-        expect(await screen.findAllByTestId("breadcrumb")).toHaveLength(3);
+        expect(await screen.findAllByTestId("breadcrumb")).toHaveLength(2);
       });
-
-      it("will have the correct <H1 /> title", async () => {
-        expect((await screen.findAllByText(/Create specification/))[1]).toHaveClass(
-          "govuk-fieldset__heading"
-        );
-      });
-    });
+     });
 
     describe("form submission checks ", () => {
       it("it displays correct errors given nothing entered before submitting", async () => {

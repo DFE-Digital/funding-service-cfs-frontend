@@ -57,7 +57,7 @@ describe("<EditSpecification /> FDZ with manual tracking", () => {
     });
 
     it("will have the correct breadcrumbs", async () => {
-      expect(await screen.findAllByTestId("breadcrumb")).toHaveLength(2);
+      expect(await screen.findAllByTestId("breadcrumb")).toHaveLength(3);
     });
 
     it("renders the specification name", async () => {

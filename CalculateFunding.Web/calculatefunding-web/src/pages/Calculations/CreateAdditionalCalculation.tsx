@@ -125,7 +125,7 @@ export function CreateAdditionalCalculation({
     <Main location={Section.Specifications}>
       <Breadcrumbs>
         <Breadcrumb name="Home" url="/" />
-        <Breadcrumb name={"Specifications"} url={"/SpecificationsList"} />
+        <Breadcrumb name={"View specifications"} url={"/SpecificationsList"} />
         {specification && (
           <Breadcrumb name={specification.name} url={`/ViewSpecification/${specification.id}`} />
         )}

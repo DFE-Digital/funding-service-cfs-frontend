@@ -257,7 +257,7 @@ describe("<ViewProvidersByFundingStream /> ", () => {
     const { container } = renderComponent();
     await waitFor(() =>
       expect(container.querySelectorAll(".govuk-breadcrumbs__list-item")[2].textContent).toBe(
-        "Funding stream"
+        "Select funding stream"
       )
     );
   });

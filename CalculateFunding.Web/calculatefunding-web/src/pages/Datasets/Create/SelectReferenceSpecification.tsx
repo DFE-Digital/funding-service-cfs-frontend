@@ -297,7 +297,7 @@ export function SelectReferenceSpecification({
     <Main location={Section.Datasets}>
       <Breadcrumbs>
         <Breadcrumb name="Home" url="/" />
-        <Breadcrumb name="Specifications" url="/SpecificationsList" />
+        <Breadcrumb name="View specifications" url="/SpecificationsList" />
         <Breadcrumb name={forSpec ? forSpec.name : "Specification"} url={`/ViewSpecification/${forSpecId}`} />
       </Breadcrumbs>
       <PermissionStatus

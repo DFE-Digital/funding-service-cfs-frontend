@@ -366,7 +366,6 @@ export function CreateSpecification(): JSX.Element {
       <Breadcrumbs>
         <Breadcrumb name="Home" url="/" />
         <Breadcrumb name={"View specifications"} url={"/SpecificationsList"} />
-        <Breadcrumb name={"Create specification"} />
       </Breadcrumbs>
       <PermissionStatus
         requiredPermissions={[Permission.CanCreateSpecification]}

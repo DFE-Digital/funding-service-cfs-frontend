@@ -169,7 +169,6 @@ export function ProviderFundingOverview({ match }: RouteComponentProps<ProviderF
           fundingPeriodId={fundingPeriodId}
           fundingStreamId={fundingStreamId}
         />
-        <Breadcrumb name={"Provider funding overview"} />
       </Breadcrumbs>
 
       <MultipleErrorSummary errors={errors} />
