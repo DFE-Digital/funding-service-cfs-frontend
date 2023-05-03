@@ -11,5 +11,7 @@
         public bool IsSetAsProviderData { get; set; }
 
         public bool ConverterEnabled { get; set; }
+
+        public bool isFDSData { get; set; }
     }
 }

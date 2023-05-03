@@ -132,7 +132,8 @@ export function Datasets({
             return (
               <tr className="govuk-table__row" key={ds.id}>
                 <td scope="row" className="govuk-table__cell">
-                  {ds.relationshipType === DatasetRelationshipType.Uploaded ? (
+                  {ds.relationshipType === DatasetRelationshipType.Uploaded 
+                  || ds.relationshipType === DatasetRelationshipType.FDS ? (
                     ds.name
                   ) : (
                     <TextLink to={`/Datasets/${ds.id}/Edit/${specificationId}`}>{ds.name}</TextLink>
@@ -149,7 +150,8 @@ export function Datasets({
                 <td className="govuk-table__cell">
                   {ds.relationshipType === DatasetRelationshipType.ReleasedData
                     ? "Released data"
-                    : "Uploaded data"}
+                    : ds.relationshipType === DatasetRelationshipType.Uploaded 
+                    ? "Uploaded data" : "FDS Data"}
                 </td>
                 <td className="govuk-table__cell">{ds.definition?.name || ds.name}</td>
                 <td className="govuk-table__cell">

@@ -19,6 +19,7 @@ export interface FundingConfiguration {
   releaseActionGroups?: ReleaseActionGroup[];
   releaseChannels: ReleaseChannel[];
   enableCarryForward: boolean;
+  useFDSData: boolean;
 }
 
 export interface ReleaseChannel {
