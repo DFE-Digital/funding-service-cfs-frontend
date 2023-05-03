@@ -399,6 +399,10 @@ export function EditSpecification({ match }: RouteComponentProps<EditSpecificati
       <Breadcrumbs>
         <Breadcrumb name="Home" url="/" />
         <Breadcrumb name={"View specifications"} url={"/SpecificationsList"} />
+        <Breadcrumb
+          name={specification?.fundingStreams[0].name ?? ""}
+          url={`/ViewSpecification/${specificationId}`}
+        />
       </Breadcrumbs>
       <PermissionStatus
         requiredPermissions={missingPermissions}

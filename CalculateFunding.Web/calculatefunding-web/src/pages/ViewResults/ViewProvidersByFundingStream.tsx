@@ -245,7 +245,7 @@ export function ViewProvidersByFundingStream({
       <Breadcrumbs>
         <Breadcrumb name="Home" url="/" />
         <Breadcrumb name={"View results"} url={"/results"} />
-        <Breadcrumb name={"Funding stream"} url={"/viewresults/viewprovidersfundingstreamselection"} />
+        <Breadcrumb name={"Select funding stream"} url={"/viewresults/viewprovidersfundingstreamselection"} />
       </Breadcrumbs>
       <MultipleErrorSummary errors={errors} />
 

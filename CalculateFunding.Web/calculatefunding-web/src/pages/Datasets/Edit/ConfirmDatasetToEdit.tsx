@@ -136,7 +136,7 @@ export function ConfirmDatasetToEdit({
     <Main location={Section.Datasets}>
       <Breadcrumbs>
         <Breadcrumb name="Home" url="/" />
-        <Breadcrumb name="Specifications" url="/SpecificationsList" />
+        <Breadcrumb name="View specifications" url="/SpecificationsList" />
         <Breadcrumb
           name={settings?.relationshipMetadata?.currentSpecificationName || "Specification"}
           url={`/ViewSpecification/${settings?.relationshipMetadata?.currentSpecificationId}`}

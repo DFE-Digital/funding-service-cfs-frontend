@@ -367,7 +367,6 @@ export const ProvidersForFundingRelease = ({
         <Breadcrumb name="Home" url="/" />
         <Breadcrumb name="Funding management" url={"/FundingManagement"} />
         <FundingSelectionBreadcrumb actionType={FundingActionType.Release} />
-        <Breadcrumb name={specification?.fundingStreams[0].name ?? ""} />
       </Breadcrumbs>
 
       <PermissionStatus requiredPermissions={fundingStreamMissingPermissions} hidden={!isPermissionsFetched} />

@@ -194,7 +194,10 @@ export function UploadProvidersForFundingApproval({ match }: RouteComponentProps
         <Breadcrumb name="Home" url="/" />
         <Breadcrumb name="Funding management" url="/FundingManagement" />
         <FundingSelectionBreadcrumb actionType={FundingActionType.Approve} />
-        <Breadcrumb name={currentPage.title} />
+        <Breadcrumb
+          name={specification?.name ?? ""}
+          url={`/FundingManagement/Approve/Results/${fundingStreamId}/${fundingPeriodId}/${specificationId}`}
+        />
       </Breadcrumbs>
       <MultipleErrorSummary errors={errors} />
 
