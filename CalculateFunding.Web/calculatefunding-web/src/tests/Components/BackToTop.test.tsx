@@ -15,19 +15,11 @@ describe("<BackToTop />", () => {
 
     expect(actual.children().length).toBe(1);
   });
-
-  it(" has the correct href", () => {
-    const wrapper = mount(<BackToTop id={"testId"} />);
-
-    const actual = wrapper.find("a");
-
-    expect(actual.prop("href")).toBe("#testId");
-  });
-
+  
   it(" has the correct body text", () => {
     const wrapper = mount(<BackToTop id={"testId"} />);
 
-    const actual = wrapper.find("a");
+    const actual = wrapper.find("button");
 
     expect(actual.text()).toBe("Back to top");
   });
@@ -35,7 +27,7 @@ describe("<BackToTop />", () => {
   it(" has the correct body text", () => {
     const wrapper = mount(<BackToTop id={"testId"} />);
 
-    const actual = wrapper.find("a");
+    const actual = wrapper.find("button");
 
     expect(actual.text()).toBe("Back to top");
   });
