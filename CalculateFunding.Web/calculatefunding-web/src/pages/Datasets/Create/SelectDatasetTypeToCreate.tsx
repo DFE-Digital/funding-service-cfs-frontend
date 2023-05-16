@@ -42,7 +42,7 @@ export function SelectDatasetTypeToCreate({
   const history = useHistory();
 
   const onCancel = () => {
-    history.push(`/ViewSpecification/${forSpecId}`);
+    history.push(`/ViewSpecification/${forSpecId}?showDatasets=true`);
   };
 
   const onSelectReferencedData = () => {
@@ -69,7 +69,7 @@ export function SelectDatasetTypeToCreate({
 
     if (referenceReleased === undefined) {
       addError({
-        error: "Select released data or uploaded data",
+        error: "Select released data or uploaded data " + (fundingConfiguration?.useFDSData ? "or FDS data":""),
       });
       return;
     }

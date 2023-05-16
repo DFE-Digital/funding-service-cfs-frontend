@@ -53,7 +53,7 @@ export const ViewSpecificationTabs = ({
   return (
     <div className="govuk-main-wrapper  govuk-!-padding-top-2">
       <div className="govuk-grid-row" data-testid="hi">
-        <Tabs initialTab={"fundingline-structure"}>
+        <Tabs initialTab={initialTab}>
           <ul className="govuk-tabs__list">
             <Tabs.Tab label="fundingline-structure">Funding line structure</Tabs.Tab>
             <Tabs.Tab label="additional-calculations">Additional calculations</Tabs.Tab>
