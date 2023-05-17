@@ -400,7 +400,7 @@ export function EditSpecification({ match }: RouteComponentProps<EditSpecificati
         <Breadcrumb name="Home" url="/" />
         <Breadcrumb name={"View specifications"} url={"/SpecificationsList"} />
         <Breadcrumb
-          name={specification?.fundingStreams[0].name ?? ""}
+          name={specification?.name ?? ""}
           url={`/ViewSpecification/${specificationId}`}
         />
       </Breadcrumbs>
