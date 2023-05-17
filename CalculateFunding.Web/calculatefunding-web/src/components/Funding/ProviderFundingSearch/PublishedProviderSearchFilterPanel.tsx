@@ -138,19 +138,19 @@ export const ProviderResultsSearchFilterPanel = ({
   }, []);
 
   const providerTypes: string[] =
-  searchCriteria?.providerType != undefined ? searchCriteria.providerType: [];
+  searchCriteria?.providerType != undefined ? searchCriteria.providerType.filter((x,i)=>searchCriteria.providerType.indexOf(x)===i) : [];
 
   const providerSubTypes: string[] =
-  searchCriteria?.providerSubType != undefined ? searchCriteria.providerSubType : [];
+  searchCriteria?.providerSubType != undefined ? searchCriteria.providerSubType.filter((x,i)=>searchCriteria.providerSubType.indexOf(x)===i)  : [];
 
   const localAuthority: string[] =
-  searchCriteria?.localAuthority != undefined ? searchCriteria.localAuthority : [];
+  searchCriteria?.localAuthority != undefined ? searchCriteria.localAuthority.filter((x,i)=>searchCriteria.localAuthority.indexOf(x)===i) : [];
 
   const status: string[] =
-  searchCriteria?.status != undefined ? searchCriteria.status : [];
+  searchCriteria?.status != undefined ? searchCriteria.status.filter((x,i)=>searchCriteria.status.indexOf(x)===i)  : [];
 
   const openDate: string[] =
-  searchCriteria?.monthYearOpened != undefined ? searchCriteria.monthYearOpened : [];
+  searchCriteria?.monthYearOpened != undefined ? searchCriteria.monthYearOpened.filter((x,i)=>searchCriteria.monthYearOpened.indexOf(x)===i)  : [];
 
   return (
     <CollapsibleSearchSideBar formId={"approvedProviderSearch"} updateSearch={filterBySearchTerm} >
