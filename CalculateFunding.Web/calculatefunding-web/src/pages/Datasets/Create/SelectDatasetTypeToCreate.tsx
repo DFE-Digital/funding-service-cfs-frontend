@@ -90,7 +90,7 @@ export function SelectDatasetTypeToCreate({
         <Breadcrumb name="Home" url="/" />
         <Breadcrumb name="View specifications" url="/SpecificationsList" />
         <Breadcrumb
-          name={specification ? specification.fundingStreams[0].name : "Specification"}
+          name={specification ? specification.name : "Specification"}
           url={specification ? `/ViewSpecification/${specification.id}` : "#"}
         />
       </Breadcrumbs>

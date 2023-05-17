@@ -139,7 +139,6 @@ export function ViewProviderResults({
         <Breadcrumb name={"Select funding stream"} url={"/ViewResults/ViewProvidersFundingStreamSelection"} />
         <Breadcrumb
           name={specificationSummary?.name ?? ""}
-          url={`/viewresults/ViewProvidersByFundingStream/${specificationSummary?.fundingStreams[0].id}/${specificationSummary?.fundingPeriod.id}/${specificationSummary?.id}`}
         />
       </Breadcrumbs>
       <MultipleErrorSummary errors={errors} />
