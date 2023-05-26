@@ -155,7 +155,7 @@ export function Datasets({
                 </td>
                 <td className="govuk-table__cell">{ds.definition?.name || ds.name}</td>
                 <td className="govuk-table__cell">
-                  {ds.converterEligible && (
+                  {ds.converterEligible && (ds.relationshipType === DatasetRelationshipType.Uploaded) && (
                     <div className="govuk-form-group" data-testid={`converter-enabled-${ds.id}`}>
                       <div className="govuk-radios govuk-radios--inline">
                         <div className="govuk-radios__item">
