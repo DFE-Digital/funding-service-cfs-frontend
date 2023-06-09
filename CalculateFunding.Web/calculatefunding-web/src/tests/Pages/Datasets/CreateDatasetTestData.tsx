@@ -40,6 +40,19 @@ export function createDatasetTestSetup() {
     enableCarryForward: false,
     useFDSData: false,
   };
+
+  const mockUseFDSDataFundingConfiguration: FundingConfiguration = {
+    updateCoreProviderVersion: UpdateCoreProviderVersion.Manual,
+    approvalMode: ApprovalMode.All,
+    providerSource: ProviderSource.CFS,
+    defaultTemplateVersion: "1.1",
+    fundingPeriodId: fundingPeriod.id,
+    fundingStreamId: fundingStream.id,
+    enableConverterDataMerge: false,
+    releaseChannels:[],
+    enableCarryForward: false,
+    useFDSData: true,
+  };
   const mockFdzFundingConfiguration: FundingConfiguration = {
     updateCoreProviderVersion: UpdateCoreProviderVersion.Manual,
     approvalMode: ApprovalMode.All,
@@ -164,5 +177,6 @@ export function createDatasetTestSetup() {
     mockFdzFundingConfiguration,
     testSpec,
     renderCreateDatasetPage,
+    mockUseFDSDataFundingConfiguration,
   };
 }

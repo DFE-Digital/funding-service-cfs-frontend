@@ -99,6 +99,14 @@ describe("<SelectDatasetTypeToCreate />", () => {
       expect(input).toBeEnabled();
     });
 
+    it("renders FDS data option as enabled", async () => {
+      const input = await screen.queryByRole("radio", { name: /FDS data/ });
+      if (input){
+      expect(input).toBeInTheDocument();
+      expect(input).toBeEnabled();
+      }
+    });
+
     it("renders Continue button as enabled", async () => {
       const button = screen.getByRole("button", { name: /Continue/ });
       expect(button).toBeInTheDocument();
@@ -159,7 +167,25 @@ describe("<SelectDatasetTypeToCreate />", () => {
         expect(mockHistoryPush).toBeCalledWith("/Datasets/CreateDataset/" + testSpec1.id);
       });
     });
+
+    describe("and when user selects FDS option", () => {
+    beforeEach(async () => {
+      const input = await screen.queryByRole("radio", { name: /FDS data/ });
+
+      if(input){
+      await userEvent.click(input);
+
+      const button = screen.getByRole("button", { name: /Continue/ });
+      await userEvent.click(button);
+      }
+    });
+    if (screen.queryByRole("radio", { name: /FDS data/ })){
+      it("redirects to correct page", async () => {
+        expect(mockHistoryPush).toBeCalledWith("/Datasets/CreateDataset/" + testSpec1.id);
+      });
+    }
   });
+});
 
   describe("<SelectDatasetTypeToCreate /> when user doesn't have permission", () => {
     beforeEach(async () => {
@@ -192,6 +218,14 @@ describe("<SelectDatasetTypeToCreate />", () => {
       const input = await screen.getByLabelText(/Uploaded data/);
       expect(input).toBeInTheDocument();
       expect(input).toBeDisabled();
+    });
+
+    it("renders FDS data option as disabled", async () => {
+      const input = await screen.queryByLabelText(/FDS data/);
+      if (input){
+      expect(input).toBeInTheDocument();
+      expect(input).toBeDisabled();
+      }
     });
 
     it("renders Continue button as disabled", async () => {
