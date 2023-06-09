@@ -25,6 +25,8 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Polly;
+using CalculateFunding.Common.ApiClient.FDS;
+using CalculateFunding.Common.Config.ApiClient.FDS;
 
 namespace CalculateFunding.Frontend.Modules
 {
@@ -48,6 +50,7 @@ namespace CalculateFunding.Frontend.Modules
             services.AddGraphInterServiceClient(Configuration);
             services.AddFundingDataServiceInterServiceClient(Configuration);
             services.AddProfilingInterServiceClient(Configuration);
+            services.AddFdsInterServiceClient(Configuration);
 
             services.AddHttpClient(HttpClientKeys.Users,
              c =>
@@ -72,6 +75,9 @@ namespace CalculateFunding.Frontend.Modules
                 .AddTransientHttpErrorPolicy(c => c.CircuitBreakerAsync(numberOfExceptionsBeforeCircuitBreaker, circuitBreakerFailurePeriod));
 
             services
+                .AddSingleton<IFDSApiClient, FDSApiClient>();
+
+            services
                 .AddSingleton<IUserProfileProvider, UserProfileProvider>();
 
             services
@@ -85,6 +91,8 @@ namespace CalculateFunding.Frontend.Modules
 
             services
                 .AddSingleton<IPublishingApiClient, PublishingApiClient>();
+
+
 
             RedisSettings redisSettings = new RedisSettings();
 

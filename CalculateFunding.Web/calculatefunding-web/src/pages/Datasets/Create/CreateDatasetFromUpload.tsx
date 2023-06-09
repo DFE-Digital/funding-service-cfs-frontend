@@ -19,6 +19,7 @@ import { useErrors } from "../../../hooks/useErrors";
 import { useFundingConfiguration } from "../../../hooks/useFundingConfiguration";
 import { useSpecificationSummary } from "../../../hooks/useSpecificationSummary";
 import * as datasetApi from "../../../services/datasetService";
+import * as fdsDatasetApi from "../../../services/fdsDatasetService";
 import { ProviderSource } from "../../../types/CoreProviderSummary";
 import { AssignDatasetSchemaRequest } from "../../../types/Datasets/AssignDatasetSchemaRequest";
 import { DataschemaDetailsViewModel } from "../../../types/Datasets/DataschemaDetailsViewModel";
@@ -54,7 +55,8 @@ export function CreateDatasetFromUpload({
   >(
     `data-schemas-for-stream-${fundingStreamId}`,
     async () =>
-      (await datasetApi.getDatasetsForFundingStreamService(fundingStreamId ? fundingStreamId : "")).data,
+      (history.location?.state === "fds" ? await fdsDatasetApi.getFDSDatasetsForFundingStreamService(fundingStreamId ? fundingStreamId : ""):
+      await datasetApi.getDatasetsForFundingStreamService(fundingStreamId ? fundingStreamId : "")).data,
     {
       enabled: fundingStreamId !== "",
       onError: (err) =>
@@ -82,7 +84,8 @@ export function CreateDatasetFromUpload({
         if (andAnother) {
           clearFormData();
         } else {
-          history.push(`/ViewSpecification/${specificationId}?showDatasets=true`);
+          const message = (history.location?.state === "fds") ? "FDS Data" : "Uploaded Data";
+          history.push(`/ViewSpecification/${specificationId}?showDatasets=true&datasetCreated=${message}`);
         }
       },
     }
@@ -232,15 +235,18 @@ export function CreateDatasetFromUpload({
       {!isUpdating && specification && fundingConfiguration && (
         <div className="govuk-grid-row">
           <div className="govuk-grid-column-full">
-            <Form token="create-dataset" heading="Create dataset" titleCaption={specification.name}>
-              <PageHeaderFieldset
-                token="create-dataset"
-                heading="Check funding lines/calculations before creating data set"
-              />
+            <Form token="create-dataset" heading={specification.name} titleCaption="">
+              <h2 className="govuk-heading-m">Create dataset</h2>
+              <div className="govuk-warning-text">
+                <span className="govuk-warning-text__icon" aria-hidden="true">!</span>
+                <strong className="govuk-warning-text__text">
+                  <span className="govuk-warning-text__assistive">Warning</span>
+                  Check funding lines/calculations before creating data set
+                </strong>
+              </div>
               <SelectionField
                 token="data-schema"
-                label="Select data schema"
-                hint="Please select data schema"
+                label={history.location?.state === "fds" ? "Select the FDS data schema" : "Select data schema" }
                 options={dataSchemas?.map<SelectionFieldOption>((d) => ({
                   id: d.id,
                   displayValue: d.name,
@@ -335,7 +341,7 @@ export function CreateDatasetFromUpload({
               Save and add another
             </button>
             <Link
-              to={`/ViewSpecification/${specificationId}`}
+              to={`/ViewSpecification/${specificationId}?showDatasets=true`}
               className="govuk-button govuk-button--warning govuk-!-margin-left-1"
               data-module="govuk-button"
             >

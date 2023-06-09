@@ -2,7 +2,7 @@ import { useFeatureFlags } from "hooks/useFeatureFlags";
 import React from "react";
 import { useEffect, useState } from "react";
 import { RouteComponentProps, useHistory } from "react-router";
-
+import * as QueryString from "query-string";
 import { Breadcrumb, Breadcrumbs } from "../../components/Breadcrumbs";
 import JobBanner from "../../components/Jobs/JobBanner";
 import { LoadingStatusNotifier } from "../../components/LoadingStatusNotifier";
@@ -18,6 +18,7 @@ import { useViewSpecificationJobs } from "../../hooks/Specifications/useViewSpec
 import { useSpecificationSummary } from "../../hooks/useSpecificationSummary";
 import { Permission } from "../../types/Permission";
 import { Section } from "../../types/Sections";
+import { useLocation } from "react-router";
 
 export interface ViewSpecificationRoute {
   specificationId: string;
@@ -26,7 +27,7 @@ export interface ViewSpecificationRoute {
 export function ViewSpecification({ match }: RouteComponentProps<ViewSpecificationRoute>): JSX.Element {
   const specificationId = match.params.specificationId;
   const { enableNewFundingManagement } = useFeatureFlags();
-
+  const location = useLocation();
   const {
     state: errors,
     addErrorToContext: addError,
@@ -99,6 +100,7 @@ export function ViewSpecification({ match }: RouteComponentProps<ViewSpecificati
   }
 
   const isLoadingSomething = isLoadingSpecification || isApproveCalcsJobMonitoring || isRefreshJobMonitoring;
+  const params = QueryString.parse(location.search);
 
   return (
     <Main location={Section.Specifications}>
@@ -106,8 +108,13 @@ export function ViewSpecification({ match }: RouteComponentProps<ViewSpecificati
         <Breadcrumb name="Home" url="/" />
         <Breadcrumb name={"View specifications"} url={"/SpecificationsList"} />
       </Breadcrumbs>
-      <PermissionStatus requiredPermissions={missingPermissions} hidden={!isPermissionsFetched} />
+      <PermissionStatus requiredPermissions={missingPermissions} hidden={false} />
       <MultipleErrorSummary errors={errors} />
+      {(params.datasetCreated != undefined) && (
+      <div className="govuk-notification-banner govuk-notification-banner--success" role="alert" aria-labelledby="govuk-notification-banner-title" data-module="govuk-notification-banner">
+        <div className="govuk-notification-banner__header"><h2 className="govuk-notification-banner__title" id="govuk-notification-banner-title">Success</h2></div>
+        <div className="govuk-notification-banner__content"><p className="govuk-heading-s">{params.datasetCreated } dataset added successfully</p></div></div>
+      )}
       <LoadingStatusNotifier
         notifications={[
           {
