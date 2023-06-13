@@ -128,7 +128,9 @@ namespace CalculateFunding.Frontend.UnitTests
                 { "publishingClient:ApiKey", "Local" },
                 { "fdzClient:ApiEndpoint", "https://localhost:7109/api" },
                 { "fdzClient:ApiKey", "Local" },
-                { "providerProfilingClient:ApiEndpoint", "https://localhost:5001/api"}
+                { "providerProfilingClient:ApiEndpoint", "https://localhost:5001/api"},
+                {"fdsClient:ApiEndPoint", "https://dev-api-customerengagement.platform.education.gov.uk/fds-public-api/v1/api/"},
+                {"fdsClient:ApiKey", "2ba7be3db36449f9af50fcc3c729806d"}
             };
 
             var cb = new ConfigurationBuilder()
