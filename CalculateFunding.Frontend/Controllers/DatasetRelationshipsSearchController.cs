@@ -5,6 +5,8 @@ using System.Threading.Tasks;
 using AutoMapper;
 using CalculateFunding.Common.ApiClient.DataSets;
 using CalculateFunding.Common.ApiClient.DataSets.Models;
+using CalculateFunding.Common.ApiClient.FDS;
+using CalculateFunding.Common.ApiClient.FDS.Models;
 using CalculateFunding.Common.ApiClient.Models;
 using CalculateFunding.Common.ApiClient.Specifications;
 using CalculateFunding.Common.ApiClient.Specifications.Models;
@@ -25,25 +27,29 @@ namespace CalculateFunding.Frontend.Controllers
         private IAuthorizationHelper _authorizationHelper;
         private IMapper _mapper;
         private IDatasetsApiClient _datasetsApiClient;
+        private readonly IFDSApiClient _fdsApiClient;
 
         public DatasetRelationshipsSearchController(
             IDatasetRelationshipsSearchService searchService, 
             ISpecificationsApiClient specificationsApiClient, 
             IAuthorizationHelper authorizationHelper, 
             IMapper mapper, 
-            IDatasetsApiClient datasetsApiClient)
+            IDatasetsApiClient datasetsApiClient,
+            IFDSApiClient fdsApiClient)
         {
             Guard.ArgumentNotNull(searchService, nameof(searchService));
             Guard.ArgumentNotNull(specificationsApiClient, nameof(specificationsApiClient));
             Guard.ArgumentNotNull(authorizationHelper, nameof(authorizationHelper));
             Guard.ArgumentNotNull(mapper, nameof(mapper));
             Guard.ArgumentNotNull(datasetsApiClient, nameof(datasetsApiClient));
+            Guard.ArgumentNotNull(fdsApiClient, nameof(fdsApiClient));
 
             _searchService = searchService;
             _specificationsApiClient = specificationsApiClient;
             _authorizationHelper = authorizationHelper;
             _mapper = mapper;
             _datasetsApiClient = datasetsApiClient;
+            _fdsApiClient = fdsApiClient;
         }
 
         [HttpPost]
@@ -108,7 +114,8 @@ namespace CalculateFunding.Frontend.Controllers
                     .OrderBy(m => m.Name)
                     .Select(async m =>
                 {
-                    Task<bool> hasDataSourceFileToMapTask = GetDataSourceFiles(m.Id);
+                    Task<bool> hasDataSourceFileToMapTask = m.RelationshipType == Common.ApiClient.DataSets.Models.DatasetRelationshipType.FDS
+                                ? GetFDSDataSourceFiles(m.Definition.Id) : GetDataSourceFiles(m.Id);
                     Task<ApiResponse<SpecificationSummary>> referenceSpecTask = m.PublishedSpecificationConfiguration != null ? _specificationsApiClient
                         .GetSpecificationSummaryById(m.PublishedSpecificationConfiguration.SpecificationId) : null;
 
@@ -155,6 +162,23 @@ namespace CalculateFunding.Frontend.Controllers
             if (result.StatusCode == HttpStatusCode.OK)
             {
                 return result.Content.Datasets != null && result.Content.Datasets.Any();
+            }
+
+            return false;
+        }
+
+        private async Task<bool> GetFDSDataSourceFiles(string id)
+        {
+            if (string.IsNullOrWhiteSpace(id))
+            {
+                return false;
+            }
+            ApiResponse<FundingDataVersionCount> result =
+               await _fdsApiClient.GetDatasetVersionsCountByDefinitionId(id);
+
+            if (result.StatusCode == HttpStatusCode.OK)
+            {
+                return result.Content.FundingDataSchemaVersionCount > 0;
             }
 
             return false;

@@ -11,6 +11,7 @@ namespace CalculateFunding.Frontend.Controllers
 {
     using System;
     using System.Threading.Tasks;
+    using CalculateFunding.Common.ApiClient.FDS;
     using CalculateFunding.Frontend.Interfaces.Services;
     using CalculateFunding.Frontend.ViewModels.Common;
     using CalculateFunding.Frontend.ViewModels.Specs;
@@ -98,7 +99,8 @@ namespace CalculateFunding.Frontend.Controllers
                 Substitute.For<ISpecificationsApiClient>(), 
                 Substitute.For<IAuthorizationHelper>(), 
                 Substitute.For<IMapper>(), 
-                Substitute.For<IDatasetsApiClient>());
+                Substitute.For<IDatasetsApiClient>(),
+                Substitute.For<IFDSApiClient>());
         }
 
         private static IDatasetRelationshipsSearchService CreateSearchService()
