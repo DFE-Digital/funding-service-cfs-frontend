@@ -6,7 +6,6 @@ import { Link } from "react-router-dom";
 
 import { Breadcrumb, Breadcrumbs } from "../../../components/Breadcrumbs";
 import { ConfirmationPanel } from "../../../components/ConfirmationPanel";
-import { PageHeaderFieldset } from "../../../components/Fieldset";
 import Form from "../../../components/Form";
 import { LoadingStatus } from "../../../components/LoadingStatus";
 import { Main } from "../../../components/Main";
@@ -80,12 +79,11 @@ export function CreateDatasetFromUpload({
           addError({ error: err, description: "Error while trying to assign dataset schema" });
         }
       },
-      onSuccess: () => {
-        if (andAnother) {
-          clearFormData();
+      onSuccess: (result, variables, context) => {
+        if (variables.addAnotherAfter) {
+          clearFormData(variables.name);
         } else {
-          const message = (history.location?.state === "fds") ? "FDS Data" : "Uploaded Data";
-          history.push(`/ViewSpecification/${specificationId}?showDatasets=true&datasetCreated=${message}`);
+          history.push(`/ViewSpecification/${specificationId}?showDatasets=true&datasetCreated=${variables.name}`);
         }
       },
     }
@@ -95,6 +93,7 @@ export function CreateDatasetFromUpload({
   const [converterEligible, setConverterEligible] = useState<boolean>(false);
   const [converterEnabled, setConverterEnabled] = useState<boolean | undefined>(false);
   const [selectedDatasetName, setDatasetName] = useState<string>();
+  const [createdDatasetName, setCreatedDatasetName] = useState<string>();
   const [datasetDescription, setDatasetDescription] = useState<string>();
   const [selectedDataSchema, setDatasetDataSchema] = useState<string>();
 
@@ -128,6 +127,8 @@ export function CreateDatasetFromUpload({
 
     if (validateDatasetName(value)) {
       setDatasetName(value);
+    } else{
+      setDatasetName("");
     }
   }
 
@@ -145,6 +146,8 @@ export function CreateDatasetFromUpload({
 
     if (validateDatasetDescription(value)) {
       setDatasetDescription(value);
+    } else{
+      setDatasetDescription("")
     }
   }
 
@@ -159,7 +162,7 @@ export function CreateDatasetFromUpload({
 
   const saveDataset = async (continueAddingAfter: boolean) => {
     clearErrorMessages();
-
+    setCreatedDatasetName("");
     const valid = checkSubmission();
 
     if (valid) {
@@ -188,15 +191,14 @@ export function CreateDatasetFromUpload({
     return validations.every((func) => func);
   }
 
-  function clearFormData() {
+  function clearFormData(datasetName:string) {
     clearErrorMessages();
     setDatasetDescription("");
     setDatasetName(undefined);
     setDatasetDataSchema(undefined);
     setIsSetAsProviderData(false);
+    setCreatedDatasetName(datasetName);
 
-    // @ts-ignore
-    document.getElementById("form-save-dataset").reset();
   }
 
   return (
@@ -210,10 +212,12 @@ export function CreateDatasetFromUpload({
         />
       </Breadcrumbs>
       <MultipleErrorSummary errors={errors} />
+      {(createdDatasetName != undefined && createdDatasetName !="") && (
+            <div className="govuk-notification-banner govuk-notification-banner--success" role="alert" aria-labelledby="govuk-notification-banner-title" data-module="govuk-notification-banner">
+              <div className="govuk-notification-banner__header"><h2 className="govuk-notification-banner__title" id="govuk-notification-banner-title">Success</h2></div>
+              <div className="govuk-notification-banner__content"><p className="govuk-heading-s">{createdDatasetName } dataset added successfully</p></div></div>
+            )}
 
-      <ConfirmationPanel title={"Dataset created"} hidden={!isSuccess}>
-        Dataset {selectedDatasetName} has been created.
-      </ConfirmationPanel>
 
       {(isLoadingSpecification || isLoadingFundingConfiguration || isUpdating) && (
         <LoadingStatus
@@ -271,7 +275,7 @@ export function CreateDatasetFromUpload({
                 hint="Please provide a description for the dataset"
                 onChange={changeDatasetDescription}
                 value={datasetDescription}
-                errors={errors.filter((e) => e.fieldName === "Name")}
+                errors={errors.filter((e) => e.fieldName === "Description")}
                 isLoading={isLoadingDataSchemas}
               />
 
