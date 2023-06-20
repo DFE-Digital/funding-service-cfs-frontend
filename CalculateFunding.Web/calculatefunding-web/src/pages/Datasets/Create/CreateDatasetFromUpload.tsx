@@ -110,7 +110,7 @@ export function CreateDatasetFromUpload({
 
     if (validateDataSchema(value)) {
       setDatasetDataSchema(value);
-    }
+    } 
   }
 
   function validateDataSchema(value: string | undefined) {
