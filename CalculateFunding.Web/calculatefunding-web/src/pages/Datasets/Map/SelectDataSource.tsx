@@ -41,6 +41,7 @@ export const SelectDataSource: React.FunctionComponent<RouteComponentProps<Selec
   });
   const [versionsPage, setVersionsPage] = useState<number>(1);
   const [isUpdating, setIsUpdating] = useState<boolean>(false);
+  const [isSucceded, setIsSucceded] = useState<boolean>(false);
   const [isViewingAllVersions, setIsViewingAllVersions] = useState<boolean>(false);
   const { errors, validate, clearErrorMessages, addError } = useErrors();
   const history = useHistory();
@@ -234,7 +235,7 @@ export const SelectDataSource: React.FunctionComponent<RouteComponentProps<Selec
         relationshipData?.relationshipId as string,
         specification?.id as string,
         `${selection?.dataset?.id}_${selection?.version}`
-      )
+      ).then(()=> setIsSucceded(true))
       .catch((err) =>
         addError({
           error: err,
@@ -250,7 +251,7 @@ export const SelectDataSource: React.FunctionComponent<RouteComponentProps<Selec
       ? specification.name
       : "Specification";
   const isBusy = isUpdating || jobNotifications.some((n) => n.latestJob?.isActive);
-
+  const isSuccess = isSucceded && jobNotifications.some((n) => n.latestJob?.isSuccessful);
   return (
     <Main location={Section.Datasets}>
       <Breadcrumbs>
@@ -269,6 +270,10 @@ export const SelectDataSource: React.FunctionComponent<RouteComponentProps<Selec
         hidden={isCheckingForPermissions || !isPermissionsFetched || !hasMissingPermissions}
       />
       <MultipleErrorSummary errors={errors} />
+      {(isSuccess) && (<div className="govuk-notification-banner govuk-notification-banner--success" role="alert" aria-labelledby="govuk-notification-banner-title" data-module="govuk-notification-banner">
+              <div className="govuk-notification-banner__header"><h2 className="govuk-notification-banner__title" id="govuk-notification-banner-title">Success</h2></div>
+              <div className="govuk-notification-banner__content"><p className="govuk-heading-s">Job completed successfully: {selection.dataset?.name } version {selection.version}  mapped successfully for {relationshipData?.relationshipName}</p></div></div>
+      )}
       {specification && <Title title={specification.name} titleCaption={specification.fundingPeriod?.name} />}
       <JobNotifications jobNotifications={jobNotifications} />
       <LoadingStatusNotifier
