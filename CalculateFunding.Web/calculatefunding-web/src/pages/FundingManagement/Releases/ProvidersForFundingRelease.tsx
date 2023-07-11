@@ -471,7 +471,7 @@ export const ProvidersForFundingRelease = ({
 
       <div className="govuk-grid-row">
         {!hasActiveActionJobs && (
-          <div className="govuk-grid-column-one-third">
+          <div className="govuk-grid-column-one-third position-sticky-no-index filterScroll">
             <PublishedProviderSearchFilters
               facets={publishedProviderSearchResults ? publishedProviderSearchResults.facets : []}
               numberOfProvidersWithErrors={0}
