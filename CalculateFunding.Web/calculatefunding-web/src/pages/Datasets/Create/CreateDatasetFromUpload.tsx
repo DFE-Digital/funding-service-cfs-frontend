@@ -54,7 +54,7 @@ export function CreateDatasetFromUpload({
   >(
     `data-schemas-for-stream-${fundingStreamId}`,
     async () =>
-      (history.location?.state === "fds" ? await fdsDatasetApi.getFDSDatasetsForFundingStreamService(fundingStreamId ? fundingStreamId : ""):
+      (history.location?.state === "fds" ? await fdsDatasetApi.getFDSDatasetsForFundingStreamService(fundingStreamId ? fundingStreamId : "", fundingPeriodId ? fundingPeriodId : ""):
       await datasetApi.getDatasetsForFundingStreamService(fundingStreamId ? fundingStreamId : "")).data,
     {
       enabled: fundingStreamId !== "",
