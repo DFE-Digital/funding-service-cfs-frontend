@@ -7,9 +7,10 @@ import { DataschemaDetailsViewModel } from "../types/Datasets/DataschemaDetailsV
 const fdsBaseUrl = "/api/fds/datasets";
 
 export async function getFDSDatasetsForFundingStreamService(
-    fundingStreamId: string
+    fundingStreamId: string,
+    fundingPeriodId: string
   ): Promise<AxiosResponse<DataschemaDetailsViewModel[]>> {
-    return axios(`${fdsBaseUrl}/get-datasets-for-fundingstream/${fundingStreamId}`, {
+    return axios(`${fdsBaseUrl}/get-datasets-for-fundingstream/${fundingStreamId}/${fundingPeriodId}`, {
       method: "GET",
       headers: { "Content-Type": "application/json" },
     });
