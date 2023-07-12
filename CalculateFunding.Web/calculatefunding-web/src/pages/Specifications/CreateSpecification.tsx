@@ -37,6 +37,7 @@ export function CreateSpecification(): JSX.Element {
   const [selectedFundingPeriodId, setSelectedFundingPeriodId] = useState<string | undefined>();
   const [selectedProviderVersionId, setSelectedProviderVersionId] = useState<string | undefined>();
   const [selectedProviderSnapshotId, setSelectedProviderSnapshotId] = useState<string | undefined>();
+  const [isSaveButtonDisabled, setSaveButtonDisabled] = useState<boolean>(true);
   const [selectedTemplateVersion, setSelectedTemplateVersion] = useState<string | undefined>();
   const [enableTrackProviderData, setEnableTrackProviderData] = useState<
     ProviderDataTrackingMode | undefined
@@ -361,6 +362,15 @@ export function CreateSpecification(): JSX.Element {
 
   const activeJob = jobNotifications.find((n) => n.latestJob?.isActive)?.latestJob;
 
+  useEffect(() => {
+    if(permittedFundingStreams.length > 0){
+      setSaveButtonDisabled(false);
+    }
+    else if (permittedFundingStreams.length == 0 || !(Permission.CanCreateSpecification)){
+      setSaveButtonDisabled(true)
+    }
+  }, [permittedFundingStreams, isSaveButtonDisabled]);
+
   return (
     <Main location={Section.Specifications}>
       <Breadcrumbs>
@@ -653,6 +663,7 @@ export function CreateSpecification(): JSX.Element {
             className="govuk-button govuk-!-margin-right-1"
             data-module="govuk-button"
             onClick={handleSave}
+            disabled={isSaveButtonDisabled}
           >
             Save and continue
           </button>
