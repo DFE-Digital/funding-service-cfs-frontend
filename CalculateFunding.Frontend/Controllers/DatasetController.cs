@@ -208,6 +208,14 @@ namespace CalculateFunding.Frontend.Controllers
             ApiResponse<IEnumerable<DatasetSpecificationRelationshipViewModel>> response =
                 await _datasetApiClient.GetRelationshipsBySpecificationId(specificationId);
 
+            foreach (DatasetSpecificationRelationshipViewModel datasetRelationshipModel in response.Content)
+            {
+                if (datasetRelationshipModel.RelationshipType == DatasetRelationshipType.FDS)
+                {
+                    datasetRelationshipModel.Definition.Name = datasetRelationshipModel.Definition.Name.Replace("_FDS" + datasetRelationshipModel.Definition.Id, String.Empty);
+                }
+            }
+
             return response.Handle(nameof(DefinitionSpecificationRelationshipVersion), x => Ok(x.Content));
         }
 
