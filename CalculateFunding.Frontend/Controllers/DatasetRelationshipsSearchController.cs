@@ -118,7 +118,10 @@ namespace CalculateFunding.Frontend.Controllers
                                 ? GetFDSDataSourceFiles(m.Definition.Id) : GetDataSourceFiles(m.Id);
                     Task<ApiResponse<SpecificationSummary>> referenceSpecTask = m.PublishedSpecificationConfiguration != null ? _specificationsApiClient
                         .GetSpecificationSummaryById(m.PublishedSpecificationConfiguration.SpecificationId) : null;
-
+                    if(m.RelationshipType == Common.ApiClient.DataSets.Models.DatasetRelationshipType.FDS)
+                    {
+                        m.Definition.Name = m.Definition.Name.Replace("_FDS" + m.Definition.Id, string.Empty);
+                    }
                     return new SpecificationDatasetRelationshipItemViewModel
                     {
                         DatasetId = m.DatasetId,
