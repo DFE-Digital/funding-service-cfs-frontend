@@ -45,6 +45,7 @@ export function EditSpecification({ match }: RouteComponentProps<EditSpecificati
   const [selectedProviderVersionId, setSelectedProviderVersionId] = useState<string>();
   const [selectedProviderSnapshotId, setSelectedProviderSnapshotId] = useState<string | undefined>();
   const [selectedTemplateVersion, setSelectedTemplateVersion] = useState<string>();
+  const [isSaveButtonDisabled, setSaveButtonDisabled] = useState<boolean>(false);
   const [selectedDescription, setSelectedDescription] = useState<string>("");
   const [enableTrackProviderData, setEnableTrackProviderData] = useState<
     ProviderDataTrackingMode | undefined
@@ -394,6 +395,15 @@ export function EditSpecification({ match }: RouteComponentProps<EditSpecificati
     isLoadingProviderSnapshots ||
     isLoadingSpecification;
 
+    useEffect(() => {
+      if(hasMissingPermissions) {
+        setSaveButtonDisabled(true);
+      }
+      else {
+        setSaveButtonDisabled(false)
+      }
+    }, [hasMissingPermissions, isSaveButtonDisabled]);  
+
   return (
     <Main location={Section.Specifications}>
       <Breadcrumbs>
@@ -661,6 +671,7 @@ export function EditSpecification({ match }: RouteComponentProps<EditSpecificati
               className="govuk-button govuk-!-margin-right-1"
               data-module="govuk-button"
               onClick={submitUpdateSpecification}
+              disabled={isSaveButtonDisabled}
             >
               Save and continue
             </button>
