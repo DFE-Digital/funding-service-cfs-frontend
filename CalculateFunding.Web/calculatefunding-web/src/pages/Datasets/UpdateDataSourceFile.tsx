@@ -30,6 +30,9 @@ import { RunningStatus } from "../../types/RunningStatus";
 import { Section } from "../../types/Sections";
 import { MergeMatch } from "./MergeSummary/MergeMatch";
 import { MergeSummary } from "./MergeSummary/MergeSummary";
+import { UserPermission } from "types/UserPermission";
+import { PermissionStatus } from "../../components/PermissionStatus";
+import { usePermittedFundingStreams } from "hooks/Permissions/usePermittedFundingStreams";
 
 export interface UpdateDataSourceFileRouteProps {
   fundingStreamId: string;
@@ -54,6 +57,7 @@ export function UpdateDataSourceFile({
     version: 0,
     changeType: DatasetChangeType.Unknown,
   });
+  const [isSaveButtonDisabled, setSaveButtonDisabled] = useState<boolean>(false);
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [hideForm, setHideForm] = useState<boolean | undefined>(undefined);
   const [updateType, setUpdateType] = useState<string>("");
@@ -91,6 +95,18 @@ export function UpdateDataSourceFile({
   const converterWizardJobInProgress = jobNotifications.find(
     (j) => j.latestJob?.isActive && j.latestJob?.jobType === JobType.RunConverterDatasetMergeJob
   );
+
+  const requiredPermission = UserPermission.CanUploadDataSourceFiles;
+  const permittedFundingStreams = usePermittedFundingStreams(requiredPermission);
+
+  useEffect(() => {
+    if(!permittedFundingStreams?.length) {
+      setSaveButtonDisabled(true);
+    }
+    else {
+      setSaveButtonDisabled(false)
+    }
+  }, [permittedFundingStreams, isSaveButtonDisabled]); 
 
   useEffect(() => {
     addSub({
@@ -130,6 +146,8 @@ export function UpdateDataSourceFile({
 
     setIsLoading(false);
   }, [jobNotifications]);
+
+
 
   function onValidationJobFailed(newJob: JobDetails) {
     if (!newJob.outcome) {
@@ -388,6 +406,9 @@ export function UpdateDataSourceFile({
     setHideForm(false);
   };
 
+  let manipulatedString = requiredPermission.replace(/[()]/g, '').split(/(?=[A-Z])/).map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ');
+  manipulatedString = manipulatedString.charAt(0) + manipulatedString.slice(1).toLowerCase();
+
   return (
     <Main location={Section.Datasets}>
       <Breadcrumbs>
@@ -430,7 +451,7 @@ export function UpdateDataSourceFile({
           ]}
         />
       )}
-
+      <PermissionStatus requiredPermissions={[manipulatedString]} hidden={!!permittedFundingStreams?.length || isLoading}/>  
       <LoadingStatus
         title={"Update data source"}
         hidden={!isLoading}
@@ -652,6 +673,7 @@ export function UpdateDataSourceFile({
 
             <button
               id={"submit-datasource-file"}
+              disabled={isSaveButtonDisabled}
               className="govuk-button govuk-!-margin-right-1"
               data-module="govuk-button"
               onClick={submitDataSourceFile}
@@ -661,7 +683,7 @@ export function UpdateDataSourceFile({
             </button>
             <Link
               id={"cancel-datasource-link"}
-              to={"/Datasets/ManageData"}
+              to={"/Datasets/ManageDataSourceFiles"}
               className="govuk-button govuk-button--secondary"
               data-module="govuk-button"
             >

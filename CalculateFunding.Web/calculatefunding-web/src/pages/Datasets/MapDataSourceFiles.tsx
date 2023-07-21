@@ -233,7 +233,7 @@ export function MapDataSourceFiles() {
         titleCaption={"Map data source files to data sets for a specification"}
       />
       <div className="govuk-grid-row">
-        <div className="govuk-grid-column-one-third">
+      <div className="govuk-grid-column-one-third filterScroll position-sticky">
           <MapDataSourceFilesSearchFilters
               searchCriteria={searchCriteria}
               initialSearch={initialSearch}

@@ -204,7 +204,7 @@ export function ManageDataSourceFiles() {
                 </div>
             </div>
             <div className="govuk-grid-row">
-                <div className="govuk-grid-column-one-third position-sticky">
+            <div className="govuk-grid-column-one-third position-sticky filterScroll">
                     <ManageDataSourceFilesSearchFilters
                         searchCriteria={searchCriteria}
                         initialSearch={initialSearch}
