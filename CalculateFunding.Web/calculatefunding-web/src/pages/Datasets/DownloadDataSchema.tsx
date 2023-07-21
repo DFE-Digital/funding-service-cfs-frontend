@@ -169,7 +169,7 @@ export function DownloadDataSchema() {
                 titleCaption="Download the data schemas for data source files and datasets"
             />
             <div className="govuk-grid-row">
-                <div className="govuk-grid-column-one-third position-sticky">
+            <div className="govuk-grid-column-one-third position-sticky filterScroll">
                 <DownloadDataSchemaSearchFilters
                     searchCriteria={searchCriteria}
                     initialSearch={initialSearch}

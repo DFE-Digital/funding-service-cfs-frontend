@@ -12,6 +12,7 @@ import {
   validateDatasetService,
 } from "../../../services/datasetService";
 import { UpdateDataSourceFileTestData } from "./UpdateDataSourceFileTestData";
+import { useSelectorSpy } from "../Permissions/MyPermissions.shared";
 
 const testData = UpdateDataSourceFileTestData();
 
@@ -19,11 +20,18 @@ describe("<UpdateDataSourceFile />", () => {
   beforeEach(async () => {
     testData.mockDatasetService();
     testData.mockProviderService();
+    useSelectorSpy.mockReturnValue([
+      {
+        fundingStreamId: "GAG",
+        canUploadDataSourceFiles: true,
+      },
+    ]);
     await testData.renderPage();
   });
 
   afterEach(() => {
     jest.clearAllMocks();
+    useSelectorSpy.mockReset();
   });
 
   describe("service call checks ", () => {
