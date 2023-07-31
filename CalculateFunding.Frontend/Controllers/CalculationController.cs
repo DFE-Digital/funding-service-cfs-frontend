@@ -387,7 +387,42 @@ namespace CalculateFunding.Frontend.Controllers
                 return errorResult;
             }
 
-            return Ok(response.Content);
+
+            CalculationByIdViewModel calculationByIdViewModel = _mapper.Map<CalculationByIdViewModel>(response.Content);
+
+            if (response.Content.CalculationType != CalculationType.Template)
+            {
+                return Ok(calculationByIdViewModel);
+            }
+
+            ApiResponse<TemplateMapping> templateMappingResponse = await _calcClient.GetTemplateMapping(response.Content.SpecificationId, response.Content.FundingStreamId);
+            IActionResult templateMappingResponseError = templateMappingResponse.IsSuccessOrReturnFailureResult("GetTemplateMapping");
+
+            if (templateMappingResponseError != null)
+            {
+                return Ok(calculationByIdViewModel);
+            }
+            calculationByIdViewModel.TemplateCalculationId = templateMappingResponse.Content.TemplateMappingItems.First(t => t.CalculationId == calculationId).TemplateId;
+
+            ApiResponse<SpecificationSummary> specificationResponse = await _specificationsApiClient.GetSpecificationSummaryById(calculationByIdViewModel.SpecificationId);
+            IActionResult specificationResponseError = specificationResponse.IsSuccessOrReturnFailureResult("GetSpecificationSummaryById");
+
+            if (specificationResponseError != null)
+            {
+                return Ok(calculationByIdViewModel);
+            }
+            string templateVersion = specificationResponse.Content.TemplateIds[response.Content.FundingStreamId];
+            ApiResponse<TemplateMetadataDistinctCalculationsContents> policiesResponse = await _policiesApiClient.GetDistinctTemplateMetadataCalculationsContents(
+                response.Content.FundingStreamId, specificationResponse.Content.FundingPeriod.Id, templateVersion);
+            IActionResult policiesResponseError = policiesResponse.IsSuccessOrReturnFailureResult("GetDistinctTemplateMetadataCalculationsContents");
+
+            if (policiesResponseError != null)
+            {
+                return Ok(calculationByIdViewModel);
+            }
+            calculationByIdViewModel.TemplateCalculationType = policiesResponse.Content.Calculations.First(c => c.TemplateCalculationId == calculationByIdViewModel.TemplateCalculationId).Type;
+
+            return Ok(calculationByIdViewModel);
         }
 
         [HttpGet]
