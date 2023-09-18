@@ -449,7 +449,13 @@ namespace CalculateFunding.Frontend.Controllers
                 return new OkObjectResult(result.Content);
             }
 
-            _logger.Error($"Failed to assign dataset version with status code: {result.StatusCode}");
+            if (result.StatusCode == HttpStatusCode.PreconditionFailed)
+            {
+                _logger.Error(result.Message);
+                return new PreconditionFailedResult(result.Message);
+            }
+
+                _logger.Error($"Failed to assign dataset version with status code: {result.StatusCode}");
 
             return new StatusCodeResult(500);
         }
