@@ -320,6 +320,7 @@ function createDataSetVersionSummary(props: { version: number }): DatasetVersion
     author: { id: "jbloggs", name: "Joe Bloggs" },
     date: new Date(),
     version: props.version,
+    comment: "test",
   };
 }
 

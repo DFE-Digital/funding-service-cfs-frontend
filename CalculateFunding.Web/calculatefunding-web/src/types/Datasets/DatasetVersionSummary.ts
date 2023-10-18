@@ -5,4 +5,5 @@ export interface DatasetVersionSummary {
   version: number;
   author: Author;
   date: Date;
+  comment: string;
 }

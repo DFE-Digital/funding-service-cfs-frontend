@@ -17,5 +17,7 @@ namespace CalculateFunding.Frontend.Clients.DatasetsClient.Models
         public IEnumerable<DatasetVersionsViewModel> Datasets { get; set; }
 
         public string RelationshipName { get; set; }
+
+        public string Comment { get;set; }
     }
 }
