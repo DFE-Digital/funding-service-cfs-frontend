@@ -59,6 +59,7 @@ export const DataSetVersionSelector: React.FunctionComponent<DatasetVersionSelec
                       <DatasetVersionOption
                         key={index}
                         version={dataSetVersion.version}
+                        versionNotes={dataSetVersion.changeNote}
                         versionDate={dataSetVersion.lastUpdatedDate}
                         versionBy={dataSetVersion.lastUpdatedByName}
                         dataSetId={dataset.id}
@@ -73,6 +74,7 @@ export const DataSetVersionSelector: React.FunctionComponent<DatasetVersionSelec
                       <DatasetVersionOption
                         key={index}
                         version={dataSetVersion.version}
+                        versionNotes={dataSetVersion.comment}
                         versionDate={dataSetVersion.date}
                         versionBy={dataSetVersion.author?.name || "Unknown"}
                         dataSetId={dataset.id}
@@ -94,13 +96,15 @@ export const DataSetVersionSelector: React.FunctionComponent<DatasetVersionSelec
           </button>
         )}
         {isViewingAllVersions && versionSearchResult && setPage && (
-            <div className="govuk-form-group">
-            <TableNavBottom totalCount={versionSearchResult.totalResults}
-                            startItemNumber={versionSearchResult.startItemNumber}
-                            endItemNumber={versionSearchResult.endItemNumber}
-                            currentPage={versionSearchResult.pagerState.currentPage}
-                            lastPage={versionSearchResult.pagerState.lastPage}
-                            onPageChange={setPage} />
+          <div className="govuk-form-group">
+            <TableNavBottom
+              totalCount={versionSearchResult.totalResults}
+              startItemNumber={versionSearchResult.startItemNumber}
+              endItemNumber={versionSearchResult.endItemNumber}
+              currentPage={versionSearchResult.pagerState.currentPage}
+              lastPage={versionSearchResult.pagerState.lastPage}
+              onPageChange={setPage}
+            />
           </div>
         )}
       </div>
@@ -110,6 +114,7 @@ export const DataSetVersionSelector: React.FunctionComponent<DatasetVersionSelec
 
 interface DatasetVersionOptionProps {
   version: number;
+  versionNotes: string;
   versionDate: Date;
   versionBy: string;
   dataSetId: string;
@@ -120,6 +125,7 @@ interface DatasetVersionOptionProps {
 
 const DatasetVersionOption = ({
   version,
+  versionNotes,
   versionDate,
   versionBy,
   dataSetId,
@@ -150,7 +156,7 @@ const DatasetVersionOption = ({
           <details className="govuk-details  summary-margin-removal" data-module="govuk-details">
             <div className="govuk-details__text summary-margin-removal">
               <p className="govuk-body-s">
-                <strong>Version notes:</strong>
+                <strong>Version notes:</strong> {versionNotes}
               </p>
               <p className="govuk-body-s">
                 <strong>Last updated:</strong>
