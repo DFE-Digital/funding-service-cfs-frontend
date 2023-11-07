@@ -4,6 +4,10 @@ export interface DatasetDefinition {
   description: string;
   id: string;
   name: string;
+  isLatestVersion :boolean;
+  lastUpdatedBy : string;
+  lastUpdatedDt : string;
+  version : number;
 }
 
 export interface DatasetRelationship {

@@ -1,12 +1,17 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
+using System.Net;
 using System.Threading.Tasks;
+using CalculateFunding.Common.ApiClient.DataSets;
+using CalculateFunding.Common.ApiClient.DataSets.Models;
 using CalculateFunding.Common.ApiClient.FDS;
-using CalculateFunding.Common.ApiClient.FDS.Models;
 using CalculateFunding.Common.ApiClient.Models;
 using CalculateFunding.Common.Utility;
+using CalculateFunding.Frontend.Extensions;
 using CalculateFunding.Frontend.Helpers;
 using Microsoft.AspNetCore.Mvc;
 using Serilog;
+using DatasetDefinitionByFundingStream = CalculateFunding.Common.ApiClient.FDS.Models.DatasetDefinitionByFundingStream;
 
 namespace CalculateFunding.Frontend.Controllers
 {
@@ -15,19 +20,20 @@ namespace CalculateFunding.Frontend.Controllers
         private readonly IFDSApiClient _fdsApiClient;
         private readonly IAuthorizationHelper _authorizationHelper;
         private readonly ILogger _logger;
+        private readonly IDatasetsApiClient _datasetApiClient;
 
-        public FDSDatasetController(IFDSApiClient fdsApiClient, ILogger logger, IAuthorizationHelper authorizationHelper)
+        public FDSDatasetController(IFDSApiClient fdsApiClient, ILogger logger, IAuthorizationHelper authorizationHelper , IDatasetsApiClient datasetApiClient)
         {
             Guard.ArgumentNotNull(fdsApiClient, nameof(fdsApiClient));
             Guard.ArgumentNotNull(logger, nameof(logger));
             Guard.ArgumentNotNull(authorizationHelper, nameof(authorizationHelper));
+            Guard.ArgumentNotNull(datasetApiClient, nameof(_datasetApiClient));
 
             _fdsApiClient = fdsApiClient;
             _logger = logger;
             _authorizationHelper = authorizationHelper;
+            _datasetApiClient = datasetApiClient; 
         }
-
-
 
         [HttpGet]
         [Route("api/fds/datasets/get-datasets-for-fundingstream/{fundingStreamId}/{fundingPeriodId}")]
@@ -42,6 +48,42 @@ namespace CalculateFunding.Frontend.Controllers
             return result.Handle(nameof(DatasetDefinitionByFundingStream),
                 onSuccess: x => Ok(x.Content),
                 onNotFound: x => NotFound("No FDS data schemas exist for the selected funding stream"));
+        }
+
+        [HttpGet]
+        [Route("api/fds/datasets/get-new-fds-dataschema-version")] 
+        public async Task<IActionResult> GetNewFdsDatasetSchemaVersion([FromQuery] string fundingStreamCode, [FromQuery] string fundingPeriodCode, [FromQuery] string datasetDefinitionName)
+        {
+            Guard.ArgumentNotNull(fundingPeriodCode, nameof(fundingPeriodCode));
+            Guard.ArgumentNotNull(fundingStreamCode, nameof(fundingPeriodCode));
+            Guard.ArgumentNotNull(datasetDefinitionName, nameof(datasetDefinitionName));    
+
+            ApiResponse<DatasetDefinitionViewModel> result = await _datasetApiClient.GetNewFDSDatasetSchemaVersion(fundingStreamCode, fundingPeriodCode, datasetDefinitionName);
+
+            if (result.StatusCode == HttpStatusCode.PreconditionFailed)
+            {
+                _logger.Error(result.Message);
+                return new PreconditionFailedResult(result.Message);
+            }
+
+            if (result.Content == null || result.StatusCode != HttpStatusCode.OK)
+            {
+                _logger.Error("Failed to find new FDS schema version");
+                return new NotFoundResult();
+            }
+
+            DatasetDefinitionViewModel datasetDefinitionViewModel = new DatasetDefinitionViewModel
+            {
+                Id = result.Content.Id,
+                Name = result.Content.Name.Replace("_FDS" + result.Content.Id, String.Empty),
+                Description = result.Content.Description,
+                Version = result.Content.Version,
+                LastUpdatedBy = result.Content.LastUpdatedBy,
+                LastUpdatedDt = result.Content.LastUpdatedDt,
+                IsLatestVersion = result.Content.IsLatestVersion,
+                Comment = result.Content.Comment
+            };
+            return new OkObjectResult(datasetDefinitionViewModel);
         }
     }
 }

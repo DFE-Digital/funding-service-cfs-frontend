@@ -39,6 +39,7 @@ import { DatasetHistory } from "./pages/Datasets/DatasetHistory";
 import { DownloadDataSchema } from "./pages/Datasets/DownloadDataSchema";
 import { ConfirmDatasetToEdit } from "./pages/Datasets/Edit/ConfirmDatasetToEdit";
 import { EditDatasetReferencingReleased } from "./pages/Datasets/Edit/EditDatasetReferencingReleased";
+import { EditDataset } from "./pages/Datasets/Edit/EditDataset";
 import { LoadNewDataSource } from "./pages/Datasets/LoadNewDataSource";
 import { ManageData } from "./pages/Datasets/ManageData";
 import { ManageDataSourceFiles } from "./pages/Datasets/ManageDataSourceFiles";
@@ -87,6 +88,7 @@ import { IStoreState } from "./reducers/rootReducer";
 import { initialiseAppInsights, setAppInsightsAuthenticatedUser } from "./services/appInsightsService";
 import { FeatureFlagsState } from "./states/FeatureFlagsState";
 import { Section } from "./types/Sections";
+import { DataSchemaDetails } from "pages/Datasets/DataSchemaDetails";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -358,6 +360,8 @@ const spec2specDatasetRoutes = (
 export const datasetRoutes = (featureFlags?: FeatureFlagsState) => (
   <Route path="/Datasets">
     <Route path="/Datasets/CreateDataset/:specificationId" component={CreateDatasetFromUpload} />
+    <Route path="/Datasets/EditDataset/:specificationId" component={EditDataset} />
+    <Route path="/Datasets/DataSchemaDetails/:specificationId" component={DataSchemaDetails} />
     <Route path="/Datasets/ManageData" component={ManageData} />
     <Route path="/Datasets/DownloadDataSchema" component={DownloadDataSchema} />
     <Route path="/Datasets/DatasetHistory/:datasetId" component={DatasetHistory} />

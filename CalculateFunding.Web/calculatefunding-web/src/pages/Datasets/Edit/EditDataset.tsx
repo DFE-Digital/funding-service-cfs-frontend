@@ -1,0 +1,205 @@
+import React, { useEffect, useState } from "react";
+import { RouteComponentProps, useHistory, useLocation } from "react-router";
+import { LoadingStatus } from "../../../components/LoadingStatus";
+import { Main } from "../../../components/Main";
+import { useErrors } from "../../../hooks/useErrors";
+import { useSpecificationSummary } from "../../../hooks/useSpecificationSummary";
+import { Section } from "../../../types/Sections";
+import { Breadcrumbs, Breadcrumb } from "components/Breadcrumbs";
+import Form from "components/Form";
+import { MultipleErrorSummary } from "components/MultipleErrorSummary";
+import { TextAreaField } from "components/TextAreaField";
+import { Link } from "react-router-dom";
+import { useFundingConfiguration } from "hooks/useFundingConfiguration";
+import * as datasetService from "../../../services/datasetService";
+import { DateTimeFormatter } from "components/DateTimeFormatter";
+import { DatasetSchemaVerionRequestModel } from "types/Datasets/DatasetSchemaVerionRequestModel";
+
+export interface EditDatasetRouteProps {
+  specificationId: string;
+}
+
+export function EditDataset({
+  match,
+}: RouteComponentProps<EditDatasetRouteProps>): JSX.Element {
+  const specificationId = match.params.specificationId;
+  const history = useHistory();
+  const { errors, addError,} = useErrors();
+  const { specification, isLoadingSpecification } = useSpecificationSummary(specificationId, (err) =>
+    addError({
+      error: err,
+      description: "Error while loading specification",
+    })
+  );
+  const fundingPeriodId = specification && specification?.fundingPeriod?.id;
+  const fundingStreamId =
+    (specification?.fundingStreams?.length && specification?.fundingStreams[0].id) || "";
+  const { fundingConfiguration, isLoadingFundingConfiguration } = useFundingConfiguration(
+    fundingStreamId,
+    fundingPeriodId,
+    (err) => addError({ error: err, description: "Error while loading funding configuration" })
+  );
+  const [datasetDescription, setDatasetDescription] = useState<string>();
+  const [isUpdating, setIsUpdating] = useState(false)  
+  function validateDatasetDescription(value: string | undefined) {
+    if (!value?.length) {
+      addError({ error: "Missing description", fieldName: "Description" });
+      return false;
+    }
+    return true;
+  }
+  const dataset : any = useLocation().state;     
+  const [newDataSchema, setNewDataSchema] = useState<any>();
+  const model : DatasetSchemaVerionRequestModel = {
+      DatasetDefinitionName : dataset.ds.definition.name,
+      FundingPeriodCode : specification ? specification.fundingPeriod?.id : "",
+      FundingStreamCode : fundingStreamId,}
+  useEffect(() => {      
+    datasetService.getNewFdsDatasetSchemaVersion(model).then(response => {setNewDataSchema(response.data)})    
+  }, [])  
+
+  async function submitUpdateSpecification() {    
+    if ( dataset.ds && newDataSchema && datasetDescription) {
+        setIsUpdating(true);  
+        await datasetService.updateFdsDatasetSchemaVersionOfRelationship(dataset.ds.id, newDataSchema.id, datasetDescription);
+        setIsUpdating(false); 
+        const isSuccess = true
+        const latestVersion = newDataSchema.version;
+        const dataSchema = newDataSchema.name;  
+        const datasetName = dataset.ds.name;             
+        history.push(`/ViewSpecification/${specificationId}?showDatasets=true` , {isSuccess, latestVersion, dataSchema, datasetName});        
+        history.go(0);
+        setIsUpdating(false);       
+      } 
+    }
+
+function changeDatasetDescription(e: React.ChangeEvent<HTMLTextAreaElement>) {
+    const value = e.target.value;
+    if (validateDatasetDescription(value)) {
+      setDatasetDescription(value);
+    } else{
+      setDatasetDescription("")
+    }
+  }
+
+  document.title = "Edit dataset - Calculate funding";
+    
+  return (
+    <Main location={Section.Specifications}>      
+      <Breadcrumbs>
+        <Breadcrumb name="Home" url="/" />
+        <Breadcrumb name={"View specifications"} url={"/SpecificationsList"} />
+        <Breadcrumb
+          name={specification ? specification.name : "specification"}
+          url={`/ViewSpecification/${specificationId}`}
+        />
+      </Breadcrumbs>
+      <MultipleErrorSummary errors={errors} />
+
+      {(isLoadingSpecification || isLoadingFundingConfiguration || !newDataSchema ) && (
+        <LoadingStatus
+        title={"Loading dataset"}
+        hidden={newDataSchema}
+        description={"Please wait whilst dataset is loading"}
+      />
+      )}
+      { specification && fundingConfiguration && newDataSchema && !isLoadingFundingConfiguration && (
+        <div className="govuk-grid-row">
+          <div className="govuk-grid-column-full">
+            <Form token="create-dataset" heading={specification.name} titleCaption="">
+              <h2 className="govuk-heading-m">Edit data set</h2>
+              <div className="govuk-warning-text">
+                <span className="govuk-warning-text__icon" aria-hidden="true">!</span>
+                <strong className="govuk-warning-text__text">
+                  <span className="govuk-warning-text__assistive">Warning</span>
+                  Update data schema version and add relevent details
+                </strong>
+              </div>              
+              
+              <div className="govuk-form-group"> 
+                <label className="govuk-heading-m govuk-!-margin-bottom-1" >
+                  <strong> Name of the dataset </strong>
+                </label>       
+                <p className="govuk-body" >
+                  {dataset.ds.name}
+                </p>                
+              </div>
+
+              <div className="govuk-form-group"> 
+                <label className="govuk-heading-m govuk-!-margin-bottom-1" >
+                  <strong> Name of data schema </strong>
+                </label>       
+                <p className="govuk-body" >
+                  {newDataSchema.name}
+                </p>                
+              </div>   
+
+              <div className="govuk-form-group"> 
+                <label className="govuk-heading-m govuk-!-margin-bottom-1" >
+                  <strong> Latest data schema version </strong>
+                </label>       
+                <p className="govuk-body" >
+                  V{newDataSchema.version}
+                </p>                
+              </div>                
+            <table className="govuk-table" >
+            <thead className="govuk-table__head">
+              <tr className="govuk-table__row">
+                <th scope="col" className="govuk-table__header govuk-!-width-one-quarter">
+                  Data schema version
+                </th>            
+                <th scope="col" className="govuk-table__header govuk-!-width-one-quarter">
+                  Last updated
+                </th>
+                <th scope="col" className="govuk-table__header govuk-!-width-one-quarter">
+                  Updated by
+                </th>
+                <th scope="col" className="govuk-table__header govuk-!-width-one-quarter">
+                  Change notes
+                </th>
+              </tr>
+            </thead>
+            <tbody className="govuk-table__body">             
+                  <tr className="govuk-table__row">
+                    <td className="govuk-table__cell"><strong>V{newDataSchema.version}</strong></td>                  
+                    <td className="govuk-table__cell"><DateTimeFormatter date={newDataSchema.lastUpdatedDt}/></td>   
+                    <td className="govuk-table__cell">{newDataSchema.lastUpdatedBy}</td>                  
+                    <td className="govuk-table__cell">
+                      {newDataSchema.comment}
+                    </td>                    
+                  </tr>            
+            </tbody>
+          </table>           
+
+              <TextAreaField
+                token="dataset-name"
+                label="Description"
+                hint="Add more details on why you are making this update"
+                onChange={changeDatasetDescription}
+                value={datasetDescription}
+                errors={errors.filter((e) => e.fieldName === "Description")}
+                isLoading={isUpdating}
+              />
+
+            </Form>
+            <button
+              className="govuk-button govuk-!-margin-right-1"
+              data-module="govuk-button"
+              onClick={submitUpdateSpecification}
+            >
+              Save
+            </button>
+            <Link
+              to={`/ViewSpecification/${specificationId}?showDatasets=true`}
+              className="govuk-button govuk-button--warning govuk-!-margin-left-1"
+              data-module="govuk-button"
+            >
+              Cancel
+            </Link>
+          </div>
+        </div>
+      )}
+    </Main>
+  );
+}
+
