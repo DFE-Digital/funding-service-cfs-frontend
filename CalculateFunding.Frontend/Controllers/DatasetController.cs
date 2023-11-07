@@ -460,6 +460,39 @@ namespace CalculateFunding.Frontend.Controllers
             return new StatusCodeResult(500);
         }
 
+        [HttpPost]
+        [Route("api/datasets/update-fds-dataschema-version-to-relationship")]
+        public async Task<IActionResult> UpdateFDSDatasetSchemaVersionOfRelationship([FromBody] UpdateFDSDatasetSchemaVersionModel updateDatasetSchemaVersionModel)
+        {
+            Guard.IsNullOrWhiteSpace(updateDatasetSchemaVersionModel.RelationshipId, nameof(updateDatasetSchemaVersionModel.RelationshipId));
+            Guard.IsNullOrWhiteSpace(updateDatasetSchemaVersionModel.DatasetDefintionId, nameof(updateDatasetSchemaVersionModel.DatasetDefintionId));
+            Guard.IsNullOrWhiteSpace(updateDatasetSchemaVersionModel.Description, nameof(updateDatasetSchemaVersionModel.Description));
+
+            ApiResponse<DefinitionSpecificationRelationship> result =
+                await _datasetApiClient.UpdateFDSDatasetSchemaVersionOfRelationship(updateDatasetSchemaVersionModel);
+
+            if (result.StatusCode == HttpStatusCode.OK)
+            {
+                return new OkObjectResult(result.Content);
+            }
+
+            if (result.StatusCode == HttpStatusCode.PreconditionFailed)
+            {
+                _logger.Error(result.Message);
+                return new PreconditionFailedResult(result.Message);
+            }
+
+            if(result.Content == null)
+            {
+                _logger.Error("Failed to find schema");
+                return NotFound();
+            }
+
+            _logger.Error($"Failed to update FDS dataset schema version with status code: {result.StatusCode}");
+
+            return new StatusCodeResult(500);
+        }
+
         [HttpGet]
         [Route("/api/datasets/get-current-dataset-version-by-dataset-id/{datasetId}")]
         public async Task<IActionResult> GetCurrentDatasetVersionByDatasetId(string datasetId)

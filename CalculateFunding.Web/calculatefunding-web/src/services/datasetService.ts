@@ -6,7 +6,7 @@ import { CreateDatasetRequestViewModel } from "../types/Datasets/CreateDatasetRe
 import { CreateDatasetSpecificationRelationshipRequest } from "../types/Datasets/CreateDatasetSpecificationRelationshipRequest";
 import { DataschemaDetailsViewModel } from "../types/Datasets/DataschemaDetailsViewModel";
 import { DatasetDefinitionRequestViewModel } from "../types/Datasets/DatasetDefinitionRequestViewModel";
-import { DatasetDefinition } from "../types/Datasets/DatasetDefinitionResponseViewModel";
+import { DatasetDefinition, DatasetDefinitionResponseViewModel } from "../types/Datasets/DatasetDefinitionResponseViewModel";
 import { DatasetEmptyFieldEvaluationOptions } from "../types/Datasets/DatasetEmptyFieldEvaluationOptions";
 import { DatasetMetadata } from "../types/Datasets/DatasetMetadata";
 import { DatasetSearchRequestViewModel } from "../types/Datasets/DatasetSearchRequestViewModel";
@@ -22,6 +22,7 @@ import { ToggleDatasetSchemaRequest } from "../types/Datasets/ToggleDatasetSchem
 import { UpdateNewDatasetVersionResponseViewModel } from "../types/Datasets/UpdateDatasetRequestViewModel";
 import { UpdateDatasetSpecificationRelationshipRequest } from "../types/Datasets/UpdateDatasetSpecificationRelationshipRequest";
 import { ValidateDefinitionSpecificationRelationshipModel } from "../types/Datasets/ValidateDefinitionSpecificationRelationshipModel";
+import { DatasetSchemaVerionRequestModel } from "../types/Datasets/DatasetSchemaVerionRequestModel";
 
 const baseUrl = "/api/datasets";
 
@@ -349,6 +350,33 @@ export async function getDatasetTemplateItems(
 ): Promise<AxiosResponse<DatasetMetadata>> {
   return axios(`${baseUrl}/relationships/${relationshipId}/template-items`, {
     method: "GET",
+    headers: { "Content-Type": "application/json" },
+  });
+}
+
+export async function getNewFdsDatasetSchemaVersion(
+  model : DatasetSchemaVerionRequestModel
+): Promise<AxiosResponse<any>> {  
+  const url = `/api/fds/datasets/get-new-fds-dataschema-version?DatasetDefinitionName=${model.DatasetDefinitionName}&FundingPeriodCode=${model.FundingPeriodCode}&FundingStreamCode=${model.FundingStreamCode}`;
+
+  return axios(url, {
+    method: "GET",
+    headers: { "Content-Type": "application/json" },
+  });
+}
+
+export async function updateFdsDatasetSchemaVersionOfRelationship(
+  RelationshipId: string, 
+  DatasetDefintionId: string,
+  Description: string,
+): Promise<AxiosResponse<any>> {  
+  return axios(`${baseUrl}/update-fds-dataschema-version-to-relationship/`, {
+    data:{
+      RelationshipId :  RelationshipId,
+      DatasetDefintionId : DatasetDefintionId,
+      Description : Description
+    },
+    method: "POST",
     headers: { "Content-Type": "application/json" },
   });
 }
