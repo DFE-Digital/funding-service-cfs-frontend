@@ -41,7 +41,6 @@ export const SelectDataSource: React.FunctionComponent<RouteComponentProps<Selec
   });
   const [versionsPage, setVersionsPage] = useState<number>(1);
   const [isUpdating, setIsUpdating] = useState<boolean>(false);
-  const [isSucceded, setIsSucceded] = useState<boolean>(false);
   const [isViewingAllVersions, setIsViewingAllVersions] = useState<boolean>(false);
   const { errors, validate, clearErrorMessages, addError } = useErrors();
   const history = useHistory();
@@ -238,15 +237,15 @@ export const SelectDataSource: React.FunctionComponent<RouteComponentProps<Selec
         relationshipData?.relationshipId as string,
         specification?.id as string,
         `${selectedDatasetId}_${selection?.version}`
-      ).then(()=> setIsSucceded(true))
-      .catch((err) =>
+      ).catch((err) =>
         addError({
           error: err,
           description: "An error was encountered whilst trying to save changes",
           suggestion: "Please check and try again.",
         })
       )
-      .finally(() => setIsUpdating(false));
+      .then(() => setIsUpdating(false))
+      .finally(() => history.push(`/Datasets/DataRelationships/${specificationId}`));
   }
 
   const specificationName =
