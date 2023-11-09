@@ -202,7 +202,7 @@ const SuccessMassage = () => {
                       </button>                                     
                     </div></td> : <td className="govuk-table__cell"></td>}                     
                     <td className="govuk-table__cell">
-                    {ds.definition.isLatestVersion ? <button className="govuk-link govuk-link--no-visited-state" 
+                    {!ds.definition.isLatestVersion ? <button className="govuk-link govuk-link--no-visited-state" 
                         onClick={() => {history.push(`/Datasets/EditDataset/${specificationId}`, {ds})}}>
                         Edit dataset
                       </button> : <></>}                     
