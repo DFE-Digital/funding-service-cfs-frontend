@@ -215,7 +215,8 @@ const Actions = (props: {
 }) => {
   return (
     <div className="govuk-form-group">
-      {props.hasPermissionToSave && !props.isLoading && !props.hasNoData && (
+      
+      {props.hasPermissionToSave && !props.isLoading && !props.hasNoData && !props.isBusy  ?
         <button
           className="govuk-button govuk-!-margin-right-1"
           name="saveButton"
@@ -223,13 +224,19 @@ const Actions = (props: {
           disabled={props.isBusy || !props.hasSelected}
         >
           Save
+        </button> 
+
+      : <button className="govuk-button govuk-!-margin-right-1" name="backButton" onClick={props.onCancel}>
+          Back
         </button>
-      )}
+      }
+      {props.hasPermissionToSave && !props.hasNoData && !props.isBusy && !props.isLoading ? 
       <button className="govuk-button govuk-button--secondary" name="backButton" onClick={props.onCancel}>
-        {props.hasPermissionToSave && !props.hasNoData && !props.isBusy && !props.isLoading
-          ? "Cancel"
-          : "Back"}
-      </button>
+        Cancel
+      </button> 
+
+      : <></>
+      }
     </div>
   );
 };

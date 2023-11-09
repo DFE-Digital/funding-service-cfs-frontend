@@ -245,7 +245,7 @@ export const SelectDataSource: React.FunctionComponent<RouteComponentProps<Selec
         })
       )
       .then(() => setIsUpdating(false))
-      .finally(() => history.push(`/Datasets/DataRelationships/${specificationId}`));
+      .finally(() => history.goBack());
   }
 
   const specificationName =
