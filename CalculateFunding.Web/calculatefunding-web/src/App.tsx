@@ -28,6 +28,7 @@ import { EditCalculation } from "./pages/Calculations/EditCalculation";
 import { ConfigurationDownloads } from "./pages/Configuration/ConfigurationDownloads";
 import { SelectConfiguration } from "./pages/Configuration/SelectConfiguration";
 import { ConfirmSkills } from "./pages/ConfirmSkills";
+import { Accessibility } from "./pages/Accessibility/Accessibility"
 import { ConfirmDatasetToCreate } from "./pages/Datasets/Create/ConfirmDatasetToCreate";
 import { CreateDatasetFromUpload } from "./pages/Datasets/Create/CreateDatasetFromUpload";
 import { SelectDatasetTemplateItems } from "./pages/Datasets/Create/SelectDatasetTemplateItems";
@@ -192,6 +193,7 @@ const App: React.FunctionComponent = () => {
               {fundingManagementRoutes}
               <Route path="/Results" component={ViewResults} />
               {resultsRoutes}
+              <Route path="/accessibility" component={Accessibility} />
 
               <Route path="/SelectSpecification" component={SelectSpecificationForResults} />
               <Route path="/SpecificationsList" component={SpecificationsList} />
