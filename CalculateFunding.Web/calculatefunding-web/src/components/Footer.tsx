@@ -24,7 +24,7 @@ export const Footer = React.memo(() => {
           <div className="govuk-footer__meta-item govuk-footer__meta-item--grow">
             <ul className="govuk-footer__inline-list govuk-!-margin-bottom-4">          
               <li className="govuk-footer__inline-list-item">
-                <a className={`govuk-footer__link govuk-footer__link${classModifier}`} href="/accessibility">
+                <a className={`govuk-footer__link govuk-footer__link${classModifier}`} href="/app/accessibility">
                   Accessibility statement
                 </a>
               </li>
