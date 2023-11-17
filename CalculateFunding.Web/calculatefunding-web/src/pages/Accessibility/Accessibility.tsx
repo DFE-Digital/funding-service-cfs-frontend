@@ -37,8 +37,9 @@ return (
            <p className="govuk-body govuk-!-padding-bottom-4 ">We've also made the service text on the website as simple as possible to understand.
            <br/>
            <br/>
-           <a className="govuk-body govuk-!-margin-bottom-6" href="https://mcmw.abilitynet.org.uk/" target="”_blank”">AbilityNet (opens in a new tab)
-            </a>has advice on making your device easier to use if you have a disability.
+           <a className="govuk-body govuk-!-margin-bottom-6 govuk-link govuk-link--no-visited-state"
+            href="https://mcmw.abilitynet.org.uk/" target="”_blank”">AbilityNet (opens in a new tab) </a> 
+             has advice on making your device easier to use if you have a disability.
             </p>
         </div>
         <div className="govuk-grid-column-full govuk-!-margin-bottom-4"> 
@@ -56,13 +57,13 @@ return (
         <div className="govuk-grid-column-full govuk-!-margin-bottom-4">
 
           <h2 className="govuk-heading-l govuk-!-margin-bottom-2 govuk-!-margin-bottom-4">Feedback and contact information</h2>
-            <p className="govuk-body govuk-!-margin-bottom-6">If you need information on this service in a different format like an accessible PDF, large print, easy read, audio recording or braille, email <a href="mailto:esfa.govuk-enquiries@education.gov.uk">esfa.govuk-enquiries@education.gov.uk</a>. 
+            <p className="govuk-body govuk-!-margin-bottom-6">If you need information on this service in a different format like an accessible PDF, large print, easy read, audio recording or braille, email <a className="govuk-link govuk-link--no-visited-state" href="mailto:esfa.govuk-enquiries@education.gov.uk">esfa.govuk-enquiries@education.gov.uk</a>. 
             </p>
         </div>
         <div className="govuk-grid-column-full govuk-!-margin-bottom-4">
   
           <h2 className="govuk-heading-l govuk-!-margin-bottom-2 govuk-!-margin-bottom-4">Reporting accessibility problems with this service</h2>
-           <p className="govuk-body govuk-!-margin-bottom-6">We're always looking to improve the accessibility of this website. If you find any problems not listed on this page or think we're not meeting accessibility requirements, email <a href="mailto:esfa.govuk-enquiries@education.gov.uk">esfa.govuk-enquiries@education.gov.uk</a>.
+           <p className="govuk-body govuk-!-margin-bottom-6">We're always looking to improve the accessibility of this website. If you find any problems not listed on this page or think we're not meeting accessibility requirements, email <a className="govuk-link govuk-link--no-visited-state" href="mailto:esfa.govuk-enquiries@education.gov.uk">esfa.govuk-enquiries@education.gov.uk</a>.
            </p>
         </div>
         <div className="govuk-grid-column-full govuk-!-margin-bottom-4">
@@ -71,7 +72,7 @@ return (
           <p className="govuk-body govuk-!-margin-bottom-6">The Equality and Human Rights Commission (EHRC) is responsible for enforcing the Public Sector Bodies 
                 (Websites and Mobile Applications) (No. 2) Accessibility Regulations 2018 (the 'accessibility regulations').
                 If you're not happy with how we respond to your complaint,
-                <a href="https://www.equalityadvisoryservice.com/" target="”_blank”"> contact the Equality Advisory and Support Service (opens in a new tab)</a>.</p>
+                <a className="govuk-link govuk-link--no-visited-state" href="https://www.equalityadvisoryservice.com/" target="”_blank”"> contact the Equality Advisory and Support Service (opens in a new tab)</a>.</p>
         </div> 
         <div className="govuk-grid-column-full govuk-!-margin-bottom-4">
           <h2 className="govuk-heading-l govuk-!-margin-bottom-2 govuk-!-margin-bottom-4">Preparation of this accessibility statement</h2>
