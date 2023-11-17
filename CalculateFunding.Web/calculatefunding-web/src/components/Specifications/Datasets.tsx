@@ -60,17 +60,17 @@ export function Datasets({
   const [fdsType, setFdsType] = useState<DatasetRelationship[]>([]);
   const [uploadedType, setUploadedType] = useState<DatasetRelationship[]>([]);
   const [releasedType, setReleasedType] = useState<DatasetRelationship[]>([]);
-
-useEffect(() => {     
-  datasets?.forEach((data) =>{
-    if(data.relationshipType === "FDS"){
-      setFdsType((a)=>[...a , data])
-    }else if(data.relationshipType === "Uploaded"){
-      setUploadedType((a)=>[...a , data]);
-    }else if(data.relationshipType === "ReleasedData"){
-      setReleasedType((a)=>[...a , data]);
-    }    
-  })
+  
+  useEffect(() => {
+    if (datasets) {
+      const fdsType = datasets.filter(data => data.relationshipType === "FDS");
+      const uploadedType = datasets.filter(data => data.relationshipType === "Uploaded");
+      const releasedType = datasets.filter(data => data.relationshipType === "ReleasedData");
+  
+      setFdsType(fdsType);
+      setUploadedType(uploadedType);
+      setReleasedType(releasedType);
+    }
   }, [datasets]);
 
   useEffect(() => {
