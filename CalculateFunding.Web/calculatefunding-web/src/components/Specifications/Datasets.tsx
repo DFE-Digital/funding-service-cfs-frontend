@@ -235,8 +235,7 @@ const SuccessMassage = () => {
                 return (               
                   <tr className="govuk-table__row" key={ds.id}>
                     <td scope="row" className="govuk-table__cell">
-                      {ds.relationshipType === DatasetRelationshipType.ReleasedData ? (ds.name) : (
-                      <TextLink to={`/Datasets/${ds.id}/Edit/${specificationId}`}>{ds.name}</TextLink>)}
+                    <TextLink to={`/Datasets/${ds.id}/Edit/${specificationId}`}>{ds.name}</TextLink>
                       <div className="govuk-!-margin-top-2">
                         <details className="govuk-details govuk-!-margin-bottom-0" data-module="govuk-details">
                           <summary className="govuk-details__summary">
