@@ -106,43 +106,40 @@ function changeDatasetDescription(e: React.ChangeEvent<HTMLTextAreaElement>) {
       { specification && fundingConfiguration && newDataSchema && !isLoadingFundingConfiguration && (
         <div className="govuk-grid-row">
           <div className="govuk-grid-column-full">
-            <Form token="create-dataset" heading={specification.name} titleCaption="">
-              <h2 className="govuk-heading-m">Edit data set</h2>
-              <div className="govuk-warning-text">
-                <span className="govuk-warning-text__icon" aria-hidden="true">!</span>
-                <strong className="govuk-warning-text__text">
-                  <span className="govuk-warning-text__assistive">Warning</span>
-                  Update data schema version and add relevent details
-                </strong>
-              </div>              
-              
-              <div className="govuk-form-group"> 
+              <h1 className="govuk-heading-xl govuk-!-margin-bottom-1">{specification.name}</h1>
+              <span className="govuk-caption-l govuk-!-margin-bottom-7">
+                {specification.fundingStreams[0].name} for {specification.fundingPeriod.name}
+              </span>
+              <h2 className="govuk-heading-l">Edit data set</h2>
+
+              <div className="govuk-form-group govuk-!-margin-bottom-7"> 
                 <label className="govuk-heading-m govuk-!-margin-bottom-1" >
-                  <strong> Name of the dataset </strong>
+                  <strong> Name of the data set </strong>
                 </label>       
                 <p className="govuk-body" >
                   {dataset.ds.name}
                 </p>                
               </div>
 
-              <div className="govuk-form-group"> 
+              <div className="govuk-form-group govuk-!-margin-bottom-7"> 
                 <label className="govuk-heading-m govuk-!-margin-bottom-1" >
-                  <strong> Name of data schema </strong>
+                  <strong> Name of the data schema </strong>
                 </label>       
                 <p className="govuk-body" >
                   {newDataSchema.name}
                 </p>                
               </div>   
 
-              <div className="govuk-form-group"> 
+              <div className="govuk-form-group govuk-!-margin-bottom-7"> 
                 <label className="govuk-heading-m govuk-!-margin-bottom-1" >
-                  <strong> Latest data schema version </strong>
+                  <strong> New data schema version </strong>
                 </label>       
                 <p className="govuk-body" >
                   V{newDataSchema.version}
                 </p>                
-              </div>                
-            <table className="govuk-table" >
+              </div>      
+
+            <table className="govuk-table govuk-!-margin-bottom-8" >
             <thead className="govuk-table__head">
               <tr className="govuk-table__row">
                 <th scope="col" className="govuk-table__header govuk-!-width-one-quarter">
@@ -171,17 +168,23 @@ function changeDatasetDescription(e: React.ChangeEvent<HTMLTextAreaElement>) {
             </tbody>
           </table>           
 
-              <TextAreaField
-                token="dataset-name"
-                label="Description"
-                hint="Add more details on why you are making this update"
-                onChange={changeDatasetDescription}
-                value={datasetDescription}
-                errors={errors.filter((e) => e.fieldName === "Description")}
-                isLoading={isUpdating}
-              />
+          <div className="govuk-form-group govuk-!-margin-bottom-8"> 
+            <label className="govuk-label" htmlFor="description">
+                <strong>Description</strong>
+            </label>
+            <span  className="govuk-hint govuk-!-margin-bottom-2">
+              Add more details on why you are making this update
+            </span>
 
-            </Form>
+            <textarea
+              className="govuk-textarea"
+              id="description"
+              name="description"
+              onChange={changeDatasetDescription}
+              data-testid={"description-textarea"}
+              rows={8}
+            ></textarea>
+          </div>
             <button
               className="govuk-button govuk-!-margin-right-1"
               data-module="govuk-button"
@@ -191,7 +194,7 @@ function changeDatasetDescription(e: React.ChangeEvent<HTMLTextAreaElement>) {
             </button>
             <Link
               to={`/ViewSpecification/${specificationId}?showDatasets=true`}
-              className="govuk-button govuk-button--warning govuk-!-margin-left-1"
+              className="govuk-button govuk-button--secondary govuk-!-margin-left-1"
               data-module="govuk-button"
             >
               Cancel
