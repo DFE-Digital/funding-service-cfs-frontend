@@ -197,12 +197,12 @@ const SuccessMassage = () => {
                       {!ds.definition.isLatestVersion && <strong className="govuk-tag govuk-tag--blue">NEW VERSION AVAILABLE</strong>}
                     <div className="govuk-!-margin-top-2">
                       <button className="govuk-link govuk-link--no-visited-state" 
-                        onClick={() => {history.push(`/Datasets/DataSchemaDetails/${specificationId}`, {ds})}}>
+                        onClick={() => {history.push(`/Datasets/DataSchemaDetails/${specificationId}`, {ds}); window.scrollTo(0, 0);}}>
                         Data schema details
                       </button>                                     
                     </div></td> : <td className="govuk-table__cell"></td>}                     
                     <td className="govuk-table__cell">
-                    {!ds.definition.isLatestVersion ? <button className="govuk-link govuk-link--no-visited-state" 
+                      {!ds.definition.isLatestVersion ? <button className="govuk-link govuk-link--no-visited-state" 
                         onClick={() => {history.push(`/Datasets/EditDataset/${specificationId}`, {ds})}}>
                         Edit dataset
                       </button> : <></>}                     
