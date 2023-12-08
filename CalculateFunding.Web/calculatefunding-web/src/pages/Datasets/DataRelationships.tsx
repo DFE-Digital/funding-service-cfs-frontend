@@ -12,7 +12,7 @@ import { Main } from "../../components/Main";
 import { MultipleErrorSummary } from "../../components/MultipleErrorSummary";
 import { TextLink } from "../../components/TextLink";
 import { Title } from "../../components/Title";
-import { useJobSubscription } from "../../hooks/Jobs/useJobSubscription";
+import { AddJobSubscription, useJobSubscription } from "../../hooks/Jobs/useJobSubscription";
 import { useErrors } from "../../hooks/useErrors";
 import { IStoreState } from "../../reducers/rootReducer";
 import { getDatasetRelationshipsBySpec } from "../../services/datasetService";
@@ -20,6 +20,7 @@ import { FeatureFlagsState } from "../../states/FeatureFlagsState";
 import { SpecificationDatasetRelationshipsViewModel } from "../../types/Datasets/SpecificationDatasetRelationshipsViewModel";
 import { JobType } from "../../types/jobType";
 import { Section } from "../../types/Sections";
+import { MonitorFallback, MonitorMode } from "types/Jobs/JobSubscriptionModels";
 
 export interface DataRelationshipsRouteProps {
   specificationId: string;
@@ -51,6 +52,7 @@ export function DataRelationships({ match }: RouteComponentProps<DataRelationshi
     onError: (err) =>
       addError({ error: err, description: "An error occurred while monitoring the running jobs" }),
   });
+  useEffect(() => () => removeAllSubs(), []);
   const converterWizardJobs = useMemo(
     () => jobNotifications.filter((n) => n.latestJob?.jobType === JobType.RunConverterDatasetMergeJob),
     [jobNotifications]
@@ -75,7 +77,22 @@ export function DataRelationships({ match }: RouteComponentProps<DataRelationshi
           }),
       });
     }
-  };
+
+addSub({
+    fetchPriorNotifications: true,
+      filterBy: { 
+        specificationId: specificationId, 
+        triggerByEntityId: triggerByEntityId 
+      },
+      monitorMode: MonitorMode.SignalR,
+      monitorFallback: MonitorFallback.Polling,
+      onError: (err) => 
+        addError({ 
+          error: err, 
+          description:"There has been data schema change since the last version of this data source file was uploaded. Retry uploading with the create new version option",}), 
+        } as AddJobSubscription); };
+
+  const relatedJobs = jobNotifications.filter(job=> {return job.latestJob?.specificationId === specificationId})
 
   useEffect(() => {
     if (!datasetRelationships?.items.length) return;
@@ -84,8 +101,6 @@ export function DataRelationships({ match }: RouteComponentProps<DataRelationshi
       watchConverterWizardJobForRelationship(match.params.specificationId, relationship.relationshipId);
     });
   }, [match.params.specificationId, datasetRelationships]);
-
-  useEffect(() => () => removeAllSubs(), []);
 
   const specificationName = datasetRelationships?.specification?.name || "";
   const fundingPeriodName = datasetRelationships?.specification?.fundingPeriod?.name || "";
@@ -127,6 +142,7 @@ export function DataRelationships({ match }: RouteComponentProps<DataRelationshi
           isLoadingDatasetRelationships={isLoading}
           datasetRelationships={datasetRelationships?.items || []}
           converterWizardJobs={converterWizardJobs}
+          jobs={relatedJobs}
         />
 
         <div className="govuk-grid-row govuk-!-margin-bottom-4 govuk-!-margin-top-0">
