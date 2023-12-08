@@ -3,13 +3,55 @@ import React from "react";
 import { QueryClient, QueryClientProvider } from "react-query";
 import { MemoryRouter } from "react-router";
 import { Switch } from "react-router-dom";
-
+import * as jobSubscription from "../../../hooks/Jobs/useJobSubscription";
 import SpecificationDataRelationshipsGrid, {
   SpecificationDataRelationshipsGridProps,
 } from "../../../components/Datasets/SpecificationDataRelationshipsGrid";
 import { convertToSlug } from "../../../helpers/stringHelper";
 import { DatasetRelationshipType } from "../../../types/Datasets/DatasetRelationshipType";
 import { SpecificationDatasetRelationshipsViewModelItem } from "../../../types/Datasets/SpecificationDatasetRelationshipsViewModel";
+import { AddJobSubscription, JobNotification, JobSubscription } from "types/Jobs/JobSubscriptionModels";
+import { DateTime } from "luxon";
+
+let notification: JobNotification | undefined;
+let subscription: JobSubscription | undefined = {
+  fetchPriorNotifications: false,
+  isEnabled: false,
+  lastUpdate: undefined,
+  monitorFallback: undefined,
+  monitorMode: undefined,
+  onDisconnect: undefined,
+  filterBy: {
+    jobTypes: [],
+  },
+  id: "abc",
+  onError: () => null,
+  startDate: DateTime.now(),
+};
+
+const jobSubscriptionSpy = jest.spyOn(jobSubscription, "useJobSubscription");
+// eslint-disable-next-line @typescript-eslint/ban-ts-comment
+// @ts-ignore
+jobSubscriptionSpy.mockImplementation(() => {
+  return {
+    addSub: (request: AddJobSubscription) => {
+      const sub: JobSubscription = {
+        isEnabled: false,
+        filterBy: request.filterBy,
+        id: "sertdhw4e5t",
+        onError: () => null,
+        startDate: DateTime.now(),
+      };
+      subscription = sub;
+      return Promise.resolve(sub as JobSubscription);
+    },
+    replaceSubs: undefined,
+    removeSub: undefined,
+    removeAllSubs: undefined,
+    subs: [subscription] as JobSubscription[],
+    results: notification ? [notification] : [],
+  };
+});
 
 const renderComponent = (params: SpecificationDataRelationshipsGridProps) => {
   return render(
@@ -19,8 +61,8 @@ const renderComponent = (params: SpecificationDataRelationshipsGridProps) => {
           <SpecificationDataRelationshipsGrid
             converterWizardJobs={params.converterWizardJobs}
             isLoadingDatasetRelationships={params.isLoadingDatasetRelationships}
-            datasetRelationships={params.datasetRelationships}
-          />
+            datasetRelationships={params.datasetRelationships} 
+            jobs={[]}          />
         </Switch>
       </QueryClientProvider>
     </MemoryRouter>
@@ -36,6 +78,7 @@ describe("<SpecificationDataRelationshipsGrid />", () => {
         converterWizardJobs: [],
         datasetRelationships: [],
         isLoadingDatasetRelationships: false,
+        jobs: []
       };
       await renderComponent(params);
 
@@ -50,6 +93,7 @@ describe("<SpecificationDataRelationshipsGrid />", () => {
         converterWizardJobs: [],
         datasetRelationships: [dataRelationship1, dataRelationship2, dataRelationship3],
         isLoadingDatasetRelationships: false,
+        jobs: []
       };
       await renderComponent(params);
 
