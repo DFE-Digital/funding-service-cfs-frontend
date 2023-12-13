@@ -125,12 +125,48 @@ const DataRelationshipItemRow = React.memo(({ item, converterWizardJobs , jobs }
   );
 
   const [statusDescription , setStatusDescription] = useState<string>("");
+  const [runningStatus , setRunningStatus] = useState<string>("");
+
+  const [isCompleted , setIsCompleted] = useState<boolean>(false);
+  const [isInProgress , setIsinPRogress] = useState<boolean>(false);
+  const [isFailed , setIsFailed] = useState<boolean>(false);
+  const [isTimedOut , setIsTimedOut] = useState<boolean>(false);
+  const [cannotStart , setcannotStart] = useState<boolean>(false);
+  const [notStarted , setnotStart] = useState<boolean>(false);
+
   useEffect(()=>{
     jobs.forEach(x=>{
         if( x.latestJob?.trigger?.entityId === item.relationshipId){
           setStatusDescription(x.latestJob?.statusDescription);          
+          setRunningStatus(x.latestJob?.runningStatus);        
         }
-      })},[jobs ]);
+      })},[jobs]);
+
+      useEffect(()=>{
+        if(statusDescription === "in progress" 
+        || statusDescription === "in queue" 
+        || statusDescription === "completing" 
+        || statusDescription === "in queue"){
+          setIsinPRogress(true)
+        }
+        if(statusDescription === "timed out"){
+          setIsTimedOut(true)
+        }
+        if(statusDescription === "failed" && runningStatus == "Completed" ){
+          setIsFailed(true)
+        }
+        if(!item.datasetName && item.hasDataSourceFileToMap && !cannotStart ){
+          setnotStart(true)
+        }
+        if(!item.datasetName && !item.hasDataSourceFileToMap){
+          setcannotStart(true)
+        }
+        if(statusDescription === "completed successfully" && runningStatus == "Completed" && !cannotStart || item.datasetName){
+          setIsCompleted(true)
+        }
+
+    },[statusDescription,  isCompleted,isInProgress, isFailed, isTimedOut, cannotStart, notStarted]);
+
   return (
     <tr className="govuk-table__row" data-testid={`tr-relationship-${convertToSlug(item.relationshipId)}`}>
       <th scope="row" className="govuk-table__header">
@@ -150,26 +186,23 @@ const DataRelationshipItemRow = React.memo(({ item, converterWizardJobs , jobs }
         {hasConverterWizardRunning ? (
           <LoadingFieldStatus title={"Converter wizard running. Please wait."} />
         ) : !item.hasDataSourceFileToMap ? (
-          "No data source files uploaded to map to"
+          "	No data source file available"
         ) : item.datasetName && item.datasetName.length > 0 ? (
           `${item.datasetName} (version ${item.datasetVersion})`
         ) : (
-          "No data source file mapped"
+          "No data sources mapped"
         )}
       </td>
       <td className="govuk-table__cell">
-        {statusDescription === "completed successfully" && <strong className="govuk-tag">COMPLETED</strong>} 
-        {(statusDescription === "in progress" 
-          || statusDescription === "in queue" 
-          || statusDescription === "completing" 
-          || statusDescription === "in queue")
-          && <strong className="govuk-tag govuk-tag--yellow">IN PROGRESS</strong>}      
-        {statusDescription === "failed" && <strong className="govuk-tag govuk-tag--RED">FAILED</strong>} 
-        {statusDescription === "timed out" && <strong className="govuk-tag govuk-tag--RED">TIMED OUT</strong>} 
-        {!item.datasetName && item.hasDataSourceFileToMap && <strong className="govuk-tag govuk-tag--RED">NOT STARTED</strong>}
-        {!item.hasDataSourceFileToMap && <strong className="govuk-tag govuk-tag--grey">CANNOT START YET</strong>}   
-        {(!item.datasetName) || (!item.hasDataSourceFileToMap) || (!statusDescription) && 
-          <strong className="govuk-tag govuk-tag--RED">NOT STARTED</strong>}    
+
+
+
+        {isCompleted  && !isInProgress && item.datasetName && <strong className="govuk-tag govuk-tag--green govuk-tag-text-original govuk-tag-text-original">Completed</strong>} 
+        {isInProgress && <strong className="govuk-tag govuk-tag--light-blue govuk-tag-text-original ">In progress</strong>}      
+        {isFailed && <strong className="govuk-tag govuk-tag--RED govuk-tag-text-original">Error - mapping failed</strong>} 
+        {isTimedOut && <strong className="govuk-tag govuk-tag--RED govuk-tag-text-original">Timed out</strong>} 
+        {notStarted && !isInProgress && <strong className="govuk-tag govuk-tag--blue govuk-tag-text-original">Not started</strong>}
+        {cannotStart && !isCompleted && !isFailed && <strong className="govuk-tag__text--grey govuk-tag-text-original" >Cannot start yet</strong>}     
       </td>
       <td className="govuk-table__cell">
         {item.hasDataSourceFileToMap && !hasConverterWizardRunning && (

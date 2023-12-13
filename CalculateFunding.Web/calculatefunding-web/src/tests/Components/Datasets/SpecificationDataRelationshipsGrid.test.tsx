@@ -130,7 +130,7 @@ describe("<SpecificationDataRelationshipsGrid />", () => {
       expect(within(data3Row).getByText(/Definition YYY/)).toBeInTheDocument();
       expect(within(data3Row).queryByText(/not referencing any spec/)).not.toBeInTheDocument();
       expect(within(data3Row).getByRole("cell", { name: /Uploaded data/ })).toBeInTheDocument();
-      expect(within(data3Row).getByRole("cell", { name: /No data source file mapped/ })).toBeInTheDocument();
+      expect(within(data3Row).getByRole("cell", { name: /No data sources mapped/ })).toBeInTheDocument();
       expect(within(data3Row).getByRole("link", { name: /Map/ })).toBeInTheDocument();
     });
   });
