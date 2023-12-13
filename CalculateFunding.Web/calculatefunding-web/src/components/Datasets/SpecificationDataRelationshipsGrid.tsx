@@ -197,11 +197,11 @@ const DataRelationshipItemRow = React.memo(({ item, converterWizardJobs , jobs }
 
 
 
-        {isCompleted  && !isInProgress && item.datasetName && <strong className="govuk-tag govuk-tag--green govuk-tag-text-original govuk-tag-text-original">Completed</strong>} 
-        {isInProgress && <strong className="govuk-tag govuk-tag--light-blue govuk-tag-text-original ">In progress</strong>}      
+        {isCompleted && !isFailed && !isInProgress && item.datasetName && <strong className="govuk-tag govuk-tag--green govuk-tag-text-original govuk-tag-text-original">Completed</strong>} 
+        {isInProgress && !isFailed  && <strong className="govuk-tag govuk-tag--light-blue govuk-tag-text-original ">In progress</strong>}      
         {isFailed && <strong className="govuk-tag govuk-tag--RED govuk-tag-text-original">Error - mapping failed</strong>} 
-        {isTimedOut && <strong className="govuk-tag govuk-tag--RED govuk-tag-text-original">Timed out</strong>} 
-        {notStarted && !isInProgress && <strong className="govuk-tag govuk-tag--blue govuk-tag-text-original">Not started</strong>}
+        {isTimedOut && !isFailed && <strong className="govuk-tag govuk-tag--RED govuk-tag-text-original">Timed out</strong>} 
+        {notStarted && !isInProgress && !isFailed && <strong className="govuk-tag govuk-tag--blue govuk-tag-text-original">Not started</strong>}
         {cannotStart && !isCompleted && !isFailed && <strong className="govuk-tag__text--grey govuk-tag-text-original" >Cannot start yet</strong>}     
       </td>
       <td className="govuk-table__cell">
