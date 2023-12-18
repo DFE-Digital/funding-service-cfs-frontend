@@ -58,7 +58,9 @@ const SpecificationDataRelationshipsGrid = React.memo(
             <th scope="col" className="govuk-table__header govuk-!-width-one-quarter">
               Status
             </th>
-            <th scope="col" className="govuk-table__header govuk-!-width-one-quarter"></th>
+            <th scope="col" className="govuk-table__header govuk-!-width-one-quarter">
+              Action
+            </th>
           </tr>
         </thead>
         <tbody className="govuk-table__body">
@@ -131,9 +133,9 @@ const DataRelationshipItemRow = React.memo(({ item, converterWizardJobs , jobs }
   const [isInProgress , setIsinPRogress] = useState<boolean>(false);
   const [isFailed , setIsFailed] = useState<boolean>(false);
   const [isTimedOut , setIsTimedOut] = useState<boolean>(false);
-  const [cannotStart , setcannotStart] = useState<boolean>(false);
-  const [notStarted , setnotStart] = useState<boolean>(false);
-
+  const [cannotStart , setCannotStart] = useState<boolean>(false);
+  const [notStarted , setNotStarted] = useState<boolean>(false);
+  
   useEffect(()=>{
     jobs.forEach(x=>{
         if( x.latestJob?.trigger?.entityId === item.relationshipId){
@@ -156,10 +158,10 @@ const DataRelationshipItemRow = React.memo(({ item, converterWizardJobs , jobs }
           setIsFailed(true)
         }
         if(!item.datasetName && item.hasDataSourceFileToMap && !cannotStart ){
-          setnotStart(true)
+          setNotStarted(true)
         }
         if(!item.datasetName && !item.hasDataSourceFileToMap){
-          setcannotStart(true)
+          setCannotStart(true)
         }
         if(statusDescription === "completed successfully" && runningStatus == "Completed" && !cannotStart || item.datasetName){
           setIsCompleted(true)

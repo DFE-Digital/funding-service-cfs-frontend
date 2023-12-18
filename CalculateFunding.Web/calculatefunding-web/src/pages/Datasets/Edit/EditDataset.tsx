@@ -14,6 +14,7 @@ import { useFundingConfiguration } from "hooks/useFundingConfiguration";
 import * as datasetService from "../../../services/datasetService";
 import { DateTimeFormatter } from "components/DateTimeFormatter";
 import { DatasetSchemaVerionRequestModel } from "types/Datasets/DatasetSchemaVerionRequestModel";
+import { LoadingStatusNotifier } from "components/LoadingStatusNotifier";
 
 export interface EditDatasetRouteProps {
   specificationId: string;
@@ -39,16 +40,11 @@ export function EditDataset({
     fundingPeriodId,
     (err) => addError({ error: err, description: "Error while loading funding configuration" })
   );
-  const [datasetDescription, setDatasetDescription] = useState<string>();
-  const [isUpdating, setIsUpdating] = useState(false)  
-  function validateDatasetDescription(value: string | undefined) {
-    if (!value?.length) {
-      addError({ error: "Missing description", fieldName: "Description" });
-      return false;
-    }
-    return true;
-  }
+
   const dataset : any = useLocation().state;     
+  const description = dataset.ds.relationshipDescription;
+  const [datasetDescription, setDatasetDescription] = useState<string>(description);
+  const [isUpdating, setIsUpdating] = useState(false)  
   const [newDataSchema, setNewDataSchema] = useState<any>();
   const model : DatasetSchemaVerionRequestModel = {
       DatasetDefinitionName : dataset.ds.definition.name,
@@ -58,7 +54,7 @@ export function EditDataset({
     datasetService.getNewFdsDatasetSchemaVersion(model).then(response => {setNewDataSchema(response.data)})    
   }, [])  
 
-  async function submitUpdateSpecification() {    
+  async function submitUpdateDataset() {    
     if ( dataset.ds && newDataSchema && datasetDescription) {
         setIsUpdating(true);  
         await datasetService.updateFdsDatasetSchemaVersionOfRelationship(dataset.ds.id, newDataSchema.id, datasetDescription);
@@ -67,18 +63,16 @@ export function EditDataset({
         const latestVersion = newDataSchema.version;
         const dataSchema = newDataSchema.name;  
         const datasetName = dataset.ds.name;             
-        history.push(`/ViewSpecification/${specificationId}?showDatasets=true` , {isSuccess, latestVersion, dataSchema, datasetName});        
-        history.go(0);
-        setIsUpdating(false);       
+        history.push(`/ViewSpecification/${specificationId}?showDatasets=true` , {isSuccess, latestVersion, dataSchema, datasetName});  
       } 
     }
-
+     
 function changeDatasetDescription(e: React.ChangeEvent<HTMLTextAreaElement>) {
     const value = e.target.value;
-    if (validateDatasetDescription(value)) {
+    if (value) {
       setDatasetDescription(value);
-    } else{
-      setDatasetDescription("")
+    } else {
+      setDatasetDescription(description);
     }
   }
 
@@ -96,6 +90,15 @@ function changeDatasetDescription(e: React.ChangeEvent<HTMLTextAreaElement>) {
       </Breadcrumbs>
       <MultipleErrorSummary errors={errors} />
 
+      <LoadingStatusNotifier
+        notifications={[
+          {
+            isActive: isUpdating,
+            title: "Updating Dataset",
+            subTitle: "Waiting for job to run",
+          }
+        ]}
+      />
       {(isLoadingSpecification || isLoadingFundingConfiguration || !newDataSchema ) && (
         <LoadingStatus
         title={"Loading dataset"}
@@ -103,7 +106,7 @@ function changeDatasetDescription(e: React.ChangeEvent<HTMLTextAreaElement>) {
         description={"Please wait whilst dataset is loading"}
       />
       )}
-      { specification && fundingConfiguration && newDataSchema && !isLoadingFundingConfiguration && (
+      { specification && fundingConfiguration && newDataSchema && !isLoadingFundingConfiguration && !isUpdating && (
         <div className="govuk-grid-row">
           <div className="govuk-grid-column-full">
               <h1 className="govuk-heading-xl govuk-!-margin-bottom-1">{specification.name}</h1>
@@ -188,7 +191,7 @@ function changeDatasetDescription(e: React.ChangeEvent<HTMLTextAreaElement>) {
             <button
               className="govuk-button govuk-!-margin-right-1"
               data-module="govuk-button"
-              onClick={submitUpdateSpecification}
+              onClick={submitUpdateDataset}
             >
               Save
             </button>
