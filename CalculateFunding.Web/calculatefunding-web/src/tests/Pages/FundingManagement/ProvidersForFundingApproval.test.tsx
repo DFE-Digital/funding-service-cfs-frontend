@@ -64,7 +64,7 @@ describe("<ProvidersForFundingApproval /> tests", () => {
     });
 
     it("secondary nav: renders upload batch link", async () => {
-      expect(screen.getByRole("link", { name: /Upload batch of providers/ })).toBeVisible();
+      expect(screen.getByRole("link", { name: /Approve batch of providers/ })).toBeVisible();
     });
 
     it("secondary nav: renders Release management link", async () => {

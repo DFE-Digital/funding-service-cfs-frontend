@@ -39,6 +39,7 @@ export function createDatasetTestSetup() {
     releaseChannels:[],
     enableCarryForward: false,
     useFDSData: false,
+    reProfilingOnDemandEnabled: false,
   };
 
   const mockUseFDSDataFundingConfiguration: FundingConfiguration = {
@@ -52,6 +53,8 @@ export function createDatasetTestSetup() {
     releaseChannels:[],
     enableCarryForward: false,
     useFDSData: true,
+    reProfilingOnDemandEnabled: true,
+
   };
   const mockFdzFundingConfiguration: FundingConfiguration = {
     updateCoreProviderVersion: UpdateCoreProviderVersion.Manual,
@@ -64,6 +67,7 @@ export function createDatasetTestSetup() {
     releaseChannels:[],
     enableCarryForward: false,
     useFDSData: false,
+    reProfilingOnDemandEnabled: false,
   };
   const testSpec: SpecificationSummary = {
     coreProviderVersionUpdates: ProviderDataTrackingMode.UseLatest,

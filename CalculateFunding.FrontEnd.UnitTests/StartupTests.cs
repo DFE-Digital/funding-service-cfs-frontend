@@ -75,6 +75,7 @@ namespace CalculateFunding.Frontend.UnitTests
             ResolveType<ProviderController>(serviceProvider).Should().NotBeNull(nameof(ProviderController));
             ResolveType<ProfilingController>(serviceProvider).Should().NotBeNull(nameof(ProfilingController));
             ResolveType<DatasetSpecificationsController>(serviceProvider).Should().NotBeNull(nameof(DatasetSpecificationsController));
+            ResolveType<ReprofilingController>(serviceProvider).Should().NotBeNull(nameof(ReprofilingController));
 
             serviceProvider.GetService<ICalculationsApiClient>().Should().NotBeNull(nameof(CalculationsApiClient));
             serviceProvider.GetService<IResultsApiClient>().Should().NotBeNull(nameof(ResultsApiClient));
