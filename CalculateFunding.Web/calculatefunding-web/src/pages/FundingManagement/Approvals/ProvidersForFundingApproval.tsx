@@ -485,12 +485,23 @@ export const ProvidersForFundingApproval = ({
               <nav className="govuk-!-margin-bottom-0" aria-label="Funding Management action links">
                 <ul className="govuk-list">
                   <li>Actions:</li>
+
+                  {enableRefresh && fundingConfiguration?.reProfilingOnDemandEnabled && (
+                    <li>
+                      <TextLink
+                        to={`/FundingManagement/Approve/ReprofileBatch/${fundingStreamId}/${fundingPeriodId}/${specificationId}`}
+                      >
+                        Reprofile a batch of providers
+                      </TextLink>
+                    </li>
+                  )}
                   {showApproveBatchAction && (
                     <li>
                       <TextLink
                         to={`/FundingManagement/Approve/UploadBatch/${fundingStreamId}/${fundingPeriodId}/${specificationId}`}
                       >
-                        Upload batch of providers
+
+                        Approve batch of providers
                       </TextLink>
                     </li>
                   )}

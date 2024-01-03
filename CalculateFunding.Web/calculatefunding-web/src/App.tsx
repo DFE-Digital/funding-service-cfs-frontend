@@ -53,6 +53,7 @@ import { ConfirmApprovalOfFunding } from "./pages/FundingManagement/Approvals/Co
 import { ProvidersForFundingApproval } from "./pages/FundingManagement/Approvals/ProvidersForFundingApproval";
 import { SelectSpecificationForFundingApproval } from "./pages/FundingManagement/Approvals/SelectSpecificationForFundingApproval";
 import { UploadProvidersForFundingApproval } from "./pages/FundingManagement/Approvals/UploadProvidersForFundingApproval";
+import { ReprofileProvidersForFundingApproval } from "./pages/FundingManagement/Approvals/ReprofileProvidersForFundingApproval";
 import { ChangeProfileType } from "./pages/FundingManagement/ChangeProfileType";
 import FundingManagementHome from "./pages/FundingManagement/FundingManagementHome";
 import { ProviderFundingOverview } from "./pages/FundingManagement/ProviderFundingOverview";
@@ -278,6 +279,11 @@ const fundingManagementRoutes = (
       path="/FundingManagement/Release/UploadBatch/:fundingStreamId/:fundingPeriodId/:specificationId"
       exact={true}
       component={UploadProvidersForRelease}
+    />
+    <Route
+      path="/FundingManagement/Approve/ReprofileBatch/:fundingStreamId/:fundingPeriodId/:specificationId"
+      exact={true}
+      component={ReprofileProvidersForFundingApproval}
     />
     <Route
       path="/FundingManagement/Release/Results/:fundingStreamId/:fundingPeriodId/:specificationId"

@@ -20,6 +20,7 @@ export interface FundingConfiguration {
   releaseChannels: ReleaseChannel[];
   enableCarryForward: boolean;
   useFDSData: boolean;
+  reProfilingOnDemandEnabled: boolean;
 }
 
 export interface ReleaseChannel {

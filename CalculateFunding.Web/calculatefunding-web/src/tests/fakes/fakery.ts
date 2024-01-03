@@ -147,6 +147,7 @@ const makeFundingConfiguration = (overrides: Partial<FundingConfiguration> = {})
     releaseChannels: [],
     enableCarryForward: false,
     useFDSData:false,
+    reProfilingOnDemandEnabled:false,
     ...overrides,
   };
 };
