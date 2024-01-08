@@ -1,4 +1,5 @@
-﻿using CalculateFunding.Common.ApiClient.Models;
+﻿using CalculateFunding.Common.ApiClient.Graph.Models;
+using CalculateFunding.Common.ApiClient.Models;
 using CalculateFunding.Common.ApiClient.Publishing;
 using CalculateFunding.Common.ApiClient.Publishing.Models;
 using CalculateFunding.Common.ApiClient.Publishing.Models.Reprofiling;
@@ -54,6 +55,31 @@ namespace CalculateFunding.Frontend.Controllers
             ApiResponse<ReprofilingSummaryResult> response = await _publishingApiClient.GetProviderBatchForReprofilingSummary(providers, specificationId);
 
             return response.Handle(nameof(ReprofilingController),
+                onSuccess: x => Ok(x.Content));
+        }
+
+
+        [HttpPost("api/specs/{specificationId}/reprofilingondemand")]
+        public async Task<IActionResult> ReProfilingOnDemand([FromBody] PublishedProviderIdsRequest publishedProviderIdsRequest, [FromRoute] string specificationId)
+        {
+            if (specificationId.IsNullOrEmpty())
+            {
+                ModelState.AddModelError(nameof(specificationId), "Missing " + nameof(specificationId));
+            }
+
+            if (publishedProviderIdsRequest.PublishedProviderIds.IsNullOrEmpty())
+            {
+                ModelState.AddModelError(nameof(publishedProviderIdsRequest.PublishedProviderIds), "Missing " + nameof(publishedProviderIdsRequest.PublishedProviderIds));
+            }
+
+            if (!ModelState.IsValid)
+            {
+                return BadRequest(ModelState);
+            }
+
+            ValidatedApiResponse<JobCreationResponse> response = await _publishingApiClient.ReProfilingOnDemand(specificationId, publishedProviderIdsRequest);
+
+            return response.Handle(nameof(Specification),
                 onSuccess: x => Ok(x.Content));
         }
     }

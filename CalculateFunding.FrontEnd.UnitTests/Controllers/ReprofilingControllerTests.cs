@@ -25,7 +25,7 @@ namespace CalculateFunding.Frontend.UnitTests.Controllers
         private IAuthorizationHelper _authorizationHelper;
         private IPublishingApiClient _publishingApiClient;
         private ValidatedApiResponse<ReprofilingSummaryResult> _validatedApiResponse;
-
+        private ValidatedApiResponse<JobCreationResponse> _jobCreationResponse;
 
         private ReprofilingController _reprofilingController;
 
@@ -34,6 +34,11 @@ namespace CalculateFunding.Frontend.UnitTests.Controllers
         {
             _authorizationHelper = Substitute.For<IAuthorizationHelper>();
             _publishingApiClient = Substitute.For<IPublishingApiClient>();
+            _jobCreationResponse = new ValidatedApiResponse<JobCreationResponse>(HttpStatusCode.OK,
+             new JobCreationResponse()
+            {
+                JobId = "jobid"
+            });
             _validatedApiResponse =
                 new ValidatedApiResponse<ReprofilingSummaryResult>(HttpStatusCode.OK,
                     new ReprofilingSummaryResult
@@ -112,7 +117,34 @@ namespace CalculateFunding.Frontend.UnitTests.Controllers
                 .Should()
                 .BeOfType<InternalServerErrorResult>();
         }
+        [TestMethod]
+        public async Task ReProfilingOnDemand_Returns_BadRequestForBadRequestApiResponses()
+        {
+            _jobCreationResponse = new ValidatedApiResponse<JobCreationResponse>(HttpStatusCode.BadRequest);
 
+            _publishingApiClient.ReProfilingOnDemand(Arg.Any<string>(), _publishedProviderids).Returns(_jobCreationResponse);
+
+            IActionResult result = await _reprofilingController.ReProfilingOnDemand(_publishedProviderids, string.Empty);
+
+            result
+                .Should()
+                .BeOfType<BadRequestObjectResult>();
+        }
+
+        [TestMethod]
+        public async Task ValidateSpecificationForReProfilingOnDemand_ReturnsInternalServerResult_ForNonSuccessApiResponses()
+        {
+            SetupAuthorizedUser(SpecificationActionTypes.CanRefreshFunding);
+
+            ValidatedApiResponse<JobCreationResponse> apiResponse
+                = new ValidatedApiResponse<JobCreationResponse>(HttpStatusCode.InternalServerError, null);
+
+            IActionResult result = await _reprofilingController.GetProviderBatchForReprofiling(_publishedProviderids, ValidSpecificationId);
+
+            result
+                .Should()
+                .BeOfType<InternalServerErrorResult>();
+        }
         private void SetupAuthorizedUser(SpecificationActionTypes specificationActionType)
         {
             _authorizationHelper.DoesUserHavePermission(
