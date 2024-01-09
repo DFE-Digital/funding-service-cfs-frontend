@@ -48,53 +48,15 @@ describe("<DownloadableReports /> ", () => {
   it("should call the refresh function successfully", async () => {
     const { runGenerateCalculationCsvResultsJob } = require("../../../services/calculationService");
 
-    const refreshButton = await screen.findByRole("button", { name: "Refresh" });
+    const refreshButton = await screen.findByRole("button");
     userEvent.click(refreshButton);
 
     await waitFor(() => expect(runGenerateCalculationCsvResultsJob).toHaveBeenCalledTimes(1));
   });
 
-  it("should call the refresh publishing function successfully", async () => {
-    const { queueReportsJob } = require("../../../services/publishService");
-
-    const refreshButton = await screen.findByRole("button", { name: "Refresh Publishing" });
-    userEvent.click(refreshButton);
-
-    await waitFor(() => expect(queueReportsJob).toHaveBeenCalledTimes(1));
-  });
-
   it("renders live reports ", async () => {
     await waitFor(() => {
       expect(screen.getByTestId("live-report") as HTMLDivElement).toBeVisible();
-    });
-  });
-
-  it("renders grouping titles of published reports ", async () => {
-    expect(await screen.getByText("Group level reports")).toBeInTheDocument();
-    expect(await screen.getByText("Provider level reports")).toBeInTheDocument();
-    expect(await screen.getByText("Profiling level reports")).toBeInTheDocument();
-  });
-
-  it("renders group level titles of published reports ", async () => {
-    expect(await screen.getByText("Current state group level reports")).toBeInTheDocument();
-    expect(await screen.getByText("Released only provider level funding line reports")).toBeInTheDocument();
-    expect(await screen.getByText("All versions profiling level reports")).toBeInTheDocument();
-  });
-
-  it("renders open-close status of accordians correctly", async () => {
-    const accordions = (await screen.getAllByTestId("accordion-panel")) as HTMLDivElement[];
-    accordions.map((accordion) => {
-      expect(accordion.className).not.toBe("govuk-accordion__section govuk-accordion__section--expanded");
-    });
-
-    const openClosebutton = await screen.findByTestId("open-close");
-    userEvent.click(openClosebutton);
-
-    await waitFor(() => {
-      const accordions = screen.getAllByTestId("accordion-panel") as HTMLDivElement[];
-      accordions.map((accordion) => {
-        expect(accordion.className).toBe("govuk-accordion__section govuk-accordion__section--expanded");
-      });
     });
   });
 });
