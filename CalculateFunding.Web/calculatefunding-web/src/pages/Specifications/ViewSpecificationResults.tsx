@@ -54,10 +54,14 @@ export function ViewSpecificationResults({ match }: RouteComponentProps<ViewSpec
       });
   }, [specificationId]);
 
+  const urlString = window.location.href;
+  
   useEffect(() => {
     if (query.get("initialTab")) {
       const tabParam = query.get("initialTab") ?? "";
       setInitialTab(tabParam);
+    } else if (urlString.endsWith("downloadable-reports")) {
+      setInitialTab("downloadable-reports");
     } else {
       setInitialTab("fundingline-structure");
     }
@@ -162,10 +166,13 @@ export function ViewSpecificationResults({ match }: RouteComponentProps<ViewSpec
                   />
                 </Tabs.Panel>
                 <Tabs.Panel label="downloadable-reports">
+                {specification && (
                   <DownloadableReports
                     fundingPeriodId={specification !== undefined ? specification.fundingPeriod?.id : ""}
-                    specificationId={specificationId}
+                    specificationId={specificationId} 
+                    isSelectedForFunding={specification.isSelectedForFunding}                 
                   />
+                  )}
                 </Tabs.Panel>
               </Tabs>
             </div>

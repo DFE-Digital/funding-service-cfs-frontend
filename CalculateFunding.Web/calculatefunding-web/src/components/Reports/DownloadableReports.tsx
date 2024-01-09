@@ -25,6 +25,7 @@ import { DownloadableReportItem } from "./DownloadableReportItem";
 export function DownloadableReports(props: {
   specificationId: string;
   fundingPeriodId: string;
+  isSelectedForFunding: boolean;
 }): JSX.Element {
   const LIVE_REPORTS = "live-reports";
   const PUBLISHING_REPORTS = "publishing-reports";
@@ -428,16 +429,15 @@ export function DownloadableReports(props: {
                     }
                     onClick={submitRefresh}
                   >
-                    Refresh
+                    Generate report with latest changes
                   </button>
                 </div>
               </div>
             </div>
           )}
-          {downloadableReports.some((dr) => dr.category === ReportCategory.History) && (
+          <h3 className="govuk-heading-m govuk-!-margin-top-5">Published reports</h3>
+          {downloadableReports.some((dr) => dr.category === ReportCategory.History) && props.isSelectedForFunding && (
             <div>
-              <h3 className="govuk-heading-m govuk-!-margin-top-5">Published reports</h3>
-
               <div className="govuk-grid-row">
                 <div className="govuk-grid-column-one-third"></div>
                 <div className="govuk-grid-column-two-thirds">
@@ -539,10 +539,18 @@ export function DownloadableReports(props: {
           <span className="govuk-warning-text__icon" aria-hidden="true">
             !
           </span>
+          {downloadableReports.some((dr) => dr.category === ReportCategory.History) && props.isSelectedForFunding ?
           <strong className="govuk-warning-text__text">
             <span className="govuk-warning-text__assistive">Warning</span>
-            Published reports update automatically.
-          </strong>
+            Published reports are no longer updated automatically. If changes are made to published reports,
+            generate them again manually for the changes to reflect.
+          </strong>  : 
+          <strong className="govuk-warning-text__text">
+            <span className="govuk-warning-text__assistive">Warning</span>
+              An initial set of reports will be automatically generated once, and only after the 
+              specification has been chosen for funding. If there are subsequent funding refreshes,
+              reprofiles, approvals or releases, the reports will need to be refreshed manually.
+          </strong>}
         </p>
 
         {(latestPublishingReportsJob?.isActive ||
@@ -580,24 +588,25 @@ export function DownloadableReports(props: {
           please try again.
         </span>
       ) : null}
-      <div className="govuk-grid-row govuk-!-margin-top-3">
-        <div className="govuk-grid-column-full">
-          <button
-            className="govuk-button"
-            type="button"
-            aria-label="Refresh Publishing"
-            disabled={
-              isRefreshingPublishingReports ||
-              latestPublishingJob?.isActive ||
-              latestPublishingReportsJob?.isActive
-            }
-            onClick={submitRefreshPublishing}
-          >
-            Refresh
-          </button>
+      {downloadableReports.some((dr) => dr.category === ReportCategory.History) && props.isSelectedForFunding ? 
+        <div className="govuk-grid-row govuk-!-margin-top-3">
+          <div className="govuk-grid-column-full">
+            <button
+              className="govuk-button"
+              type="button"
+              aria-label="Refresh Publishing"
+              disabled={
+                isRefreshingPublishingReports ||
+                latestPublishingJob?.isActive ||
+                latestPublishingReportsJob?.isActive
+              }
+              onClick={submitRefreshPublishing}
+            >
+              Generate all published reports
+            </button>
+          </div>
         </div>
-      </div>
-      <BackToTop id={"downloadable-reports"} hidden={downloadableReports.length === 0} />
+        : <></>} 
     </section>
   );
 }

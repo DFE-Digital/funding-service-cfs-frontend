@@ -323,6 +323,13 @@ export const ViewSpecificationSummary = ({
               </Link>
             </li>
           )}
+           {!isLoadingSpecificationResults && specificationHasCalculationResults && (
+            <li>
+              <Link className={"govuk-link"} to={`/ViewSpecificationResults/${specificationId}/downloadable-reports`}>
+                View downloadable reports
+              </Link>
+            </li>
+          )}
         </ul>
       </div>
     </div>
