@@ -26,6 +26,7 @@ const renderComponent = async (
             specificationId={specificationId}
             actionType={actionType}
             addError={callBackSpy}
+            link=""
           />
         </Provider>
       </QueryClientProviderTestWrapper>

@@ -325,6 +325,8 @@ export function getJobProgressMessage(jobTypeString: string) {
       return "Exporting released data to SQL";
     case JobType.PublishingReportsJob:
       return "Publishing reports job";
+    case JobType.ReprofilingOnDemandJob:
+      return "Reprofiling on demand job"
     default:
       return unrecognisedJobTypeDescription;
   }

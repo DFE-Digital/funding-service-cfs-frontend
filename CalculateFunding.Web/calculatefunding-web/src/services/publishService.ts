@@ -2,7 +2,7 @@ import axios, { AxiosResponse } from "axios";
 
 import { JobCreatedResponse } from "../types/JobCreatedResponse";
 import { LatestPublishedDate } from "../types/PublishedProvider/LatestPublishedDate";
-import { PublishedProviderFundingCount } from "../types/PublishedProvider/PublishedProviderFundingCount";
+import { PublishedProviderFundingCount, PublishedProviderReprofilingSummary } from "../types/PublishedProvider/PublishedProviderFundingCount";
 import { PublishProviderDataDownload } from "../types/PublishedProvider/PublishProviderDataDownload";
 import { AvailableVariationPointerFundingLine } from "../types/Publishing/AvailableVariationPointerFundingLine";
 
@@ -11,6 +11,17 @@ export async function getFundingSummaryForApprovingService(
   publishedProviderIds: string[]
 ): Promise<AxiosResponse<PublishedProviderFundingCount>> {
   return axios(`/api/specs/${specificationId}/funding-summary-for-approval`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    data: { publishedProviderIds: publishedProviderIds },
+  });
+}
+
+export async function reproflingProvidersFundingService(
+  specificationId: string,
+  publishedProviderIds: string[]
+): Promise<AxiosResponse<PublishedProviderReprofilingSummary>> {
+  return axios(`/api/specs/${specificationId}/summary-for-reprofiling-on-demand`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     data: { publishedProviderIds: publishedProviderIds },
@@ -67,6 +78,17 @@ export async function approveProvidersFundingService(
   providers: string[]
 ): Promise<AxiosResponse<JobCreatedResponse>> {
   return axios(`/api/specs/${specificationId}/funding-approval/providers`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    data: { publishedProviderIds: providers },
+  });
+}
+
+export async function reprofileOnDemandService(
+  specificationId: string,
+  providers: string[]
+): Promise<AxiosResponse<JobCreatedResponse>> {
+  return axios(`/api/specs/${specificationId}/reprofilingondemand`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     data: { publishedProviderIds: providers },

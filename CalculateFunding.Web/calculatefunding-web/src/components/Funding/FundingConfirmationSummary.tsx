@@ -84,6 +84,7 @@ export function FundingConfirmationSummary(props: FundingConfirmationSummaryProp
                       <CsvDownloadPublishedProviders
                         actionType={actionType}
                         specificationId={props.specification.id}
+                        link=""
                         addError={props.addError}
                       />
                     )}

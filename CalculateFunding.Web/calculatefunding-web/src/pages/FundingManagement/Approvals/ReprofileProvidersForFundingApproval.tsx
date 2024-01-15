@@ -190,7 +190,7 @@ export function ReprofileProvidersForFundingApproval({ match }: RouteComponentPr
       dispatch(actions.addProvidersToFundingSelection(publishedProviderIds));
 
       history.push(
-        `/FundingManagement/Approve/Confirm/${fundingStreamId}/${fundingPeriodId}/${specificationId}/${actionType}`,
+        `/FundingManagement/ReprofilingOnDemand/Confirm/${fundingStreamId}/${fundingPeriodId}/${specificationId}/${actionType}`,
         { previousPage: currentPage }
       );
     }

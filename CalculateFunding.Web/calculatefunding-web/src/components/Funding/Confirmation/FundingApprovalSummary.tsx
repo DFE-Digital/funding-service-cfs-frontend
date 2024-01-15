@@ -11,6 +11,7 @@ import { FormattedNumber, NumberType } from "../../FormattedNumber";
 import { LoadingFieldStatus } from "../../LoadingFieldStatus";
 import { ChangeUploadBatch } from "../ChangeUploadBatch";
 import { CsvDownloadPublishedProviders } from "../CsvDownloadPublishedProviders";
+import { string } from "prop-types";
 
 export interface FundingApprovalSummaryProps {
   approvalMode: ApprovalMode;
@@ -70,6 +71,7 @@ export function FundingApprovalSummary(props: FundingApprovalSummaryProps) {
                       <CsvDownloadPublishedProviders
                         actionType={FundingActionType.Approve}
                         specificationId={props.specification.id}
+                        link=""
                         addError={addErrorToContext}
                       />
                     )}

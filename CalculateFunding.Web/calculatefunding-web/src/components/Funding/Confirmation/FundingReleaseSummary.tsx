@@ -71,6 +71,7 @@ export function FundingReleaseSummary({
                       <CsvDownloadPublishedProviders
                         actionType={actionType}
                         specificationId={specification.id}
+                        link = ""
                         addError={addErrorToContext}
                       />
                     )}

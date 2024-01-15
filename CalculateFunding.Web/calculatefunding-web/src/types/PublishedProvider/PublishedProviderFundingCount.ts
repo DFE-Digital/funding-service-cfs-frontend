@@ -2,6 +2,7 @@
   Refresh = "Refresh",
   Approve = "Approve",
   Release = "Release",
+  Reprofile = "Reprofile"
 }
 
 export interface PublishedProviderFundingCount {
@@ -26,4 +27,19 @@ export interface ProviderTypeSubType {
 export interface PublishedProviderFundingStreamFunding {
   fundingStreamId: string;
   totalFunding: number | null;
+}
+
+export interface PublishedProviderReprofilingSummary{
+  totalProviders: number;
+  totalEligibleProviders: number;
+  Url: string;
+  ProviderSummaryResult: ProviderSummaryResult[];
+}
+
+export interface ProviderSummaryResult{
+  UKPRN: string;
+  name: string;
+  openDate: string;
+  isEligible: boolean;
+  errorMessage: string;
 }
