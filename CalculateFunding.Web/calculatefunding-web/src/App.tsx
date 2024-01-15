@@ -50,6 +50,7 @@ import { RunExportToSql } from "./pages/Datasets/SqlDataExport/RunExportToSql";
 import { SelectSpecificationForExport } from "./pages/Datasets/SqlDataExport/SelectSpecificationForExport";
 import { UpdateDataSourceFile } from "./pages/Datasets/UpdateDataSourceFile";
 import { ConfirmApprovalOfFunding } from "./pages/FundingManagement/Approvals/ConfirmApprovalOfFunding";
+import { ConfirmReprofilingOnDemand } from "./pages/FundingManagement/ReprofilingOnDemand/ConfirmReprofilingOnDemand";
 import { ProvidersForFundingApproval } from "./pages/FundingManagement/Approvals/ProvidersForFundingApproval";
 import { SelectSpecificationForFundingApproval } from "./pages/FundingManagement/Approvals/SelectSpecificationForFundingApproval";
 import { UploadProvidersForFundingApproval } from "./pages/FundingManagement/Approvals/UploadProvidersForFundingApproval";
@@ -190,7 +191,6 @@ const App: React.FunctionComponent = () => {
               </Route>
 
               {datasetRoutes(featureFlagsState)}
-
               {fundingManagementRoutes}
               <Route path="/Results" component={ViewResults} />
               {resultsRoutes}
@@ -270,6 +270,10 @@ const fundingManagementRoutes = (
     <Route
       path="/FundingManagement/Approve/Confirm/:fundingStreamId/:fundingPeriodId/:specificationId"
       component={ConfirmApprovalOfFunding}
+    />
+    <Route
+      path="/FundingManagement/ReprofilingOnDemand/Confirm/:fundingStreamId/:fundingPeriodId/:specificationId"
+      component={ConfirmReprofilingOnDemand}
     />
     <Route
       path="/FundingManagement/Approve/UploadBatch/:fundingStreamId/:fundingPeriodId/:specificationId"

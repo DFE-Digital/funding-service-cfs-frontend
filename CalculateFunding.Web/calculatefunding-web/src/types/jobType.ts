@@ -57,4 +57,5 @@
   ReleaseProvidersToChannelsJob = "ReleaseProvidersToChannelsJob",
   PopulateCalculationResultsQaDatabaseJob = "PopulateCalculationResultsQaDatabaseJob",
   RunReleasedSqlImportJob = "RunReleasedSqlImportJob",
+  ReprofilingOnDemandJob = "ReprofilingOnDemandJob"
 }

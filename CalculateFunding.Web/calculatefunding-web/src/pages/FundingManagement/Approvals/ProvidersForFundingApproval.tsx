@@ -49,6 +49,7 @@ export const ProvidersForFundingApproval = ({
 }: RouteComponentProps<ProvidersForFundingApprovalProps>): JSX.Element => {
   const { fundingStreamId, fundingPeriodId, specificationId } = match.params;
   const [isRefreshing, setIsRefreshing] = useState<boolean>(false);
+  const [isReprofiling, setIsReprofiling] = useState<boolean>(false);
 
   const state: FundingSearchSelectionState = useSelector<IStoreState, FundingSearchSelectionState>(
     (state) => state.fundingSearchSelection
@@ -133,7 +134,8 @@ export const ProvidersForFundingApproval = ({
             n.latestJob?.jobType === JobType.ApproveBatchProviderFundingJob ||
             n.latestJob?.jobType === JobType.PublishBatchProviderFundingJob ||
             n.latestJob?.jobType === JobType.PublishAllProviderFundingJob ||
-            n.latestJob?.jobType === JobType.ReleaseProvidersToChannelsJob
+            n.latestJob?.jobType === JobType.ReleaseProvidersToChannelsJob ||
+            n.latestJob?.jobType === JobType.ReprofilingOnDemandJob 
         )
         .map((n) => n.latestJob as JobDetails) || ([] as JobDetails[]),
     [jobNotifications]
@@ -168,6 +170,18 @@ export const ProvidersForFundingApproval = ({
     },
   });
 
+  const {
+    lastSuccessfulJobRun: lastReprofiling,
+    isLoadingLastSuccessfulJobRun: isLoadingLastReprofiling,
+    refetchLastSuccessfulJobRun: refetchLastReprofiling,
+  } = useLastSuccessfulJobRun({
+    specificationId,
+    jobType: JobType.ReprofilingOnDemandJob,
+    options: {
+      onError: (err) => addError({ error: err, description: "Error while loading last reprofiling date" }),
+    },
+  });
+
   const dispatch = useDispatch();
   const history = useHistory();
 
@@ -190,6 +204,7 @@ export const ProvidersForFundingApproval = ({
   useEffect(() => {
     monitorObservedJob(handleObservedJobCompleted);
     addJobTypeSubscription([JobType.RefreshFundingJob]);
+    addJobTypeSubscription([JobType.ReprofilingOnDemandJob]);
     addJobTypeSubscription([JobType.ApproveAllProviderFundingJob, JobType.ApproveBatchProviderFundingJob]);
     addJobTypeSubscription([
       JobType.PublishBatchProviderFundingJob,
@@ -236,6 +251,16 @@ export const ProvidersForFundingApproval = ({
       refetchSearchResults();
     }
 
+    const reprofilingOnDemandJobComplete = jobNotifications.find(
+      (n) => n.latestJob?.isComplete && n.latestJob.jobType === JobType.ReprofilingOnDemandJob
+    )?.latestJob;
+    if (reprofilingOnDemandJobComplete) {
+      refetchLastReprofiling();
+      setIsReprofiling(false);
+      if (reprofilingOnDemandJobComplete.isSuccessful) {
+        refetchSearchResults();
+      }
+    }
     const refreshJobComplete = jobNotifications.find(
       (n) => n.latestJob?.isComplete && n.latestJob.jobType === JobType.RefreshFundingJob
     )?.latestJob;
@@ -427,6 +452,7 @@ export const ProvidersForFundingApproval = ({
                   JobType.PublishAllProviderFundingJob,
                   JobType.ReleaseProvidersToChannelsJob,
                   JobType.ReIndexPublishedProvidersJob,
+                  JobType.ReprofilingOnDemandJob
                 ],
                 showActive: false, // we show a spinner separately
                 showFailed: true,
@@ -486,7 +512,7 @@ export const ProvidersForFundingApproval = ({
                 <ul className="govuk-list">
                   <li>Actions:</li>
 
-                  {enableRefresh && fundingConfiguration?.reProfilingOnDemandEnabled && (
+                  {enableRefresh && fundingConfiguration?.reprofilingOnDemandEnabled && (
                     <li>
                       <TextLink
                         to={`/FundingManagement/Approve/ReprofileBatch/${fundingStreamId}/${fundingPeriodId}/${specificationId}`}

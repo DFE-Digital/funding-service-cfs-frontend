@@ -12,12 +12,13 @@ import { LoadingFieldStatus } from "../LoadingFieldStatus";
 export function CsvDownloadPublishedProviders(props: {
   actionType: FundingActionType;
   specificationId: string;
+  link: string;
   addError: (props: ErrorProps) => void;
 }) {
   const state: FundingSearchSelectionState = useSelector<IStoreState, FundingSearchSelectionState>(
     (state) => state.fundingSearchSelection
   );
-  const [url, setUrl] = useState<string>("");
+  const [url, setUrl] = useState<string>(props.link);
 
   const generateCsv = async () => {
     const isBatch = state.selectedProviderIds && state.selectedProviderIds.length > 0;

@@ -32,16 +32,16 @@
     <PackageReference Include="CalculateFunding.Common.ApiClient.FundingDataZone" Version="3.2.1" />
     <PackageReference Include="CalculateFunding.Common.ApiClient.Graph" Version="5.0.4" />
     <PackageReference Include="CalculateFunding.Common.ApiClient.Jobs" Version="6.0.4" />
-    <PackageReference Include="CalculateFunding.Common.ApiClient.Policies" Version="8.3.7" />
+    <PackageReference Include="CalculateFunding.Common.ApiClient.Policies" Version="8.3.8" />
     <PackageReference Include="CalculateFunding.Common.ApiClient.Profiling" Version="5.3.2" />
     <PackageReference Include="CalculateFunding.Common.ApiClient.Providers" Version="5.4.1" />
     <PackageReference Include="CalculateFunding.Common.ApiClient.Results" Version="7.2.0" />
     <PackageReference Include="CalculateFunding.Common.ApiClient.Publishing" Version="8.7.3" />
     <PackageReference Include="CalculateFunding.Common.ApiClient.Specifications" Version="7.0.7" />
     <PackageReference Include="CalculateFunding.Common.ApiClient.Users" Version="4.0.4" />
-    <PackageReference Include="CalculateFunding.Common.Config.ApiClient.Calcs" Version="6.0.2" />
+    <PackageReference Include="CalculateFunding.Common.Config.ApiClient.Calcs" Version="6.0.3" />
     <PackageReference Include="CalculateFunding.Common.Config.ApiClient.Datasets" Version="6.0.2" />
-    <PackageReference Include="CalculateFunding.Common.Config.ApiClient.FDS" Version="1.0.1" />
+    <PackageReference Include="CalculateFunding.Common.Config.ApiClient.FDS" Version="1.0.2" />
     <PackageReference Include="CalculateFunding.Common.Config.ApiClient.FundingDataZone" Version="2.1.0" />
     <PackageReference Include="CalculateFunding.Common.Config.ApiClient.Policies" Version="5.0.2" />
     <PackageReference Include="CalculateFunding.Common.Config.ApiClient.Graph" Version="3.0.2" />
