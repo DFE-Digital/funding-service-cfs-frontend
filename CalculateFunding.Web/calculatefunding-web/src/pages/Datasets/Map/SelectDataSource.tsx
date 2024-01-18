@@ -244,8 +244,7 @@ export const SelectDataSource: React.FunctionComponent<RouteComponentProps<Selec
           suggestion: "Please check and try again.",
         })
       )
-      .then(() => setIsUpdating(false))
-      .finally(() => history.goBack());
+      .then(() => { setIsUpdating(false);history.goBack()})
   }
 
   const specificationName =
