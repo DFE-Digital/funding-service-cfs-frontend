@@ -1,17 +1,12 @@
 import React from "react";
-
 import { useErrorContext } from "../../../context/ErrorContext";
-import { ApprovalMode } from "../../../types/ApprovalMode";
 import {
   FundingActionType,
   PublishedProviderReprofilingSummary,
 } from "../../../types/PublishedProvider/PublishedProviderFundingCount";
 import { SpecificationSummary } from "../../../types/SpecificationSummary";
-import { FormattedNumber, NumberType } from "../../FormattedNumber";
 import { LoadingFieldStatus } from "../../LoadingFieldStatus";
-import { ChangeUploadBatch } from "../ChangeUploadBatch";
 import { CsvDownloadPublishedProviders } from "../CsvDownloadPublishedProviders";
-import { prop } from "ramda";
 
 export interface FundingReprofilingSummaryProps {
   specification: SpecificationSummary;
@@ -25,7 +20,7 @@ export function FundingReprofilingSummary(props: FundingReprofilingSummaryProps)
 
   if (!props.fundingSummary) {
     return (
-      <div className="govuk-grid-column-two-thirds govuk-!-margin-bottom-5">
+      <div className="govuk-grid-row govuk-!-margin-bottom-5">
         <LoadingFieldStatus title={"Loading reprofiling summary"} />
       </div>
     );
@@ -59,6 +54,15 @@ export function FundingReprofilingSummary(props: FundingReprofilingSummaryProps)
                   <td className="govuk-table__cell"> {props.fundingSummary.totalEligibleProviders}</td>
                   <td className="govuk-table__cell govuk-table__cell--numeric">&nbsp;</td>
                 </tr>
+                {(props.fundingSummary.totalProviders - props.fundingSummary.totalEligibleProviders > 1 ) &&
+                  <tr className="govuk-table__row">
+                    <th scope="row" className="govuk-table__header">
+                      Number of providers not eligible for reprofiling
+                    </th>
+                    <td className="govuk-table__cell"> {props.fundingSummary.totalProviders - props.fundingSummary.totalEligibleProviders}</td>
+                    <td className="govuk-table__cell govuk-table__cell--numeric">&nbsp;</td>
+                  </tr>
+                }
                 <tr className="govuk-table__row">
                     <th scope="row" className="govuk-table__header">
                         Eligibility status

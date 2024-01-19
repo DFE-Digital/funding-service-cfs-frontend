@@ -1,15 +1,12 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-
 import { initialiseFundingSearchSelection } from "../../actions/FundingSearchSelectionActions";
 import { useErrorContext } from "../../context/ErrorContext";
 import { getLatestJob } from "../../helpers/jobDetailsHelper";
 import { IStoreState } from "../../reducers/rootReducer";
 import { getSpecificationCalculationResultsMetadata } from "../../services/providerService";
-import { publishedProviderService } from "../../services/publishedProviderService";
 import * as publishService from "../../services/publishService";
 import { FundingSearchSelectionState } from "../../states/FundingSearchSelectionState";
-import { ApprovalMode } from "../../types/ApprovalMode";
 import { FundingConfiguration } from "../../types/FundingConfiguration";
 import { JobDetails } from "../../types/jobDetails";
 import { JobNotification, MonitorFallback, MonitorMode } from "../../types/Jobs/JobSubscriptionModels";
@@ -20,12 +17,12 @@ import {
   PublishedProviderFundingCount,
   PublishedProviderReprofilingSummary,
 } from "../../types/PublishedProvider/PublishedProviderFundingCount";
-import { buildInitialPublishedProviderSearchRequest } from "../../types/publishedProviderSearchRequest";
 import { SpecificationSummary } from "../../types/SpecificationSummary";
 import { useJobSubscription } from "../Jobs/useJobSubscription";
 import { useSpecificationPermissions } from "../Permissions/useSpecificationPermissions";
 import { useFundingConfiguration } from "../useFundingConfiguration";
 import { useSpecificationSummary } from "../useSpecificationSummary";
+import { useHistory } from "react-router";
 
 export interface UseReprofilingConfirmationResult {
   specification: SpecificationSummary | undefined;
@@ -56,6 +53,7 @@ export const useReprofilingConfirmation = ({
   specificationId: string;
   actionType: Exclude<FundingActionType, FundingActionType.Refresh>;
 }): UseReprofilingConfirmationResult => {
+  const history = useHistory();
   const dispatch = useDispatch();
   const { addErrorToContext, clearErrorsFromContext } = useErrorContext();
   const { selectedProviderIds } = useSelector<IStoreState, FundingSearchSelectionState>(
@@ -63,6 +61,10 @@ export const useReprofilingConfirmation = ({
   );
   const [fundingSummary, setFundingSummary] = useState<PublishedProviderReprofilingSummary>();
   const [specificationLastUpdatedDate, setSpecificationLastUpdatedDate] = useState<Date>();
+  
+  if(fundingSummary?.totalEligibleProviders === 0){    
+    history.push(`/FundingManagement/Approve/ReprofileBatch/${fundingStreamId}/${fundingPeriodId}/${specificationId}`, {update: false})
+  }
 
   const { specification, isLoadingSpecification } = useSpecificationSummary(specificationId, (err) =>
     addErrorToContext({ error: err, description: "Error while loading specification" })
