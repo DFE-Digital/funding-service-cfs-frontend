@@ -3,8 +3,7 @@ import React, { useEffect, useState } from "react";
 import { useMutation, useQuery } from "react-query";
 import { useDispatch } from "react-redux";
 import { RouteComponentProps, useHistory } from "react-router";
-import { Link } from "react-router-dom";
-
+import { Link , useLocation} from "react-router-dom";
 import * as actions from "../../../actions/FundingSearchSelectionActions";
 import { Breadcrumb, Breadcrumbs } from "../../../components/Breadcrumbs";
 import { FundingSelectionBreadcrumb } from "../../../components/Funding/FundingSelectionBreadcrumb";
@@ -24,7 +23,6 @@ import { BatchValidationRequest } from "../../../types/PublishedProvider/BatchVa
 import { FundingActionType } from "../../../types/PublishedProvider/PublishedProviderFundingCount";
 import { Section } from "../../../types/Sections";
 import { useProfileVariationPointers } from "hooks/Variation/useProfileVariationPointers";
-import { useFundingConfiguration } from "hooks/useFundingConfiguration";
 
 export interface ReprofileBatchRouteProps {
   fundingStreamId: string;
@@ -47,16 +45,17 @@ export function ReprofileProvidersForFundingApproval({ match }: RouteComponentPr
   const [actionType, setActionType] = useState<FundingActionType | undefined>();
   const history = useHistory();
   const dispatch = useDispatch();
+  const location = useLocation();
   const { errors, addError, clearErrorMessages } = useErrors();
   const currentPage: HistoryPage = {
-    title: "Reprofile a batch of proviers",
+    title: "Reprofile a batch of providers",
     path: history.location.pathname,
   };
-
+  const errorCss = location.state ? "govuk-form-group govuk-form-group--error" : "govuk-form-group";
   const { addSub, results: jobNotifications } = useJobSubscription({
     isEnabled: true,
     onError: (err) => addError({ error: err, description: "Error checking for background jobs running" }),
-  });
+  });  
 
   useEffect(() => {
     addJobTypeSubscription([
@@ -79,6 +78,7 @@ export function ReprofileProvidersForFundingApproval({ match }: RouteComponentPr
         addError({ error: err, description: "An error occurred while monitoring a background job" }),
     });
   }
+
   const { profileVariationPointers, isLoadingVariationManagement } = useProfileVariationPointers({
     specificationId,
     enabled: !!specificationId?.length,
@@ -95,10 +95,10 @@ export function ReprofileProvidersForFundingApproval({ match }: RouteComponentPr
       profileVariationPointers.forEach(item => {
       if(item.profileVariationPointer && profileVariationPointerNullCount === 0){
         setHasProfileVariationPointer(true)
-       } else if(item.profileVariationPointer === null){
+      } else if(item.profileVariationPointer === null){
         setHasProfileVariationPointer(false)
         setProfileVariationPointerNullCount(1)
-       }
+      }
       })
     }
   }, [hasProfileVariationPointer, profileVariationPointers])
@@ -180,7 +180,6 @@ export function ReprofileProvidersForFundingApproval({ match }: RouteComponentPr
     if (isWaitingForJob) {
       setIsWaitingForJob(false);
     }
-
     if (latestJob.isFailed) {
       addError({ error: latestJob.outcome ? latestJob.outcome : "", description: "Validation failed" });
       setIsUpdating(false);
@@ -188,7 +187,6 @@ export function ReprofileProvidersForFundingApproval({ match }: RouteComponentPr
     } else if (latestJob.isSuccessful && publishedProviderIds) {
       dispatch(actions.initialiseFundingSearchSelection(fundingStreamId, fundingPeriodId, specificationId, actionType));
       dispatch(actions.addProvidersToFundingSelection(publishedProviderIds));
-
       history.push(
         `/FundingManagement/ReprofilingOnDemand/Confirm/${fundingStreamId}/${fundingPeriodId}/${specificationId}/${actionType}`,
         { previousPage: currentPage }
@@ -215,7 +213,6 @@ export function ReprofileProvidersForFundingApproval({ match }: RouteComponentPr
     isCreatingValidationJob ||
     isWaitingForJob ||
     hasUsersValidationJobActive;
-
   return (
     <Main location={Section.FundingManagement}>
       <Breadcrumbs>
@@ -229,49 +226,35 @@ export function ReprofileProvidersForFundingApproval({ match }: RouteComponentPr
       </Breadcrumbs>
       <MultipleErrorSummary errors={errors} />
       { !hasProfileVariationPointer && profileVariationPointerNullCount &&
-        <div className="govuk-error-summary" aria-labelledby="error-summary-title" role="alert"  data-testid="error-summary">
-          <h2 className="govuk-error-summary__title" id="error-summary-title">There is a problem</h2>
-            <div className="govuk-error-summary__body">
-              <ul className="govuk-list govuk-error-summary__list">
-                <li>  
-                  <a href="" className="govuk-link govuk-link-red">The variation pointers have not been set for any of the funding lines in this specification. Please set the variation pointers.</a>
-                </li>
-              </ul>
-            </div>
-        </div>
+        <ProblemStatus massage ={"The variation pointers have not been set for any of the funding lines in this specification. Please set the variation pointers."} />
       }
-
-      <div className="govuk-grid-row">
-        <div className="govuk-grid-column">
-          <div className="govuk-form-group">
-            <fieldset className="govuk-fieldset">
-              <legend className="govuk-fieldset__legend govuk-fieldset__legend--xl">
-                <h1 className="govuk-fieldset__heading govuk-!-margin-bottom-5">{currentPage.title}</h1>
-              </legend>
-              {specification && (
-                <dl className="govuk-summary-list govuk-summary-list--no-border">
-                  <div className="govuk-summary-list__row">
-                    <dt className="govuk-summary-list__key">
-                      <h2 className="govuk-heading-s govuk-!-margin-bottom-1">
-                        {specification.name}
-                      </h2>
-                    </dt>
-                  </div>
-                </dl>
-              )}
-              {!isBlocked && (
-              <div className="govuk-!-margin-bottom-3">
-                <p className="govuk-body">Reprofile provider allocations by uploading the data on the first sheet of a .xlsx file. When you upload, remember the following:</p>
-                <ul className="govuk-list govuk-list--bullet">
-                  <li>The file should have only one UKPRN column</li>
-                </ul>
-              </div>
-              )}
-            </fieldset>
-          </div>
-        </div>
-      </div>
-
+      {location.state &&      
+        <ProblemStatus massage={"None of the providers in this batch are eligible for reprofiling. This is either because the proiders have not been released only for statements, the details of the providers are not in an open state or the open date is not within the same year as the allocation funding year."} />
+      }
+      <fieldset className="govuk-fieldset">
+        <legend className="govuk-fieldset__legend govuk-fieldset__legend--xl">
+          <h1 className="govuk-fieldset__heading govuk-!-margin-bottom-5">{currentPage.title}</h1>
+        </legend>
+        {specification && (
+          <dl className="govuk-summary-list govuk-summary-list--no-border">
+            <div className="govuk-summary-list__row">
+              <dt className="govuk-summary-list__key">
+                <h2 className="govuk-heading-s govuk-!-margin-bottom-1">
+                  {specification.name}
+                </h2>
+              </dt>
+            </div>
+          </dl>
+        )}
+        {!isBlocked && (
+        <div className="govuk-!-margin-bottom-3">
+          <p className="govuk-body">Reprofile provider allocations by uploading the data on the first sheet of a .xlsx file. When you upload, remember the following:</p>
+          <ul className="govuk-list govuk-list--bullet">
+            <li>The file should have only one UKPRN column</li>
+          </ul>
+        </div>)}
+        <br/>
+      </fieldset>
       {isBlocked && (
         <LoadingStatusNotifier
           notifications={[
@@ -309,10 +292,18 @@ export function ReprofileProvidersForFundingApproval({ match }: RouteComponentPr
       {!isBlocked && (
         <div className="govuk-grid-row">
           <div className="govuk-grid-column-two-thirds">
-            <div className="govuk-form-group">
+            <div className={errorCss}>              
               <label className="govuk-label" htmlFor="file-upload">
                 <strong>Upload a .xlsx file</strong>
               </label>
+              <br/>
+              {location.state && 
+                <>
+                  <span className="govuk-caption-m">Please check for the below errors.</span>   
+                  <br/>               
+                  <span className="govuk-error-message">None of the providers in this batch are eligible for reprofiling</span>                  
+                </>
+              }
               <input
                 className="govuk-file-upload"
                 id="file-upload"
@@ -344,3 +335,17 @@ export function ReprofileProvidersForFundingApproval({ match }: RouteComponentPr
     </Main>
   );
 }
+
+const ProblemStatus = (props : {massage : string}) =>{
+  return(
+    <div className="govuk-error-summary" aria-labelledby="error-summary-title" role="alert"  data-testid="error-summary">
+      <h2 className="govuk-error-summary__title" id="error-summary-title">There is a problem</h2>
+      <div className="govuk-error-summary__body">
+        <ul className="govuk-list govuk-error-summary__list">
+          <li>  
+            <a href="" className="govuk-link govuk-link-red">{props.massage}</a>
+          </li>
+        </ul>
+      </div>
+    </div>
+  )}

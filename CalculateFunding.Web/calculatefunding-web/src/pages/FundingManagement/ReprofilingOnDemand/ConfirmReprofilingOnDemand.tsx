@@ -1,8 +1,6 @@
 import React, { useMemo, useState } from "react";
 import { RouteComponentProps, useHistory } from "react-router";
-
 import { Breadcrumb, Breadcrumbs } from "../../../components/Breadcrumbs";
-import { DateTimeFormatter } from "../../../components/DateTimeFormatter";
 import { FundingSelectionBreadcrumb } from "../../../components/Funding/FundingSelectionBreadcrumb";
 import JobNotificationSection from "../../../components/Jobs/JobNotificationSection";
 import { LoadingStatusNotifier } from "../../../components/LoadingStatusNotifier";
@@ -13,13 +11,11 @@ import { Title } from "../../../components/Title";
 import { useErrorContext } from "../../../context/ErrorContext";
 import { useAddJobObserver } from "../../../hooks/Jobs/useAddJobObserver";
 import * as publishService from "../../../services/publishService";
-import { ApprovalMode } from "../../../types/ApprovalMode";
 import { Permission } from "../../../types/Permission";
 import { FundingActionType, ProviderSummaryResult } from "../../../types/PublishedProvider/PublishedProviderFundingCount";
 import { Section } from "../../../types/Sections";
 import { FundingReprofilingSummary } from "components/Funding/Confirmation/FundingReprofilingSummary";
 import { useReprofilingConfirmation } from "hooks/ReprofilingOnDemand/useReprofilingConfirmation";
-import { props } from "cypress/types/bluebird";
 
 export interface FundingManagementReprofilingConfirmFundingRouteProps {
   fundingStreamId: string;
@@ -65,10 +61,9 @@ export function ConfirmReprofilingOnDemand({
       !isPermissionsFetched,
     [specification, fundingConfiguration, isConfirming, isPermissionsFetched]
   );
-
+  
   const handleConfirm = async () => {
     clearErrorsFromContext();
-
     if (!fundingConfiguration) {
       console.error("missing funding config");
       return;
@@ -95,7 +90,7 @@ export function ConfirmReprofilingOnDemand({
       setIsConfirming(false);
     }
   };
-
+  const someEligible : any = (fundingSummary?.totalProviders! - fundingSummary?.totalEligibleProviders!) > 1 ? true : false;
   return (
     <Main location={Section.FundingManagement}>
       <Breadcrumbs>
@@ -108,13 +103,11 @@ export function ConfirmReprofilingOnDemand({
         />
         <Breadcrumb name={"Reprofile a batch of providers"} />
       </Breadcrumbs>
-
       <PermissionStatus
         requiredPermissions={hasPermissionToRefresh ? [] : [Permission.CanRefreshFunding]}
         hidden={!isPermissionsFetched}
       />
       <MultipleErrorSummary errors={errors} />
-
       {notifications.length > 0 && (
         <JobNotificationSection
           jobNotifications={notifications}
@@ -128,7 +121,15 @@ export function ConfirmReprofilingOnDemand({
           ]}
         />
       )}
-
+      <br/>
+      {someEligible &&
+        <ImportantBlueMassageBanner 
+          massage={`Some of the providers in this batch are not eligible for reprofiling. 
+          This is either because the providers have not been released only for statements,the details 
+          of the providers are not in an open state or the open date is not within the same year as the 
+          allocation funding year.`}
+        />
+      }
       <LoadingStatusNotifier
         notifications={[
           {
@@ -149,12 +150,11 @@ export function ConfirmReprofilingOnDemand({
           },
         ]}
       />
-
       <Title
         title="Confirm reprofile"
         titleCaption="Check all the information carefully before confirming the reprofile."
       />
-
+      <br/>      
       {!!fundingConfiguration && !!specification && (
         <section>
           <FundingReprofilingSummary
@@ -163,17 +163,20 @@ export function ConfirmReprofilingOnDemand({
             isWaitingForJob={isWaitingForJob}
           />
         </section>
-      )}<br></br>
+      )}
       <div className="govuk-!-margin-bottom-4">
-        <a className="font-bold" href="upload-batch-reprofile-release ">Discard changes and upload another file</a>
+        <button 
+          className="govuk-link govuk-link--no-visited-state " 
+          onClick={() => history.goBack()}>
+            Discard changes and upload another file
+        </button>
       </div>
       <div className="govuk-grid-row">
         <div className="govuk-grid-column-full">
           <div
             className={`govuk-form-group ${
               errors.filter((e) => e.fieldName === "acknowledge").length ? "govuk-form-group--error" : ""
-            }`}
-          >
+            }`}>
             <fieldset className="govuk-fieldset" aria-describedby="acknowledgementCheckbox">
               <legend className="govuk-fieldset__legend">
                 <div className="govuk-warning-text">
@@ -188,7 +191,6 @@ export function ConfirmReprofilingOnDemand({
               </legend>
             </fieldset>
           </div>
-
           <ButtonControlsSection
           isDisabled={
               isLoading ||
@@ -198,7 +200,7 @@ export function ConfirmReprofilingOnDemand({
               fundingSummary.totalEligibleProviders == 0
             }
             onConfirm={handleConfirm}
-            onCancel={() => history.goBack()}
+            onCancel={() => history.push(`/FundingManagement/Approve/Results/${fundingStreamId}/${fundingPeriodId}/${specificationId}`)}
           />
         </div>
       </div>
@@ -228,5 +230,20 @@ const ButtonControlsSection = ({
     <a className="govuk-button govuk-button--secondary" data-module="govuk-button" onClick={onCancel}>
       Cancel
     </a>
-  </section>
-);
+  </section>);
+
+const ImportantBlueMassageBanner = (props: {massage : string}) =>{
+  return(
+    <div className="govuk-notification-banner govuk-notification-banner_title" role="alert"
+      aria-labelledby="govuk-notification-banner-title"
+      data-module="govuk-notification-banner">
+        <div className="govuk-notification-banner__header">
+          <h2 className="govuk-notification-banner__title" id="govuk-notification-banner-title">
+            Important
+          </h2>
+        </div>  
+        <div className="govuk-notification-banner__content">
+          <strong className="govuk-grid-column-two-quarters">{props.massage}</strong>      
+        </div>
+    </div>)
+}
