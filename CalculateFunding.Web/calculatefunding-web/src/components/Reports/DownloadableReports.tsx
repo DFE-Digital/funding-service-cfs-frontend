@@ -351,25 +351,6 @@ export function DownloadableReports(props: {
                       reportMetadataViewModel={dlr}
                     />
                   ))}
-                <div className="attachment__thumbnail">
-                  <a className="govuk-link" target="_self" aria-hidden="true" href="">
-                    <svg
-                      className="attachment__thumbnail-image thumbnail-image-small "
-                      version="1.1"
-                      viewBox="0 0 99 140"
-                      width="99"
-                      height="140"
-                      aria-hidden="true"
-                    >  
-                      <path d="M12 12h75v27H12zm0 47h18.75v63H12zm55 2v59H51V61h16m2-2H49v63h20V59z"></path>                   
-                      <path d="M49 61.05V120H32.8V61.05H49m2-2H30.75v63H51V59zm34 2V120H69.05V61.05H85m2-2H67v63h20V59z"></path>
-                      <path
-                        d="M30 68.5h56.5M30 77.34h56.5M30 112.7h56.5M30 95.02h56.5M30 86.18h56.5M30 103.86h56.5"
-                        fill="none"
-                      ></path>
-                    </svg>
-                  </a>
-                </div>
                 <div className="attachment__details">
                   <h4 className="govuk-heading-s">
                     {downloadableReports.some(
