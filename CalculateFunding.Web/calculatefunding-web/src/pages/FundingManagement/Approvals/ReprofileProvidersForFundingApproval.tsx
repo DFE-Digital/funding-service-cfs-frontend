@@ -225,7 +225,7 @@ export function ReprofileProvidersForFundingApproval({ match }: RouteComponentPr
         />
       </Breadcrumbs>
       <MultipleErrorSummary errors={errors} />
-      { !hasProfileVariationPointer && profileVariationPointerNullCount &&
+      { !hasProfileVariationPointer && 
         <ProblemStatus massage ={"The variation pointers have not been set for any of the funding lines in this specification. Please set the variation pointers."} />
       }
       {location.state &&      
@@ -309,7 +309,8 @@ export function ReprofileProvidersForFundingApproval({ match }: RouteComponentPr
                 id="file-upload"
                 name="file-upload"
                 type="file"
-                disabled={isBlocked}
+                disabled={isBlocked || !hasProfileVariationPointer}
+                style={{background: "initial"}}
                 onChange={getFileToUpload}
               />
             </div>
@@ -317,7 +318,7 @@ export function ReprofileProvidersForFundingApproval({ match }: RouteComponentPr
               className="govuk-button govuk-!-margin-right-1"
               type="button"
               onClick={uploadForApprove}
-              disabled={fileName.length === 0 || isBlocked}
+              disabled={fileName.length === 0 || isBlocked || !hasProfileVariationPointer}
               data-module="govuk-button"
             >
               Reprofile
