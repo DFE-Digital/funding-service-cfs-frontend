@@ -35,7 +35,6 @@ export function ReprofileProvidersForFundingApproval({ match }: RouteComponentPr
   const fundingPeriodId = match.params.fundingPeriodId;
   const specificationId = match.params.specificationId;
   const [hasProfileVariationPointer, setHasProfileVariationPointer] = useState<boolean>(true);
-  const [profileVariationPointerNullCount, setProfileVariationPointerNullCount] = useState<number>(0);
   const [fileName, setFileName] = useState<string>("");
   const [theFile, setTheFile] = useState<File>();
   const [jobId, setJobId] = useState<string | undefined>();
@@ -92,14 +91,11 @@ export function ReprofileProvidersForFundingApproval({ match }: RouteComponentPr
 
   useEffect(() => {
     if(profileVariationPointers){
-      profileVariationPointers.forEach(item => {
-      if(item.profileVariationPointer && profileVariationPointerNullCount === 0){
-        setHasProfileVariationPointer(true)
-      } else if(item.profileVariationPointer === null){
+      if(profileVariationPointers.filter(item=>item.profileVariationPointer !== null).length > 0){
+        setHasProfileVariationPointer(true);
+      } else {
         setHasProfileVariationPointer(false)
-        setProfileVariationPointerNullCount(1)
       }
-      })
     }
   }, [hasProfileVariationPointer, profileVariationPointers])
   
