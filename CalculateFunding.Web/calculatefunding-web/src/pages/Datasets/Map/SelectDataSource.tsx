@@ -237,16 +237,21 @@ export const SelectDataSource: React.FunctionComponent<RouteComponentProps<Selec
         relationshipData?.relationshipId as string,
         specification?.id as string,
         `${selectedDatasetId}_${selection?.version}`
-      ).catch((err) =>
+      )
+      .then(() => {
+        setIsUpdating(false);
+        history.goBack();
+      })
+      .catch((err) => {
         addError({
           error: err,
           description: "An error was encountered whilst trying to save changes",
           suggestion: "Please check and try again.",
-        })
-      )
-      .then(() => { setIsUpdating(false);history.goBack()})
+        });
+        setIsUpdating(false);
+      });
   }
-
+  
   const specificationName =
     !isLoadingSpecification && specification && specification.name?.length > 0
       ? specification.name
