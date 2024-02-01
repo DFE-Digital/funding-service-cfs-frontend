@@ -599,10 +599,11 @@ export const ProvidersForFundingApproval = ({
                   },
                   ...activeActionJobs.map<LoadingNotification>((job) => {
                     return {
-                      title: `Job ${job.statusDescription}: ${job.jobDescription}`,
+                      title: `Job ${job.statusDescription}: ${job.jobType === "ReprofilingOnDemandJob" ? "Reprofiling batch provider funding:Requesting batch funding approval" : job.jobDescription}`,
                       description: job.isActive
-                        ? "Monitoring job progress. Please wait, this could take several minutes"
+                        ? "Please do not refresh the page, you will be redirected automatically"
                         : "",
+                        subTitle:"Please wait, this could take several minutes"
                     };
                   }),
                   {
