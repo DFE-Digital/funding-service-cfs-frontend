@@ -256,7 +256,9 @@ export function ReprofileProvidersForFundingApproval({ match }: RouteComponentPr
           notifications={[
             {
               isActive: isValidatingOrUploading,
-              title: "Validating your upload",
+              title: "Eligibility check",
+              subTitle:"Please wait, this could take several minutes",
+              description:"Please do not refresh this page, you will be redirected automatically"
             },
             {
               isActive: hasActiveJob,
