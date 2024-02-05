@@ -50,7 +50,9 @@ export function ReprofileProvidersForFundingApproval({ match }: RouteComponentPr
     title: "Reprofile a batch of providers",
     path: history.location.pathname,
   };
-  const errorCss = location.state ? "govuk-form-group govuk-form-group--error" : "govuk-form-group";
+
+  const [isValid, setIsApproved] = useState<any>(location.state);
+  const errorCss = isValid ? "govuk-form-group govuk-form-group--error" : "govuk-form-group";
   const { addSub, results: jobNotifications } = useJobSubscription({
     isEnabled: true,
     onError: (err) => addError({ error: err, description: "Error checking for background jobs running" }),
@@ -154,10 +156,12 @@ export function ReprofileProvidersForFundingApproval({ match }: RouteComponentPr
   );
 
   const getFileToUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setIsApproved(false);
     if (e.target.files !== null) {
       const file: File = e.target.files[0];
       setFileName(file.name);
-      setTheFile(file);
+      setTheFile(file); 
+      window.history.replaceState({}, '');     
     }
   };
 
@@ -224,7 +228,7 @@ export function ReprofileProvidersForFundingApproval({ match }: RouteComponentPr
       { !hasProfileVariationPointer && 
         <ProblemStatus massage ={"The variation pointers have not been set for any of the funding lines in this specification. Please set the variation pointers."} />
       }
-      {location.state &&      
+      {isValid &&      
         <ProblemStatus massage={"None of the providers in this batch are eligible for reprofiling. This is either because the proiders have not been released only for statements, the details of the providers are not in an open state or the open date is not within the same year as the allocation funding year."} />
       }
       <fieldset className="govuk-fieldset">
@@ -295,7 +299,7 @@ export function ReprofileProvidersForFundingApproval({ match }: RouteComponentPr
                 <strong>Upload a .xlsx file</strong>
               </label>
               <br/>
-              {location.state && 
+              {isValid && 
                 <>
                   <span className="govuk-caption-m">Please check for the below errors.</span>   
                   <br/>               
