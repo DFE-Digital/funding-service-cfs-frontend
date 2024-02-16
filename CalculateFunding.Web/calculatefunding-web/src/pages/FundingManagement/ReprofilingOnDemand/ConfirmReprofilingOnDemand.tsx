@@ -12,7 +12,7 @@ import { useErrorContext } from "../../../context/ErrorContext";
 import { useAddJobObserver } from "../../../hooks/Jobs/useAddJobObserver";
 import * as publishService from "../../../services/publishService";
 import { Permission } from "../../../types/Permission";
-import { FundingActionType, ProviderSummaryResult } from "../../../types/PublishedProvider/PublishedProviderFundingCount";
+import { FundingActionType } from "../../../types/PublishedProvider/PublishedProviderFundingCount";
 import { Section } from "../../../types/Sections";
 import { FundingReprofilingSummary } from "components/Funding/Confirmation/FundingReprofilingSummary";
 import { useReprofilingConfirmation } from "hooks/ReprofilingOnDemand/useReprofilingConfirmation";
@@ -52,7 +52,6 @@ export function ConfirmReprofilingOnDemand({
   });
   const { addJobObserver } = useAddJobObserver();
   const [isConfirming, setIsConfirming] = useState<boolean>(false);
-  const [acknowledge, setAcknowledge] = useState<boolean>(false);
   const isLoading = useMemo(
     () =>
       isConfirming ||
@@ -96,7 +95,7 @@ export function ConfirmReprofilingOnDemand({
       <Breadcrumbs>
         <Breadcrumb name="Home" url="/" />
         <Breadcrumb name={"Funding management"} url={"/FundingManagement"} />
-        <FundingSelectionBreadcrumb actionType={FundingActionType.Approve} />
+        <FundingSelectionBreadcrumb actionType={FundingActionType.Reprofile} />
         <Breadcrumb
           url={`/FundingManagement/Approve/Results/${fundingStreamId}/${fundingPeriodId}/${specificationId}`}
           name={specification?.fundingStreams[0].name ?? ""}
@@ -167,7 +166,10 @@ export function ConfirmReprofilingOnDemand({
       <div className="govuk-!-margin-bottom-4">
         <button 
           className="govuk-link govuk-link--no-visited-state " 
-          onClick={() => history.goBack()}>
+          onClick={() =>{ 
+            clearFundingSearchSelection();
+            history.goBack()
+            }}>
             Discard changes and upload another file
         </button>
       </div>
@@ -200,7 +202,10 @@ export function ConfirmReprofilingOnDemand({
               fundingSummary.totalEligibleProviders == 0
             }
             onConfirm={handleConfirm}
-            onCancel={() => history.push(`/FundingManagement/Approve/Results/${fundingStreamId}/${fundingPeriodId}/${specificationId}`)}
+            onCancel={() => {
+              clearFundingSearchSelection();
+              history.push(`/FundingManagement/Approve/Results/${fundingStreamId}/${fundingPeriodId}/${specificationId}`)
+            }}
           />
         </div>
       </div>

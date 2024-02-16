@@ -328,7 +328,7 @@ export function ReprofileProvidersForFundingApproval({ match }: RouteComponentPr
             <Link
               className="govuk-button govuk-button--secondary"
               data-module="govuk-button"
-              to={"/FundingManagement/Approve/Selection"}
+              to={`/FundingManagement/Approve/Results/${fundingStreamId}/${fundingPeriodId}/${specificationId}`}
             >
               Cancel
             </Link>
