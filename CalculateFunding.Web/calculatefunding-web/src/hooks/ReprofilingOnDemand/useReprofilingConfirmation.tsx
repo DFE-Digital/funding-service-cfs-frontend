@@ -14,7 +14,6 @@ import { JobType } from "../../types/jobType";
 import { Permission } from "../../types/Permission";
 import {
   FundingActionType,
-  PublishedProviderFundingCount,
   PublishedProviderReprofilingSummary,
 } from "../../types/PublishedProvider/PublishedProviderFundingCount";
 import { SpecificationSummary } from "../../types/SpecificationSummary";
