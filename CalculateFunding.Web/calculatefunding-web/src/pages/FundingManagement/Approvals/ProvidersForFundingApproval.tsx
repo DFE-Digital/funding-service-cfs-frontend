@@ -515,7 +515,7 @@ export const ProvidersForFundingApproval = ({
                   {enableRefresh && fundingConfiguration?.reprofilingOnDemandEnabled && (
                     <li>
                       <TextLink
-                        to={`/FundingManagement/Approve/ReprofileBatch/${fundingStreamId}/${fundingPeriodId}/${specificationId}`}
+                        to={`/FundingManagement/ReprofileBatch/${fundingStreamId}/${fundingPeriodId}/${specificationId}`}
                       >
                         Reprofile a batch of providers
                       </TextLink>

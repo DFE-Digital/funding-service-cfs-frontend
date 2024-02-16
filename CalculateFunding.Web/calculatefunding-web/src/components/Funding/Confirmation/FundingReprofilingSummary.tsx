@@ -54,7 +54,7 @@ export function FundingReprofilingSummary(props: FundingReprofilingSummaryProps)
                   <td className="govuk-table__cell"> {props.fundingSummary.totalEligibleProviders}</td>
                   <td className="govuk-table__cell govuk-table__cell--numeric">&nbsp;</td>
                 </tr>
-                {(props.fundingSummary.totalProviders - props.fundingSummary.totalEligibleProviders > 1 ) &&
+                {(props.fundingSummary.totalProviders - props.fundingSummary.totalEligibleProviders >= 1 ) &&
                   <tr className="govuk-table__row">
                     <th scope="row" className="govuk-table__header">
                       Number of providers not eligible for reprofiling
