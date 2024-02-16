@@ -62,7 +62,7 @@ export const useReprofilingConfirmation = ({
   const [specificationLastUpdatedDate, setSpecificationLastUpdatedDate] = useState<Date>();
   
   if(fundingSummary?.totalEligibleProviders === 0){    
-    history.push(`/FundingManagement/Approve/ReprofileBatch/${fundingStreamId}/${fundingPeriodId}/${specificationId}`, {update: false})
+    history.push(`/FundingManagement/ReprofileBatch/${fundingStreamId}/${fundingPeriodId}/${specificationId}`, {update: false})
   }
 
   const { specification, isLoadingSpecification } = useSpecificationSummary(specificationId, (err) =>

@@ -89,7 +89,7 @@ export function ConfirmReprofilingOnDemand({
       setIsConfirming(false);
     }
   };
-  const someEligible : any = (fundingSummary?.totalProviders! - fundingSummary?.totalEligibleProviders!) > 1 ? true : false;
+  const someEligible : any = (fundingSummary?.totalProviders! - fundingSummary?.totalEligibleProviders!) >= 1 ? true : false;
   return (
     <Main location={Section.FundingManagement}>
       <Breadcrumbs>

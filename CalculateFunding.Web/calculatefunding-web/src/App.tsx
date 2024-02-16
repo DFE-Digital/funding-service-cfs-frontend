@@ -285,7 +285,7 @@ const fundingManagementRoutes = (
       component={UploadProvidersForRelease}
     />
     <Route
-      path="/FundingManagement/Approve/ReprofileBatch/:fundingStreamId/:fundingPeriodId/:specificationId"
+      path="/FundingManagement/ReprofileBatch/:fundingStreamId/:fundingPeriodId/:specificationId"
       exact={true}
       component={ReprofileProvidersForFundingApproval}
     />

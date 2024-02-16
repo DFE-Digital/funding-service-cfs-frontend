@@ -168,7 +168,7 @@ export function ReprofileProvidersForFundingApproval({ match }: RouteComponentPr
   const uploadForApprove = async () => {
     setIsUpdating(true);
     clearErrorMessages();
-    setActionType(FundingActionType.Approve);
+    setActionType(FundingActionType.Reprofile);
     await uploadBatchFile(theFile as File);
   };
 
