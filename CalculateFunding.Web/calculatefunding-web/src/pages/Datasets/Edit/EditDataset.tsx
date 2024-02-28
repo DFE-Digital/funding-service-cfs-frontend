@@ -6,9 +6,7 @@ import { useErrors } from "../../../hooks/useErrors";
 import { useSpecificationSummary } from "../../../hooks/useSpecificationSummary";
 import { Section } from "../../../types/Sections";
 import { Breadcrumbs, Breadcrumb } from "components/Breadcrumbs";
-import Form from "components/Form";
 import { MultipleErrorSummary } from "components/MultipleErrorSummary";
-import { TextAreaField } from "components/TextAreaField";
 import { Link } from "react-router-dom";
 import { useFundingConfiguration } from "hooks/useFundingConfiguration";
 import * as datasetService from "../../../services/datasetService";
@@ -45,6 +43,7 @@ export function EditDataset({
   const description = dataset.ds.relationshipDescription;
   const [datasetDescription, setDatasetDescription] = useState<string>(description);
   const [isUpdating, setIsUpdating] = useState(false)  
+  const [isSaveDisabled, setIsSaveDisabled] = useState(false)  
   const [newDataSchema, setNewDataSchema] = useState<any>();
   const model : DatasetSchemaVerionRequestModel = {
       DatasetDefinitionName : dataset.ds.definition.name,
@@ -54,19 +53,28 @@ export function EditDataset({
     datasetService.getNewFdsDatasetSchemaVersion(model).then(response => {setNewDataSchema(response.data)})    
   }, [])  
 
-  async function submitUpdateDataset() {    
-    if ( dataset.ds && newDataSchema && datasetDescription) {
-        setIsUpdating(true);  
-        await datasetService.updateFdsDatasetSchemaVersionOfRelationship(dataset.ds.id, newDataSchema.id, datasetDescription);
-        setIsUpdating(false); 
-        const isSuccess = true
-        const latestVersion = newDataSchema.version;
-        const dataSchema = newDataSchema.name;  
-        const datasetName = dataset.ds.name;             
-        history.push(`/ViewSpecification/${specificationId}?showDatasets=true` , {isSuccess, latestVersion, dataSchema, datasetName});  
-      } 
-    }
-     
+async function submitUpdateDataset() {
+  if (dataset.ds && newDataSchema && datasetDescription) {
+      setIsUpdating(true);
+      await datasetService.updateFdsDatasetSchemaVersionOfRelationship(dataset.ds.id, newDataSchema.id, datasetDescription)
+          .then(() => {
+              setIsUpdating(false);
+              setIsSaveDisabled(false)
+              const latestVersion = newDataSchema.version;
+              const dataSchema = newDataSchema.name;
+              const datasetName = dataset.ds.name;
+              history.push(`/ViewSpecification/${specificationId}?showDatasets=true`, { latestVersion, dataSchema, datasetName });
+          })
+          .catch((error) => {
+              addError({
+                error: error,
+              });
+            setIsUpdating(false);
+            setIsSaveDisabled(true);
+          });
+  }
+}
+
 function changeDatasetDescription(e: React.ChangeEvent<HTMLTextAreaElement>) {
     const value = e.target.value;
     if (value) {
@@ -94,8 +102,9 @@ function changeDatasetDescription(e: React.ChangeEvent<HTMLTextAreaElement>) {
         notifications={[
           {
             isActive: isUpdating,
-            title: "Updating Dataset",
-            subTitle: "Waiting for job to run",
+            title: "Checking for errors using calculations based on this data schema",
+            subTitle: "This could take a few minutes...",
+            description:"Do not refresh the page. You will be redirected automatically."
           }
         ]}
       />
@@ -191,6 +200,7 @@ function changeDatasetDescription(e: React.ChangeEvent<HTMLTextAreaElement>) {
             <button
               className="govuk-button govuk-!-margin-right-1"
               data-module="govuk-button"
+              disabled={isSaveDisabled}
               onClick={submitUpdateDataset}
             >
               Save
