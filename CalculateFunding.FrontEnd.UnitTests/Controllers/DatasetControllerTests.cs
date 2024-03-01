@@ -12,6 +12,7 @@ using CalculateFunding.Common.ApiClient.DataSets.Models;
 using CalculateFunding.Common.ApiClient.Models;
 using CalculateFunding.Common.ApiClient.Specifications;
 using CalculateFunding.Common.ApiClient.Users.Models;
+using CalculateFunding.Common.Identity.Authorization.Models;
 using CalculateFunding.Frontend.Clients.DatasetsClient.Models;
 using CalculateFunding.Frontend.Controllers;
 using CalculateFunding.Frontend.Extensions;
@@ -74,6 +75,56 @@ namespace CalculateFunding.Frontend.UnitTests.Controllers
                 .Should()
                 .BeOfType<BadRequestObjectResult>();
         }
+
+        [TestMethod]
+        public async Task GetFDSDatasetComparisonResult_ReturnsOKObject()
+        {
+            DatasetUpgradeRequestModel request = new DatasetUpgradeRequestModel()
+            {
+                CurrentDataschemaId = "1",
+                NewDataschemaId = "2",
+                SpecificationId = "specid",
+                RelationshipId = "relationshipid",
+            };
+            ValidatedApiResponse<DatasetUpgradeResponseModel> response = new ValidatedApiResponse<DatasetUpgradeResponseModel>(HttpStatusCode.OK);
+            _authorisationHelper.Setup(x => x.DoesUserHavePermission(It.IsAny<ClaimsPrincipal>(),
+                    It.IsAny<string>(), It.IsAny<SpecificationActionTypes>())).ReturnsAsync(true);
+            _apiClient
+                .GetFDSDatasetComparisonResult(Arg.Any<DatasetUpgradeRequestModel>())
+                .Returns(response);
+
+            IActionResult result = await _controller.GetFDSDatasetComparisonResult(request);
+
+            result
+                .Should()
+                .BeOfType<OkObjectResult>();
+        }
+
+
+        [TestMethod]
+        public async Task GetFDSDatasetComparisonResult_ReturnsForbidResult()
+        {
+            DatasetUpgradeRequestModel request = new DatasetUpgradeRequestModel()
+            {
+                CurrentDataschemaId = "1",
+                NewDataschemaId = "2",
+                SpecificationId = "specid",
+                RelationshipId = "relationshipid",
+            };
+            ValidatedApiResponse<DatasetUpgradeResponseModel> response = new ValidatedApiResponse<DatasetUpgradeResponseModel>(HttpStatusCode.OK);
+            _authorisationHelper.Setup(x => x.DoesUserHavePermission(It.IsAny<ClaimsPrincipal>(),
+                   It.IsAny<string>(), It.IsAny<SpecificationActionTypes>())).ReturnsAsync(false);
+            _apiClient
+                .GetFDSDatasetComparisonResult(Arg.Any<DatasetUpgradeRequestModel>())
+                .Returns(response);
+
+            IActionResult result = await _controller.GetFDSDatasetComparisonResult(request);
+
+            result
+                .Should()
+                .BeOfType<ForbidResult>();
+        }
+
 
         [TestMethod]
         public async Task SaveDataset_GivenViewModelIsNotNullButResponseContainsModelErrors_ReturnsBadRequest()
