@@ -236,6 +236,29 @@ namespace CalculateFunding.Frontend.Controllers
         }
 
         [HttpPost]
+        [Route("api/datasets/get-fds-dataschema-comparision-Results")]
+        public async Task<IActionResult> GetFDSDatasetComparisonResult([FromBody] DatasetUpgradeRequestModel request)
+        {
+            Guard.ArgumentNotNull(request.CurrentDataschemaId, nameof(request.CurrentDataschemaId));
+            Guard.ArgumentNotNull(request.NewDataschemaId, nameof(request.NewDataschemaId));
+            Guard.ArgumentNotNull(request.RelationshipId, nameof(request.RelationshipId));
+            Guard.ArgumentNotNull(request.SpecificationId, nameof(request.SpecificationId));
+
+            bool isAuthorizedToEdit = await _authorizationHelper.DoesUserHavePermission(User,
+                            request.SpecificationId, SpecificationActionTypes.CanEditSpecification);
+
+            if (!isAuthorizedToEdit)
+            {
+                return new ForbidResult();
+            }
+
+            ApiResponse<DatasetUpgradeResponseModel> comparisonResult =
+                await _datasetApiClient.GetFDSDatasetComparisonResult(request);
+
+            return Ok(comparisonResult.Content);
+        }
+        
+        [HttpPost]
         [Route("api/datasets/createRelationship/{specificationId}")]
         public async Task<IActionResult> CreateRelationship([FromBody] CreateRelationshipViewModel viewModel,
             [FromRoute] string specificationId)
