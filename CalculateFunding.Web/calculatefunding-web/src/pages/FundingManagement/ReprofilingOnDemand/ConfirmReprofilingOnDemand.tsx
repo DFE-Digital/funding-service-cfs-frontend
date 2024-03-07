@@ -16,6 +16,7 @@ import { FundingActionType } from "../../../types/PublishedProvider/PublishedPro
 import { Section } from "../../../types/Sections";
 import { FundingReprofilingSummary } from "components/Funding/Confirmation/FundingReprofilingSummary";
 import { useReprofilingConfirmation } from "hooks/ReprofilingOnDemand/useReprofilingConfirmation";
+import { InformationPanel } from "components/InformationPanel";
 
 export interface FundingManagementReprofilingConfirmFundingRouteProps {
   fundingStreamId: string;
@@ -122,12 +123,13 @@ export function ConfirmReprofilingOnDemand({
       )}
       <br/>
       {someEligible &&
-        <ImportantBlueMassageBanner 
-          massage={`Some of the providers in this batch are not eligible for reprofiling. 
-          This is either because the providers have not been released only for statements,the details 
-          of the providers are not in an open state or the open date is not within the same year as the 
-          allocation funding year.`}
-        />
+        <InformationPanel
+        header="Important"
+        hidden = {false}
+        text="Some of the providers in this batch are not eligible for reprofiling. 
+        This is either because the providers have not been released only for statements,the details 
+        of the providers are not in an open state or the open date is not within the same year as the 
+        allocation funding year."/>
       }
       <LoadingStatusNotifier
         notifications={[
@@ -236,19 +238,3 @@ const ButtonControlsSection = ({
       Cancel
     </a>
   </section>);
-
-const ImportantBlueMassageBanner = (props: {massage : string}) =>{
-  return(
-    <div className="govuk-notification-banner govuk-notification-banner_title" role="alert"
-      aria-labelledby="govuk-notification-banner-title"
-      data-module="govuk-notification-banner">
-        <div className="govuk-notification-banner__header">
-          <h2 className="govuk-notification-banner__title" id="govuk-notification-banner-title">
-            Important
-          </h2>
-        </div>  
-        <div className="govuk-notification-banner__content">
-          <strong className="govuk-grid-column-two-quarters">{props.massage}</strong>      
-        </div>
-    </div>)
-}

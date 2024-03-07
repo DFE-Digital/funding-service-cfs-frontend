@@ -63,7 +63,7 @@ async function submitUpdateDataset() {
               const latestVersion = newDataSchema.version;
               const dataSchema = newDataSchema.name;
               const datasetName = dataset.ds.name;
-              history.push(`/ViewSpecification/${specificationId}?showDatasets=true`, { latestVersion, dataSchema, datasetName });
+              history.push(`/ViewSpecification/${specificationId}?showDatasets=true`, {latestVersion, dataSchema, datasetName });
           })
           .catch((error) => {
               addError({
