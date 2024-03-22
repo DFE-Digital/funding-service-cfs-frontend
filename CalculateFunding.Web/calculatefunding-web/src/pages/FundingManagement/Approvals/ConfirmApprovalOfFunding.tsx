@@ -161,7 +161,7 @@ export function ConfirmApprovalOfFunding({
       />
 
       <Title
-        title="Confirm funding release"
+        title="Confirm funding approval"
         titleCaption="Check the information below carefully before approving the funding"
       />
 
