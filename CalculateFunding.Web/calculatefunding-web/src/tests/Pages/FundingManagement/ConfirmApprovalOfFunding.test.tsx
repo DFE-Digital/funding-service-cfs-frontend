@@ -51,6 +51,7 @@ describe("<ConfirmApprovalOfFunding /> tests", () => {
   it("renders warning message and funding summary section", async () => {
     await waitForLoadingToFinish();
     expect(spy).toBeCalled();
+    expect(screen.getByText("Confirm funding approval")).toBeVisible();
     expect(screen.getByText("The provider amount shown might not be up to date")).toBeVisible();
     expect(
       screen.getByText(
