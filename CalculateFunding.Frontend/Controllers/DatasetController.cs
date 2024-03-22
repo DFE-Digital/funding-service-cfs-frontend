@@ -237,7 +237,7 @@ namespace CalculateFunding.Frontend.Controllers
 
         [HttpPost]
         [Route("api/datasets/get-fds-dataschema-comparision-Results")]
-        public async Task<IActionResult> GetFDSDatasetComparisonResult([FromBody] DatasetUpgradeRequestModel request)
+        public async Task<IActionResult> GetFDSDatasetComparisonResult([FromBody] DatasetComparisonRequestModel request)
         {
             Guard.ArgumentNotNull(request.CurrentDataschemaId, nameof(request.CurrentDataschemaId));
             Guard.ArgumentNotNull(request.NewDataschemaId, nameof(request.NewDataschemaId));
@@ -252,7 +252,7 @@ namespace CalculateFunding.Frontend.Controllers
                 return new ForbidResult();
             }
 
-            ApiResponse<DatasetUpgradeResponseModel> comparisonResult =
+            ApiResponse<DatasetComparisonResponseModel> comparisonResult =
                 await _datasetApiClient.GetFDSDatasetComparisonResult(request);
 
             return Ok(comparisonResult.Content);
@@ -489,9 +489,8 @@ namespace CalculateFunding.Frontend.Controllers
         {
             Guard.IsNullOrWhiteSpace(updateDatasetSchemaVersionModel.RelationshipId, nameof(updateDatasetSchemaVersionModel.RelationshipId));
             Guard.IsNullOrWhiteSpace(updateDatasetSchemaVersionModel.DatasetDefintionId, nameof(updateDatasetSchemaVersionModel.DatasetDefintionId));
-            Guard.IsNullOrWhiteSpace(updateDatasetSchemaVersionModel.Description, nameof(updateDatasetSchemaVersionModel.Description));
 
-            ApiResponse<DefinitionSpecificationRelationship> result =
+            ApiResponse<UpdateFDSDataSchemaResponseModel> result =
                 await _datasetApiClient.UpdateFDSDatasetSchemaVersionOfRelationship(updateDatasetSchemaVersionModel);
 
             if (result.StatusCode == HttpStatusCode.OK)

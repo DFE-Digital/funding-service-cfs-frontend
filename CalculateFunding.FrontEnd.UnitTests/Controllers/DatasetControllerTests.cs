@@ -79,18 +79,18 @@ namespace CalculateFunding.Frontend.UnitTests.Controllers
         [TestMethod]
         public async Task GetFDSDatasetComparisonResult_ReturnsOKObject()
         {
-            DatasetUpgradeRequestModel request = new DatasetUpgradeRequestModel()
+            DatasetComparisonRequestModel request = new DatasetComparisonRequestModel ()
             {
                 CurrentDataschemaId = "1",
                 NewDataschemaId = "2",
                 SpecificationId = "specid",
                 RelationshipId = "relationshipid",
             };
-            ValidatedApiResponse<DatasetUpgradeResponseModel> response = new ValidatedApiResponse<DatasetUpgradeResponseModel>(HttpStatusCode.OK);
+            ValidatedApiResponse<DatasetComparisonResponseModel> response = new ValidatedApiResponse<DatasetComparisonResponseModel>(HttpStatusCode.OK);
             _authorisationHelper.Setup(x => x.DoesUserHavePermission(It.IsAny<ClaimsPrincipal>(),
                     It.IsAny<string>(), It.IsAny<SpecificationActionTypes>())).ReturnsAsync(true);
             _apiClient
-                .GetFDSDatasetComparisonResult(Arg.Any<DatasetUpgradeRequestModel>())
+                .GetFDSDatasetComparisonResult(Arg.Any<DatasetComparisonRequestModel>())
                 .Returns(response);
 
             IActionResult result = await _controller.GetFDSDatasetComparisonResult(request);
@@ -104,18 +104,18 @@ namespace CalculateFunding.Frontend.UnitTests.Controllers
         [TestMethod]
         public async Task GetFDSDatasetComparisonResult_ReturnsForbidResult()
         {
-            DatasetUpgradeRequestModel request = new DatasetUpgradeRequestModel()
+            DatasetComparisonRequestModel request = new DatasetComparisonRequestModel()
             {
                 CurrentDataschemaId = "1",
                 NewDataschemaId = "2",
                 SpecificationId = "specid",
                 RelationshipId = "relationshipid",
             };
-            ValidatedApiResponse<DatasetUpgradeResponseModel> response = new ValidatedApiResponse<DatasetUpgradeResponseModel>(HttpStatusCode.OK);
+            ValidatedApiResponse<DatasetComparisonResponseModel> response = new ValidatedApiResponse<DatasetComparisonResponseModel>(HttpStatusCode.OK);
             _authorisationHelper.Setup(x => x.DoesUserHavePermission(It.IsAny<ClaimsPrincipal>(),
                    It.IsAny<string>(), It.IsAny<SpecificationActionTypes>())).ReturnsAsync(false);
             _apiClient
-                .GetFDSDatasetComparisonResult(Arg.Any<DatasetUpgradeRequestModel>())
+                .GetFDSDatasetComparisonResult(Arg.Any<DatasetComparisonRequestModel>())
                 .Returns(response);
 
             IActionResult result = await _controller.GetFDSDatasetComparisonResult(request);

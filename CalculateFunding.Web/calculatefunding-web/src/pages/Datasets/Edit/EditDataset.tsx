@@ -10,9 +10,13 @@ import { MultipleErrorSummary } from "components/MultipleErrorSummary";
 import { Link } from "react-router-dom";
 import { useFundingConfiguration } from "hooks/useFundingConfiguration";
 import * as datasetService from "../../../services/datasetService";
-import { DateTimeFormatter } from "components/DateTimeFormatter";
 import { DatasetSchemaVerionRequestModel } from "types/Datasets/DatasetSchemaVerionRequestModel";
 import { LoadingStatusNotifier } from "components/LoadingStatusNotifier";
+import WARNINGMESSAGECONSTANTS from "../../../constants";
+import { WarningText } from "components/WarningText";
+import { AffectedCalcsTable } from "components/Datasets/AffectedCalcsTable";
+import { RemovedFieldsTable } from "components/Datasets/RemovedFieldsTable";
+import { DataSchemaVersionDetailsTable } from "components/Datasets/DataSchemaVersionDetailsTable";
 
 export interface EditDatasetRouteProps {
   specificationId: string;
@@ -23,7 +27,7 @@ export function EditDataset({
 }: RouteComponentProps<EditDatasetRouteProps>): JSX.Element {
   const specificationId = match.params.specificationId;
   const history = useHistory();
-  const { errors, addError,} = useErrors();
+  const { errors, addError, clearErrorMessages} = useErrors();
   const { specification, isLoadingSpecification } = useSpecificationSummary(specificationId, (err) =>
     addError({
       error: err,
@@ -40,52 +44,91 @@ export function EditDataset({
   );
 
   const dataset : any = useLocation().state;     
-  const description = dataset.ds.relationshipDescription;
-  const [datasetDescription, setDatasetDescription] = useState<string>(description);
-  const [isUpdating, setIsUpdating] = useState(false)  
-  const [isSaveDisabled, setIsSaveDisabled] = useState(false)  
+  const [isUpdating, setIsUpdating] = useState<boolean>(false)  
+  const [isSaveBtnDisabled, setIsSaveBtnDisabled] = useState<boolean>(false)  
   const [newDataSchema, setNewDataSchema] = useState<any>();
+  const [hasRemovedFields, setHasRemovedFields] = useState<boolean>(false);  
+  const [removedFields, setRemovedFields] = useState<any>([]);  
+  const [removedFieldsIsLoading, setRemovedFieldsIsLoading] = useState<boolean>(true);  
+  const [includeAffectedCalcs, setIncludeAffectedCalcs] = useState<boolean>(false);  
+  const [affectedCalculations, setAffectedCalculations] = useState<any>([]);   
+  const [hasAffectedCalculations, setHasAffectedCalculations] = useState<any>(false);  
+  const [calcsRemoved, setCalcsRemoved] = useState<any>(false);  
   const model : DatasetSchemaVerionRequestModel = {
-      DatasetDefinitionName : dataset.ds.definition.name,
-      FundingPeriodCode : specification ? specification.fundingPeriod?.id : "",
-      FundingStreamCode : fundingStreamId,}
+    DatasetDefinitionName : dataset.ds.definition.name,
+    FundingPeriodCode : specification ? specification.fundingPeriod?.id : "",
+    FundingStreamCode : fundingStreamId,}
   useEffect(() => {      
-    datasetService.getNewFdsDatasetSchemaVersion(model).then(response => {setNewDataSchema(response.data)})    
+    datasetService.getNewFdsDatasetSchemaVersion(model).then(response => {setNewDataSchema(response.data);
+    })    
   }, [])  
 
 async function submitUpdateDataset() {
-  if (dataset.ds && newDataSchema && datasetDescription) {
-      setIsUpdating(true);
-      await datasetService.updateFdsDatasetSchemaVersionOfRelationship(dataset.ds.id, newDataSchema.id, datasetDescription)
-          .then(() => {
-              setIsUpdating(false);
-              setIsSaveDisabled(false)
-              const latestVersion = newDataSchema.version;
-              const dataSchema = newDataSchema.name;
-              const datasetName = dataset.ds.name;
-              history.push(`/ViewSpecification/${specificationId}?showDatasets=true`, { latestVersion, dataSchema, datasetName, isSuccess:true });
-          })
-          .catch((error) => {
-              addError({
-                error: error,
-              });
+  if (dataset.ds && newDataSchema && removedFields
+    ) {
+        setIsUpdating(true);
+          await datasetService.updateFdsDatasetSchemaVersionOfRelationship(dataset.ds.id, newDataSchema.id, removedFields)
+          .then((response : any) => {
+          setAffectedCalculations(response.data.affectedCalculations)
+          if(response.data.current && response.data.SaffectedCalculations == null && response.status == 200 || response.data.affectedCalculations.length == 0 && response.status == 200){
             setIsUpdating(false);
-            setIsSaveDisabled(true);
-          });
-  }
+            setIsSaveBtnDisabled(false);
+            clearErrorMessages();
+            const latestVersion = newDataSchema.version;
+            const dataSchema = newDataSchema.name;
+            const datasetName = dataset.ds.name;
+            history.push(`/ViewSpecification/${specificationId}?showDatasets=true`, { latestVersion, dataSchema, datasetName });
+          } 
+          else if(response.data.affectedCalculations != null){
+             if (response.status == 200 && response.data.affectedCalculations.length > 0){
+              setIsUpdating(false);
+              setIsSaveBtnDisabled(true);
+              setHasAffectedCalculations(true);
+              addError({ error: WARNINGMESSAGECONSTANTS.CalculationsAffectedErrorMessage});
+            }
+        }
+      }).catch((error : any) =>  {
+          addError({
+            error: error,
+          })
+          setIsUpdating(false);
+          setIsSaveBtnDisabled(true);}
+          )
+    }
 }
 
-function changeDatasetDescription(e: React.ChangeEvent<HTMLTextAreaElement>) {
-    const value = e.target.value;
-    if (value) {
-      setDatasetDescription(value);
-    } else {
-      setDatasetDescription(description);
-    }
+useEffect(() => { 
+  if (dataset.ds && newDataSchema) {     
+    datasetService.getFdsDatasetComparisonResult(dataset.ds.definition.id, newDataSchema.id, dataset.ds.targetSpecificationId, dataset.ds.id)
+    .then(response => {
+      setRemovedFields(response.data.removedFields);
+      setIncludeAffectedCalcs(response.data.includeAffectedCalcs);
+      setRemovedFieldsIsLoading(false);
+    }) 
   }
+}, [newDataSchema]);  
+
+useEffect(() => { 
+    if(removedFields.length > 0){
+      setHasRemovedFields(true);
+    }
+}, [removedFields]); 
+
+async function refreshDataset (){
+  await datasetService.getFdsDatasetComparisonResult(dataset.ds.definition.id, newDataSchema.id, dataset.ds.targetSpecificationId, dataset.ds.id, includeAffectedCalcs, removedFields)
+  .then(result => {
+    setAffectedCalculations(result.data.affectedCalculations)
+    if(result.data.affectedCalculations.length == 0 || result.data.affectedCalculations == null){
+      setHasAffectedCalculations(false)
+      setIsSaveBtnDisabled(false)
+      setCalcsRemoved(true)
+      clearErrorMessages()
+    }
+  })
+}
 
   document.title = "Edit dataset - Calculate funding";
-    
+  
   return (
     <Main location={Section.Specifications}>      
       <Breadcrumbs>
@@ -108,14 +151,14 @@ function changeDatasetDescription(e: React.ChangeEvent<HTMLTextAreaElement>) {
           }
         ]}
       />
-      {(isLoadingSpecification || isLoadingFundingConfiguration || !newDataSchema ) && (
+      {(isLoadingSpecification || isLoadingFundingConfiguration || !newDataSchema || removedFieldsIsLoading) && (
         <LoadingStatus
-        title={"Loading dataset"}
-        hidden={newDataSchema}
+        title={"Loading data set"}
+        hidden={newDataSchema && !removedFieldsIsLoading}
         description={"Please wait whilst dataset is loading"}
       />
       )}
-      { specification && fundingConfiguration && newDataSchema && !isLoadingFundingConfiguration && !isUpdating && (
+      { specification && fundingConfiguration && newDataSchema && !isLoadingFundingConfiguration && !isUpdating && !removedFieldsIsLoading && (
         <div className="govuk-grid-row">
           <div className="govuk-grid-column-full">
               <h1 className="govuk-heading-xl govuk-!-margin-bottom-1">{specification.name}</h1>
@@ -144,67 +187,47 @@ function changeDatasetDescription(e: React.ChangeEvent<HTMLTextAreaElement>) {
 
               <div className="govuk-form-group govuk-!-margin-bottom-7"> 
                 <label className="govuk-heading-m govuk-!-margin-bottom-1" >
-                  <strong> New data schema version </strong>
+                  <strong> Data schema version details </strong>
                 </label>       
                 <p className="govuk-body" >
-                  V{newDataSchema.version}
+                  You can view the new data schema version details here.
                 </p>                
               </div>      
+              <DataSchemaVersionDetailsTable newDataSchema={newDataSchema}/> 
 
-            <table className="govuk-table govuk-!-margin-bottom-8" >
-            <thead className="govuk-table__head">
-              <tr className="govuk-table__row">
-                <th scope="col" className="govuk-table__header govuk-!-width-one-quarter">
-                  Data schema version
-                </th>            
-                <th scope="col" className="govuk-table__header govuk-!-width-one-quarter">
-                  Last updated
-                </th>
-                <th scope="col" className="govuk-table__header govuk-!-width-one-quarter">
-                  Updated by
-                </th>
-                <th scope="col" className="govuk-table__header govuk-!-width-one-quarter">
-                  Change notes
-                </th>
-              </tr>
-            </thead>
-            <tbody className="govuk-table__body">             
-                  <tr className="govuk-table__row">
-                    <td className="govuk-table__cell"><strong>V{newDataSchema.version}</strong></td>                  
-                    <td className="govuk-table__cell"><DateTimeFormatter date={newDataSchema.lastUpdatedDt}/></td>   
-                    <td className="govuk-table__cell">{newDataSchema.lastUpdatedBy}</td>                  
-                    <td className="govuk-table__cell">
-                      {newDataSchema.comment}
-                    </td>                    
-                  </tr>            
-            </tbody>
-          </table>           
+            {hasRemovedFields &&
+              <RemovedFieldsTable removedFields={removedFields} />}
 
-          <div className="govuk-form-group govuk-!-margin-bottom-8"> 
-            <label className="govuk-label" htmlFor="description">
-                <strong>Description</strong>
-            </label>
-            <span  className="govuk-hint govuk-!-margin-bottom-2">
-              Add more details on why you are making this update
-            </span>
+            {hasAffectedCalculations && 
+              <AffectedCalcsTable affectedCalculations={affectedCalculations} />}
 
-            <textarea
-              className="govuk-textarea"
-              id="description"
-              name="description"
-              onChange={changeDatasetDescription}
-              data-testid={"description-textarea"}
-              rows={8}
-            ></textarea>
-          </div>
+            {!hasRemovedFields && 
+              <div className="govuk-warning-text govuk-!-margin-bottom-7">
+                <WarningText text={WARNINGMESSAGECONSTANTS.noFieldsRemovedWarningMessage}/>
+              </div>}
+          
+            {hasRemovedFields && !isSaveBtnDisabled && !hasAffectedCalculations &&
+              <div className="govuk-warning-text govuk-!-margin-bottom-7">
+                <WarningText text={!calcsRemoved ? WARNINGMESSAGECONSTANTS.CalculationsAffectedWarningMessage : WARNINGMESSAGECONSTANTS.removedCalculationsMessage} />         
+              </div>}
+
             <button
               className="govuk-button govuk-!-margin-right-1"
               data-module="govuk-button"
-              disabled={isSaveDisabled}
+              disabled={isSaveBtnDisabled}
               onClick={submitUpdateDataset}
             >
               Save
             </button>
+            {isSaveBtnDisabled && hasAffectedCalculations &&
+              <button
+                className="govuk-button govuk-!-margin-right-1"
+                data-module="govuk-button"
+                onClick={refreshDataset}
+              >
+                Refresh
+              </button>
+            }
             <Link
               to={`/ViewSpecification/${specificationId}?showDatasets=true`}
               className="govuk-button govuk-button--secondary govuk-!-margin-left-1"

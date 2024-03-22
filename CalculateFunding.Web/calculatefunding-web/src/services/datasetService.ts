@@ -365,16 +365,45 @@ export async function getNewFdsDatasetSchemaVersion(
   });
 }
 
+ interface RemovedFields {
+  name: string,
+  type: string,
+}
+
 export async function updateFdsDatasetSchemaVersionOfRelationship(
   RelationshipId: string, 
   DatasetDefintionId: string,
-  Description: string,
+  RemovedFields : RemovedFields[],
 ): Promise<AxiosResponse<any>> {  
   return axios(`${baseUrl}/update-fds-dataschema-version-to-relationship/`, {
     data:{
       RelationshipId :  RelationshipId,
       DatasetDefintionId : DatasetDefintionId,
-      Description : Description
+      RemovedFields : RemovedFields,
+    },
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+  });
+}
+
+export async function getFdsDatasetComparisonResult(
+  CurrentDataschemaId : string,
+  NewDataschemaId : string,
+  SpecificationId : string,
+  RelationshipId : string,
+  IncludeAffectedCalcs? : boolean,
+  RemovedFields? : RemovedFields[],
+): Promise<AxiosResponse<any>> {  
+  const url = `/api/datasets/get-fds-dataschema-comparision-Results`;
+
+  return axios(url, {
+    data:{
+      CurrentDataschemaId : CurrentDataschemaId,
+      NewDataschemaId : NewDataschemaId,
+      SpecificationId : SpecificationId,
+      RelationshipId : RelationshipId,
+      IncludeAffectedCalcs : IncludeAffectedCalcs,
+      RemovedFields : RemovedFields,
     },
     method: "POST",
     headers: { "Content-Type": "application/json" },
