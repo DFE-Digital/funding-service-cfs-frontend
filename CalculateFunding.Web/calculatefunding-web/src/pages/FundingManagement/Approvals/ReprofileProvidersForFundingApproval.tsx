@@ -225,10 +225,6 @@ export function ReprofileProvidersForFundingApproval({ match }: RouteComponentPr
           url={`/FundingManagement/Approve/Results/${fundingStreamId}/${fundingPeriodId}/${specificationId}`}
         />
       </Breadcrumbs>
-      <InformationPanel
-        header="The live calculations might not be up to date"
-        hidden = {false}
-        text="The live calculations change made after refresh will not have any impact on reprofile on demand. If you need those calculations to be in effect with reprofile on demand, Please do a refresh before reprofile on demand."/>
       <MultipleErrorSummary errors={errors} />
       { !hasProfileVariationPointer && 
         <ProblemStatus massage ={"The variation pointers have not been set for any of the funding lines in this specification. Please set the variation pointers."} />
