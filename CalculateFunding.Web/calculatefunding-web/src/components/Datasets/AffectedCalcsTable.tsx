@@ -32,11 +32,11 @@ export const AffectedCalcsTable = ({
                 <tbody className="govuk-table__body">
                 {affectedCalculations.map((affectedCalculation : any ) => (
                     <tr className="govuk-table__row">                
-                      <th className="govuk-table__cell"><Link className=" govuk-link govuk-link--no-visited-state govuk-table__header" to={`/Specifications/EditCalculation/${affectedCalculation.id}`}>{affectedCalculation.name}</Link></th>                               
+                      <th className="govuk-table__cell"><Link className=" govuk-link govuk-link--no-visited-state govuk-table__header" target="_blank"  to={`/Specifications/EditCalculation/${affectedCalculation.id}`}>{affectedCalculation.name}</Link></th>                               
                       <td className="govuk-table__cell">{affectedCalculation.removedDataFields}</td>                               
                       <td className="govuk-table__cell">{affectedCalculation.calculationType}</td>                               
                     </tr>   
-                   ))} 
+                  ))} 
                 </tbody>
               </table>
             </fieldset>
