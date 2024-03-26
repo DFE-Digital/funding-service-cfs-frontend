@@ -80,11 +80,12 @@ async function submitUpdateDataset() {
             history.push(`/ViewSpecification/${specificationId}?showDatasets=true`, { latestVersion, dataSchema, datasetName });
           } 
           else if(response.data.affectedCalculations != null){
-             if (response.status == 200 && response.data.affectedCalculations.length > 0){
+            if (response.status == 200 && response.data.affectedCalculations.length > 0){
               setIsUpdating(false);
               setIsSaveBtnDisabled(true);
               setHasAffectedCalculations(true);
               addError({ error: WARNINGMESSAGECONSTANTS.CalculationsAffectedErrorMessage});
+              setIncludeAffectedCalcs(true);
             }
         }
       }).catch((error : any) =>  {
@@ -117,8 +118,10 @@ useEffect(() => {
 async function refreshDataset (){
   await datasetService.getFdsDatasetComparisonResult(dataset.ds.definition.id, newDataSchema.id, dataset.ds.targetSpecificationId, dataset.ds.id, includeAffectedCalcs, removedFields)
   .then(result => {
-    setAffectedCalculations(result.data.affectedCalculations)
-    if(result.data.affectedCalculations.length == 0 || result.data.affectedCalculations == null){
+    if(result.data.affectedCalculations != null){
+      setAffectedCalculations(result.data.affectedCalculations)
+    }
+    else{
       setHasAffectedCalculations(false)
       setIsSaveBtnDisabled(false)
       setCalcsRemoved(true)
