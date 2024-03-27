@@ -34,7 +34,7 @@ export function EditDataset({
       description: "Error while loading specification",
     })
   );
-  const fundingPeriodId = specification && specification?.fundingPeriod?.id;
+  const fundingPeriodId = (specification && specification?.fundingPeriod?.id) ?? "";
   const fundingStreamId =
     (specification?.fundingStreams?.length && specification?.fundingStreams[0].id) || "";
   const { fundingConfiguration, isLoadingFundingConfiguration } = useFundingConfiguration(
@@ -100,7 +100,7 @@ async function submitUpdateDataset() {
 
 useEffect(() => { 
   if (dataset.ds && newDataSchema) {     
-    datasetService.getFdsDatasetComparisonResult(dataset.ds.definition.id, newDataSchema.id, dataset.ds.targetSpecificationId, dataset.ds.id)
+    datasetService.getFdsDatasetComparisonResult(fundingStreamId, fundingPeriodId, dataset.ds.definition.name, dataset.ds.targetSpecificationId, dataset.ds.id)
     .then(response => {
       setRemovedFields(response.data.removedFields);
       setIncludeAffectedCalcs(response.data.includeAffectedCalcs);
@@ -116,7 +116,7 @@ useEffect(() => {
 }, [removedFields]); 
 
 async function refreshDataset (){
-  await datasetService.getFdsDatasetComparisonResult(dataset.ds.definition.id, newDataSchema.id, dataset.ds.targetSpecificationId, dataset.ds.id, includeAffectedCalcs, removedFields)
+  await datasetService.getFdsDatasetComparisonResult(fundingStreamId, fundingPeriodId, dataset.ds.definition.name, dataset.ds.targetSpecificationId, dataset.ds.id, includeAffectedCalcs, removedFields)
   .then(result => {
     if(result.data.affectedCalculations != null){
       setAffectedCalculations(result.data.affectedCalculations)
