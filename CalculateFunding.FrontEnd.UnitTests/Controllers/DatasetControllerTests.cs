@@ -81,8 +81,8 @@ namespace CalculateFunding.Frontend.UnitTests.Controllers
         {
             DatasetComparisonRequestModel request = new DatasetComparisonRequestModel ()
             {
-                CurrentDataschemaId = "1",
-                NewDataschemaId = "2",
+                FundingPeriodCode = "AS-2122",
+                FundingStreamCode = "1619",
                 SpecificationId = "specid",
                 RelationshipId = "relationshipid",
             };
@@ -106,8 +106,8 @@ namespace CalculateFunding.Frontend.UnitTests.Controllers
         {
             DatasetComparisonRequestModel request = new DatasetComparisonRequestModel()
             {
-                CurrentDataschemaId = "1",
-                NewDataschemaId = "2",
+                FundingPeriodCode = "AS-2122",
+                FundingStreamCode = "1619",
                 SpecificationId = "specid",
                 RelationshipId = "relationshipid",
             };

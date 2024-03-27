@@ -239,10 +239,11 @@ namespace CalculateFunding.Frontend.Controllers
         [Route("api/datasets/get-fds-dataschema-comparision-Results")]
         public async Task<IActionResult> GetFDSDatasetComparisonResult([FromBody] DatasetComparisonRequestModel request)
         {
-            Guard.ArgumentNotNull(request.CurrentDataschemaId, nameof(request.CurrentDataschemaId));
-            Guard.ArgumentNotNull(request.NewDataschemaId, nameof(request.NewDataschemaId));
+            Guard.ArgumentNotNull(request.SpecificationId, nameof(request.FundingPeriodCode));
+            Guard.ArgumentNotNull(request.RelationshipId, nameof(request.FundingStreamCode));
+            Guard.ArgumentNotNull(request.RelationshipId, nameof(request.SchemaName));
             Guard.ArgumentNotNull(request.RelationshipId, nameof(request.RelationshipId));
-            Guard.ArgumentNotNull(request.SpecificationId, nameof(request.SpecificationId));
+            Guard.ArgumentNotNull(request.RelationshipId, nameof(request.RelationshipId));
 
             bool isAuthorizedToEdit = await _authorizationHelper.DoesUserHavePermission(User,
                             request.SpecificationId, SpecificationActionTypes.CanEditSpecification);

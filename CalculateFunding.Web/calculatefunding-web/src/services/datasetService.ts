@@ -387,8 +387,9 @@ export async function updateFdsDatasetSchemaVersionOfRelationship(
 }
 
 export async function getFdsDatasetComparisonResult(
-  CurrentDataschemaId : string,
-  NewDataschemaId : string,
+  FundingStreamCode :  string,
+  FundingPeriodCode : string,
+  SchemaName : string,
   SpecificationId : string,
   RelationshipId : string,
   IncludeAffectedCalcs? : boolean,
@@ -398,8 +399,9 @@ export async function getFdsDatasetComparisonResult(
 
   return axios(url, {
     data:{
-      CurrentDataschemaId : CurrentDataschemaId,
-      NewDataschemaId : NewDataschemaId,
+      FundingStreamCode :  FundingStreamCode,
+      FundingPeriodCode : FundingPeriodCode,
+      SchemaName : SchemaName,
       SpecificationId : SpecificationId,
       RelationshipId : RelationshipId,
       IncludeAffectedCalcs : IncludeAffectedCalcs,
