@@ -70,7 +70,7 @@ async function submitUpdateDataset() {
           await datasetService.updateFdsDatasetSchemaVersionOfRelationship(dataset.ds.id, newDataSchema.id, removedFields)
           .then((response : any) => {
           setAffectedCalculations(response.data.affectedCalculations)
-          if(response.data.current && response.data.SaffectedCalculations == null && response.status == 200 || response.data.affectedCalculations.length == 0 && response.status == 200){
+          if(response.data.current && response.data.affectedCalculations == null && response.status == 200 || response.data.affectedCalculations.length == 0 && response.status == 200){
             setIsUpdating(false);
             setIsSaveBtnDisabled(false);
             clearErrorMessages();
@@ -118,7 +118,7 @@ useEffect(() => {
 async function refreshDataset (){
   await datasetService.getFdsDatasetComparisonResult(fundingStreamId, fundingPeriodId, dataset.ds.definition.name, dataset.ds.targetSpecificationId, dataset.ds.id, includeAffectedCalcs, removedFields)
   .then(result => {
-    if(result.data.affectedCalculations != null){
+    if(result.data.affectedCalculations != null && result.data.affectedCalculations.length > 0){
       setAffectedCalculations(result.data.affectedCalculations)
     }
     else{
