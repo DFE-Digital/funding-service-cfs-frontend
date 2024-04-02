@@ -224,7 +224,7 @@ async function refreshDataset (){
             </button>
             {isSaveBtnDisabled && hasAffectedCalculations &&
               <button
-                className="govuk-button govuk-!-margin-right-1"
+                className="govuk-button--secondary govuk-!-margin-right-1"
                 data-module="govuk-button"
                 onClick={refreshDataset}
               >

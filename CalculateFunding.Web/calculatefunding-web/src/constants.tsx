@@ -13,8 +13,8 @@ const WARNINGMESSAGECONSTANTS = {
     You can continue updating the data schema.`,
 
     CalculationsAffectedErrorMessage: 
-    `Existing calculations are affected by the fields removed in the latest data schema version.
-    Please revisit the calculation template, rectify the errors and update the data set again.`
+    `You need to revisit the calculation template, fix the errors and update the data set again as 
+    fields in the latest version of the data schema have been removed.`
     }
     
     Object.freeze(WARNINGMESSAGECONSTANTS)
