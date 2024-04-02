@@ -12,14 +12,14 @@ export const AffectedCalcsTable = ({
             <fieldset className="govuk-fieldset" aria-describedby="nationality-hint nationality-error">
               <legend className="govuk-fieldset__legend govuk-fieldset__legend--m">
                 <h3 className="govuk-fieldset__heading">
-                  Calculations affected by the latest data schema version
+                Calculations impacted by changes in the latest version of the data schema
                 </h3>
               </legend>
               <div id="nationality-hint" className="govuk-hint">
-                You can view the calculations affected by the latest version of the data schema.
+              You can view the calculations impacted by changes in the latest version of the data schema.
               </div>
               <p id="nationality-error" className="govuk-error-message">
-                <span className="govuk-visually-hidden">Error:</span> Please revisit the calculation template,recify the errors and update the data set again.
+                <span className="govuk-visually-hidden">Error:</span> Revisit the calculation template, fix the errors and update the data set again.
               </p>
               <table className="govuk-table govuk-table--small-text-until-tablet" id="nationality">
                 <thead className="govuk-table__head">
