@@ -17,6 +17,7 @@ import { WarningText } from "components/WarningText";
 import { AffectedCalcsTable } from "components/Datasets/AffectedCalcsTable";
 import { RemovedFieldsTable } from "components/Datasets/RemovedFieldsTable";
 import { DataSchemaVersionDetailsTable } from "components/Datasets/DataSchemaVersionDetailsTable";
+import { AffectedCalculationResponse } from "types/Datasets/AffectedCalculationResponse";
 
 export interface EditDatasetRouteProps {
   specificationId: string;
@@ -51,7 +52,7 @@ export function EditDataset({
   const [removedFields, setRemovedFields] = useState<any>([]);  
   const [removedFieldsIsLoading, setRemovedFieldsIsLoading] = useState<boolean>(true);  
   const [includeAffectedCalcs, setIncludeAffectedCalcs] = useState<boolean>(false);  
-  const [affectedCalculations, setAffectedCalculations] = useState<any>([]);   
+  const [affectedCalculations, setAffectedCalculations] = useState<AffectedCalculationResponse[]>([]);   
   const [hasAffectedCalculations, setHasAffectedCalculations] = useState<any>(false);  
   const [calcsRemoved, setCalcsRemoved] = useState<any>(false);  
   const model : DatasetSchemaVerionRequestModel = {
@@ -224,7 +225,7 @@ async function refreshDataset (){
             </button>
             {isSaveBtnDisabled && hasAffectedCalculations &&
               <button
-                className="govuk-button--secondary govuk-!-margin-right-1"
+                className="govuk-button govuk-button--secondary govuk-!-margin-right-1"
                 data-module="govuk-button"
                 onClick={refreshDataset}
               >

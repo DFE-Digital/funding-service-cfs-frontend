@@ -1,11 +1,12 @@
 import React from "react";
 import { Link } from "react-router-dom";
+import { AffectedCalculationResponse } from "types/Datasets/AffectedCalculationResponse";
 
 
 export const AffectedCalcsTable = ({
     affectedCalculations
 }: {
-    affectedCalculations: any;
+    affectedCalculations: AffectedCalculationResponse[];
 }) => {
   return (
           <div className="govuk-form-group govuk-form-group--error govuk-!-padding-top-4" id="calculation">
@@ -25,15 +26,21 @@ export const AffectedCalcsTable = ({
                 <thead className="govuk-table__head">
                   <tr className="govuk-table__row">
                     <th scope="col" className="govuk-table__header">Calculation name</th>
-                    <th scope="col" className="govuk-table__header">Source Code Field Name</th>
+                    <th scope="col" className="govuk-table__header">Source code field name</th>
                     <th scope="col" className="govuk-table__header">Calculation type</th>
                   </tr>
                 </thead>
                 <tbody className="govuk-table__body">
-                {affectedCalculations.map((affectedCalculation : any ) => (
+                {affectedCalculations.map((affectedCalculation : AffectedCalculationResponse ) => (
                     <tr className="govuk-table__row">                
-                      <th className="govuk-table__cell"><Link className=" govuk-link govuk-link--no-visited-state govuk-table__header" target="_blank"  to={`/Specifications/EditCalculation/${affectedCalculation.id}`}>{affectedCalculation.name}</Link></th>                               
-                      <td className="govuk-table__cell">{affectedCalculation.removedDataFields}</td>                               
+                      <td className="govuk-table__cell"><Link className=" govuk-link govuk-link--no-visited-state govuk-table__header" target="_blank"  to={`/Specifications/EditCalculation/${affectedCalculation.id}`}>{affectedCalculation.name}</Link></td>                               
+                      <td className="govuk-table__cell">{affectedCalculation.removedDataFields.map((str, i) => (
+                            <span key={i}>
+                                {str}
+                                {i !== affectedCalculation.removedDataFields.length - 1 && ", "} {/* Add comma if it's not the last item */}
+                                        <br /> {/* Add line break after each string */}
+                            </span>
+                        ))}</td>                               
                       <td className="govuk-table__cell">{affectedCalculation.calculationType}</td>                               
                     </tr>   
                   ))} 
