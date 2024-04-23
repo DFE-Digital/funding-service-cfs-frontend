@@ -1,8 +1,8 @@
 const WARNINGMESSAGECONSTANTS = {
      CalculationsAffectedWarningMessage : 
-    `You can proceed with the schema upgrade even if there are removed fields in the 
-    latest version of the data schema but you'll have to fix the calculations which are affected
-    by the removed fields.`,
+    `If the fields in the latest version of the data schema differ from those in the current, 
+    selected version, you can still update the schema. But you will have to fix the calculations 
+    that have been affected by the fields removed earlier.`,
 
      noFieldsRemovedWarningMessage :
     `There are no fields removed between the current and the latest version of the data schema.`,
@@ -13,8 +13,14 @@ const WARNINGMESSAGECONSTANTS = {
     You can continue updating the data schema.`,
 
     CalculationsAffectedErrorMessage: 
-    `You need to revisit the calculation template, fix the errors and update the data set again as 
-    fields in the latest version of the data schema have been removed.`
+    `Some of the fields are not present in the latest version of the data schema. 
+    Check the calculation script and update the data set again before the data schema is upgraded.`,
+    
+    RemovedFieldsHintText: 
+    `You can view the fields in the latest version of the data schema that differ from those 
+    in the current, selected version.`,
+
+
     }
     
     Object.freeze(WARNINGMESSAGECONSTANTS)

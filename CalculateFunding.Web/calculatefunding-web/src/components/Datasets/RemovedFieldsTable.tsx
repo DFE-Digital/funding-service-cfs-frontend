@@ -1,5 +1,5 @@
 import React from "react";
-import { Link } from "react-router-dom";
+import WARNINGMESSAGECONSTANTS from "../../constants";
 
 
 export const RemovedFieldsTable = ({
@@ -13,7 +13,7 @@ export const RemovedFieldsTable = ({
       <strong>Fields removed between the current and latest version of the data schema</strong>
     </label>       
     <span className="govuk-hint">
-      You can view the fields removed in the latest version of the data schema.
+    {WARNINGMESSAGECONSTANTS.RemovedFieldsHintText}
     </span>        
     <table className="govuk-table govuk-!-margin-bottom-8" >
       <thead className="govuk-table__head">
