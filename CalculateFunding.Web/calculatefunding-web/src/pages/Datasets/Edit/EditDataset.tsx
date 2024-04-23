@@ -111,7 +111,7 @@ useEffect(() => {
 }, [newDataSchema]);  
 
 useEffect(() => { 
-    if(removedFields.length > 0){
+    if(removedFields && removedFields.length > 0){
       setHasRemovedFields(true);
     }
 }, [removedFields]); 
