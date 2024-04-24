@@ -65,7 +65,7 @@ export function EditDataset({
   }, [])  
 
 async function submitUpdateDataset() {
-  if (dataset.ds && newDataSchema && removedFields
+  if (dataset.ds && newDataSchema 
     ) {
         setIsUpdating(true);
           await datasetService.updateFdsDatasetSchemaVersionOfRelationship(dataset.ds.id, newDataSchema.id, removedFields)
