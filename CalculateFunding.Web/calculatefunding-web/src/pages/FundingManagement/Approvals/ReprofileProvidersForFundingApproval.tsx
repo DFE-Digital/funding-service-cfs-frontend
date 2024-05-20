@@ -230,7 +230,7 @@ export function ReprofileProvidersForFundingApproval({ match }: RouteComponentPr
         <ProblemStatus massage ={"The variation pointers have not been set for any of the funding lines in this specification. Please set the variation pointers."} />
       }
       {isValid &&      
-        <ProblemStatus massage={"None of the providers in this batch are eligible for reprofiling. This is either because the proiders have not been released only for statements, the details of the providers are not in an open state or the open date is not within the same year as the allocation funding year."} />
+        <ProblemStatus massage={"None of the providers in this batch are eligible for reprofiling. This is either because the providers have not been released only for statements, the details of the providers are not in an open state or the open date is not within the same year as the allocation funding year."} />
       }
       <fieldset className="govuk-fieldset">
         <legend className="govuk-fieldset__legend govuk-fieldset__legend--xl">
