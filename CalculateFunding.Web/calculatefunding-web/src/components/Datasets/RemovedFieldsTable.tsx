@@ -1,5 +1,5 @@
 import React from "react";
-import WARNINGMESSAGECONSTANTS from "../../constants";
+import {WARNINGMESSAGECONSTANTS} from "../../constants";
 
 
 export const RemovedFieldsTable = ({

@@ -25,4 +25,11 @@ const WARNINGMESSAGECONSTANTS = {
     
     Object.freeze(WARNINGMESSAGECONSTANTS)
 
-    export default WARNINGMESSAGECONSTANTS;
+const AdultType = {
+     ADF :"ADF", ASF:"ASF", ALL:"ALL"
+}
+Object.freeze(AdultType)
+
+export  {
+     WARNINGMESSAGECONSTANTS,
+     AdultType}

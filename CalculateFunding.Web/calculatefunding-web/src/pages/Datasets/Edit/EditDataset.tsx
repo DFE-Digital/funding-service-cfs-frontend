@@ -12,7 +12,7 @@ import { useFundingConfiguration } from "hooks/useFundingConfiguration";
 import * as datasetService from "../../../services/datasetService";
 import { DatasetSchemaVerionRequestModel } from "types/Datasets/DatasetSchemaVerionRequestModel";
 import { LoadingStatusNotifier } from "components/LoadingStatusNotifier";
-import WARNINGMESSAGECONSTANTS from "../../../constants";
+import { WARNINGMESSAGECONSTANTS } from "../../../constants";
 import { WarningText } from "components/WarningText";
 import { AffectedCalcsTable } from "components/Datasets/AffectedCalcsTable";
 import { RemovedFieldsTable } from "components/Datasets/RemovedFieldsTable";
