@@ -10,6 +10,7 @@ import { LoadingStatusNotifier } from "../../components/LoadingStatusNotifier";
 import { Main } from "../../components/Main";
 import { MultipleErrorSummary } from "../../components/MultipleErrorSummary";
 import { PermissionStatus } from "../../components/PermissionStatus";
+import { AdultType } from "../../constants";
 import { useJobSubscription } from "../../hooks/Jobs/useJobSubscription";
 import { useSpecificationPermissions } from "../../hooks/Permissions/useSpecificationPermissions";
 import { useErrors } from "../../hooks/useErrors";
@@ -86,18 +87,28 @@ export function EditSpecification({ match }: RouteComponentProps<EditSpecificati
       addError({ error: err, description: "An error occurred while monitoring background jobs" }),
   });
 
-  const { coreProviders, isLoadingCoreProviders } = useGetCoreProviders(fundingStreamId, providerSource, {
-    onError: (err) =>
-      err.response?.status !== 404 &&
-      addError({
-        error: err,
-        description: "Could not find a provider data source",
-        fieldName: "selectCoreProvider",
-      }),
-  });
+  //Assigning ADF for Adult Funding Streams ASF and ALL
+  const adultFundingStreams: string[] = [AdultType.ADF, AdultType.ALL, AdultType.ASF];
+  const selectedFundingStreamId = adultFundingStreams.includes(fundingStreamId as string)
+    ? AdultType.ADF
+    : fundingStreamId;
+
+  const { coreProviders, isLoadingCoreProviders } = useGetCoreProviders(
+    selectedFundingStreamId,
+    providerSource,
+    {
+      onError: (err) =>
+        err.response?.status !== 404 &&
+        addError({
+          error: err,
+          description: "Could not find a provider data source",
+          fieldName: "selectCoreProvider",
+        }),
+    }
+  );
 
   const { providerSnapshots, isLoadingProviderSnapshots } = useGetProviderSnapshots(
-    fundingStreamId,
+    selectedFundingStreamId,
     fundingPeriodId,
     providerSource,
     {
@@ -193,7 +204,7 @@ export function EditSpecification({ match }: RouteComponentProps<EditSpecificati
       isValid = false;
     }
     if (providerSource) {
-      if(
+      if (
         providerSource === ProviderSource.CFS &&
         (!selectedProviderVersionId || selectedProviderVersionId.length == 0)
       ) {
@@ -321,7 +332,9 @@ export function EditSpecification({ match }: RouteComponentProps<EditSpecificati
         value: publishedFundingTemplate.templateVersion,
       }));
       setTemplateVersionData(templates);
-      const selectedVersion = templates.find((t) => t.value === specification.templateIds[fundingStreamId]);
+      const selectedVersion = templates.find(
+        (t) => t.value === specification.templateIds[fundingStreamId as string]
+      );
       if (selectedVersion) {
         setSelectedTemplateVersion(selectedVersion.value);
       }
@@ -356,12 +369,14 @@ export function EditSpecification({ match }: RouteComponentProps<EditSpecificati
       }
     }
 
-    if((providerSource === ProviderSource.FDZ && providerSnapshots?.length == 0) || (providerSource === ProviderSource.CFS && coreProviders?.length == 0))
-    {
+    if (
+      (providerSource === ProviderSource.FDZ && providerSnapshots?.length == 0) ||
+      (providerSource === ProviderSource.CFS && coreProviders?.length == 0)
+    ) {
       addError({
         error: "No provider data sources exist for your selections",
         fieldName: "selectCoreProvider",
-      })
+      });
     }
   }, [providerSource, coreProviders, providerSnapshots]);
 
@@ -395,24 +410,20 @@ export function EditSpecification({ match }: RouteComponentProps<EditSpecificati
     isLoadingProviderSnapshots ||
     isLoadingSpecification;
 
-    useEffect(() => {
-      if(hasMissingPermissions) {
-        setSaveButtonDisabled(true);
-      }
-      else {
-        setSaveButtonDisabled(false)
-      }
-    }, [hasMissingPermissions, isSaveButtonDisabled]);  
+  useEffect(() => {
+    if (hasMissingPermissions) {
+      setSaveButtonDisabled(true);
+    } else {
+      setSaveButtonDisabled(false);
+    }
+  }, [hasMissingPermissions, isSaveButtonDisabled]);
 
   return (
     <Main location={Section.Specifications}>
       <Breadcrumbs>
         <Breadcrumb name="Home" url="/" />
         <Breadcrumb name={"View specifications"} url={"/SpecificationsList"} />
-        <Breadcrumb
-          name={specification?.name ?? ""}
-          url={`/ViewSpecification/${specificationId}`}
-        />
+        <Breadcrumb name={specification?.name ?? ""} url={`/ViewSpecification/${specificationId}`} />
       </Breadcrumbs>
       <PermissionStatus
         requiredPermissions={missingPermissions}

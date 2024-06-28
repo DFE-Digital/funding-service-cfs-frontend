@@ -10,6 +10,7 @@ import { LoadingStatusNotifier } from "../../components/LoadingStatusNotifier";
 import { Main } from "../../components/Main";
 import { MultipleErrorSummary } from "../../components/MultipleErrorSummary";
 import { PermissionStatus } from "../../components/PermissionStatus";
+import { AdultType } from "../../constants";
 import { useJobSubscription } from "../../hooks/Jobs/useJobSubscription";
 import { usePermittedFundingStreams } from "../../hooks/Permissions/usePermittedFundingStreams";
 import { useErrors } from "../../hooks/useErrors";
@@ -111,15 +112,22 @@ export function CreateSpecification(): JSX.Element {
       },
     }
   );
+
+  //Assigning ADF for Adult Funding Streams ASF and ALL
+  const adultFundingStreams: string[] = [AdultType.ADF, AdultType.ASF, AdultType.ALL];
+  const fundingStreamId = adultFundingStreams.includes(selectedFundingStreamId as string)
+    ? AdultType.ADF
+    : selectedFundingStreamId;
+
   const { data: coreProviders, isLoading: isLoadingCoreProviders } = useQuery<
     CoreProviderSummary[],
     AxiosError
   >(
-    `coreProviderSummary-for-${selectedFundingStreamId}`,
+    `coreProviderSummary-for-${fundingStreamId}`,
     async () =>
-      (await providerVersionService.getCoreProvidersByFundingStream(selectedFundingStreamId as string)).data,
+      (await providerVersionService.getCoreProvidersByFundingStream(fundingStreamId as string)).data,
     {
-      enabled: (selectedFundingStreamId && providerSource === ProviderSource.CFS) === true,
+      enabled: (fundingStreamId && providerSource === ProviderSource.CFS) === true,
       retry: false,
       onError: (err) =>
         err.response?.status !== 404 &&
@@ -137,11 +145,16 @@ export function CreateSpecification(): JSX.Element {
     ProviderSnapshot[],
     AxiosError
   >(
-    [`coreProviderSummary-for-${selectedFundingStreamId}`, selectedFundingPeriodId],
+    [`coreProviderSummary-for-${fundingStreamId}`, selectedFundingPeriodId],
     async () =>
-      (await providerService.getProviderSnapshotsByFundingStream(selectedFundingStreamId as string,selectedFundingPeriodId as string)).data,
+      (
+        await providerService.getProviderSnapshotsByFundingStream(
+          fundingStreamId as string,
+          selectedFundingPeriodId as string
+        )
+      ).data,
     {
-      enabled: (selectedFundingStreamId && selectedFundingPeriodId && providerSource === ProviderSource.FDZ) === true,
+      enabled: (fundingStreamId && selectedFundingPeriodId && providerSource === ProviderSource.FDZ) === true,
       retry: false,
       onError: (err) =>
         err.response?.status !== 404 &&
@@ -155,7 +168,7 @@ export function CreateSpecification(): JSX.Element {
           : clearErrorMessages(["selectCoreProvider"]),
     }
   );
-  
+
   const [isSaving, setIsSaving] = useState(false);
   const [newSpecificationId, setNewSpecificationId] = useState<string>();
   const history = useHistory();
@@ -206,7 +219,7 @@ export function CreateSpecification(): JSX.Element {
     clearErrorMessages();
     setSelectedTemplateVersion(undefined);
     setSelectedProviderVersionId(undefined);
-    setSelectedFundingPeriodId(fundingPeriodId);   
+    setSelectedFundingPeriodId(fundingPeriodId);
     clearErrorMessages(["funding-period", "selectCoreProvider", "selectTemplateVersion"]);
   }
 
@@ -363,11 +376,10 @@ export function CreateSpecification(): JSX.Element {
   const activeJob = jobNotifications.find((n) => n.latestJob?.isActive)?.latestJob;
 
   useEffect(() => {
-    if(permittedFundingStreams.length > 0){
+    if (permittedFundingStreams.length > 0) {
       setSaveButtonDisabled(false);
-    }
-    else if (permittedFundingStreams.length == 0 || !(Permission.CanCreateSpecification)){
-      setSaveButtonDisabled(true)
+    } else if (permittedFundingStreams.length == 0 || !Permission.CanCreateSpecification) {
+      setSaveButtonDisabled(true);
     }
   }, [permittedFundingStreams, isSaveButtonDisabled]);
 
