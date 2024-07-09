@@ -240,6 +240,7 @@ export function ReprofileProvidersForFundingApproval({ match }: RouteComponentPr
           <dl className="govuk-summary-list govuk-summary-list--no-border">
             <div className="govuk-summary-list__row">
               <dt className="govuk-summary-list__key">
+                <p className="govuk-body">If you choose to reprofile the allocations of providers in a batch, their profiles will be generated based on the open dates for new openers and converters.</p>
                 <h2 className="govuk-heading-s govuk-!-margin-bottom-1">
                   {specification.name}
                 </h2>
