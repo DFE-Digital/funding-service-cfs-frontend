@@ -24,7 +24,8 @@ export async function getSpecificationSummaryService(
   return axios(`${baseURL}/specification-summary-by-id/${specificationId}`, {
     method: "GET",
     headers: {
-      "Content-Type": "application/json",
+      "Content-Type": "application/query+json",
+      "x-ms-documentdb-isquery": "True",
     },
   });
 }
@@ -35,7 +36,8 @@ export async function getAdditionalCalculationsForSpecificationService(
   return axios("/api/calculations/getcalculationsforspecification", {
     method: "POST",
     headers: {
-      "Content-Type": "application/json",
+      "Content-Type": "application/query+json",
+      "x-ms-documentdb-isquery": "True",
     },
     data: {
       specificationId: calculationSearchRequestViewModel.specificationId,
