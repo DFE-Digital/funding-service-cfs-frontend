@@ -10,7 +10,6 @@ import { LoadingStatusNotifier } from "../../components/LoadingStatusNotifier";
 import { Main } from "../../components/Main";
 import { MultipleErrorSummary } from "../../components/MultipleErrorSummary";
 import { PermissionStatus } from "../../components/PermissionStatus";
-import { AdultType } from "../../constants";
 import { useJobSubscription } from "../../hooks/Jobs/useJobSubscription";
 import { useSpecificationPermissions } from "../../hooks/Permissions/useSpecificationPermissions";
 import { useErrors } from "../../hooks/useErrors";
@@ -87,14 +86,8 @@ export function EditSpecification({ match }: RouteComponentProps<EditSpecificati
       addError({ error: err, description: "An error occurred while monitoring background jobs" }),
   });
 
-  //Assigning ADF for Adult Funding Streams ASF and ALL
-  const adultFundingStreams: string[] = [AdultType.ADF, AdultType.ALL, AdultType.ASF];
-  const selectedFundingStreamId = adultFundingStreams.includes(fundingStreamId as string)
-    ? AdultType.ADF
-    : fundingStreamId;
-
   const { coreProviders, isLoadingCoreProviders } = useGetCoreProviders(
-    selectedFundingStreamId,
+    fundingStreamId,
     providerSource,
     {
       onError: (err) =>
@@ -108,7 +101,7 @@ export function EditSpecification({ match }: RouteComponentProps<EditSpecificati
   );
 
   const { providerSnapshots, isLoadingProviderSnapshots } = useGetProviderSnapshots(
-    selectedFundingStreamId,
+    fundingStreamId,
     fundingPeriodId,
     providerSource,
     {

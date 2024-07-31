@@ -10,7 +10,6 @@ import { LoadingStatusNotifier } from "../../components/LoadingStatusNotifier";
 import { Main } from "../../components/Main";
 import { MultipleErrorSummary } from "../../components/MultipleErrorSummary";
 import { PermissionStatus } from "../../components/PermissionStatus";
-import { AdultType } from "../../constants";
 import { useJobSubscription } from "../../hooks/Jobs/useJobSubscription";
 import { usePermittedFundingStreams } from "../../hooks/Permissions/usePermittedFundingStreams";
 import { useErrors } from "../../hooks/useErrors";
@@ -113,21 +112,15 @@ export function CreateSpecification(): JSX.Element {
     }
   );
 
-  //Assigning ADF for Adult Funding Streams ASF and ALL
-  const adultFundingStreams: string[] = [AdultType.ADF, AdultType.ASF, AdultType.ALL];
-  const fundingStreamId = adultFundingStreams.includes(selectedFundingStreamId as string)
-    ? AdultType.ADF
-    : selectedFundingStreamId;
-
   const { data: coreProviders, isLoading: isLoadingCoreProviders } = useQuery<
     CoreProviderSummary[],
     AxiosError
   >(
-    `coreProviderSummary-for-${fundingStreamId}`,
+    `coreProviderSummary-for-${selectedFundingStreamId}`,
     async () =>
-      (await providerVersionService.getCoreProvidersByFundingStream(fundingStreamId as string)).data,
+      (await providerVersionService.getCoreProvidersByFundingStream(selectedFundingStreamId as string)).data,
     {
-      enabled: (fundingStreamId && providerSource === ProviderSource.CFS) === true,
+      enabled: (selectedFundingStreamId && providerSource === ProviderSource.CFS) === true,
       retry: false,
       onError: (err) =>
         err.response?.status !== 404 &&
@@ -145,16 +138,16 @@ export function CreateSpecification(): JSX.Element {
     ProviderSnapshot[],
     AxiosError
   >(
-    [`coreProviderSummary-for-${fundingStreamId}`, selectedFundingPeriodId],
+    [`coreProviderSummary-for-${selectedFundingStreamId}`, selectedFundingPeriodId],
     async () =>
       (
         await providerService.getProviderSnapshotsByFundingStream(
-          fundingStreamId as string,
+          selectedFundingStreamId as string,
           selectedFundingPeriodId as string
         )
       ).data,
     {
-      enabled: (fundingStreamId && selectedFundingPeriodId && providerSource === ProviderSource.FDZ) === true,
+      enabled: (selectedFundingStreamId && selectedFundingPeriodId && providerSource === ProviderSource.FDZ) === true,
       retry: false,
       onError: (err) =>
         err.response?.status !== 404 &&
