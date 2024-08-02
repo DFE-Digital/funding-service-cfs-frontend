@@ -12,7 +12,9 @@ export async function getFundingStreamsService(
   return axios.request<FundingStream[]>({
     url: `${baseURL}/fundingstreams/${securityTrimmed}`,
     method: "GET",
-    headers: { "Content-Type": "application/json" },
+    headers: { 
+      "Content-Type": "application/query+json",
+      "x-ms-documentdb-isquery": "True"},
   });
 }
 
@@ -22,14 +24,18 @@ export async function getPublishedTemplatesByStreamAndPeriod(
 ): Promise<AxiosResponse<PublishedFundingTemplate[]>> {
   return axios(`${baseURL}/templates/${fundingStreamId}/${fundingPeriodId}`, {
     method: "GET",
-    headers: { "Content-Type": "application/json" },
+    headers: { 
+      "Content-Type": "application/query+json",
+      "x-ms-documentdb-isquery": "True"},
   });
 }
 
 export async function getFundingStreamByIdService(fundingStreamId: string) {
   return axios(`${baseURL}/fundingstream-by-id/${fundingStreamId}`, {
     method: "GET",
-    headers: { "Content-Type": "application/json" },
+    headers: { 
+      "Content-Type": "application/query+json",
+      "x-ms-documentdb-isquery": "True"},
   });
 }
 
@@ -39,6 +45,8 @@ export async function getFundingConfiguration(
 ): Promise<AxiosResponse<FundingConfiguration>> {
   return axios(`${baseURL}/configuration/${fundingStreamId}/${fundingPeriodId}`, {
     method: "GET",
-    headers: { "Content-Type": "application/json" },
+    headers: { 
+      "Content-Type": "application/query+json",
+      "x-ms-documentdb-isquery": "True"},
   });
 }

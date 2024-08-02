@@ -17,14 +17,18 @@ export async function getProfilePatternsForFundingLine(
     `${baseURL}/patterns/fundingStream/${fundingStreamId}/fundingPeriod/${fundingPeriodId}/fundingLineId/${fundingLineId}`,
     {
       method: "GET",
-      headers: { "Content-Type": "application/json" },
+      headers: { 
+      "Content-Type": "application/query+json",
+      "x-ms-documentdb-isquery": "True"},
     }
   );
 }
 export async function getProfilePatternsList(fundingStreamId: string, fundingPeriodId: string) {
   return axios(`${baseURL}/patterns/fundingStream/${fundingStreamId}/fundingPeriod/${fundingPeriodId}/list`, {
     method: "GET",
-    headers: { "Content-Type": "application/json" },
+    headers: { 
+      "Content-Type": "application/query+json",
+      "x-ms-documentdb-isquery": "True"},
   });
 }
 
@@ -45,9 +49,9 @@ export async function assignProfilePatternKeyToPublishedProvider(
     `${baseURL}/patterns/fundingStream/${fundingStreamId}/fundingPeriod/${fundingPeriodId}/provider/${providerId}`,
     {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
+      headers: { 
+      "Content-Type": "application/query+json",
+      "x-ms-documentdb-isquery": "True"},
       data: {
         fundingLineCode: fundingLineCode,
         key: profilePatternKey,
@@ -63,7 +67,9 @@ export async function getProfileHistoryService(
 ) {
   return axios(`/api/publish/get-profile-history/${fundingStreamId}/${fundingPeriodId}/${providerId}`, {
     method: "GET",
-    headers: { "Content-Type": "application/json" },
+    headers: { 
+      "Content-Type": "application/query+json",
+      "x-ms-documentdb-isquery": "True"},
   });
 }
 
@@ -74,7 +80,9 @@ export async function getProfileArchiveService(
 ) {
   return axios(`/api/provider/${fundingStreamId}/${fundingPeriodId}/${providerId}/profileArchive`, {
     method: "GET",
-    headers: { "Content-Type": "application/json" },
+    headers: { 
+      "Content-Type": "application/query+json",
+      "x-ms-documentdb-isquery": "True"},
   });
 }
 
@@ -88,9 +96,9 @@ export async function previewProfile(
 ): Promise<AxiosResponse<ProfileTotal[]>> {
   return axios(`${baseURL}/preview`, {
     method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-    },
+    headers: { 
+      "Content-Type": "application/query+json",
+      "x-ms-documentdb-isquery": "True"},
     data: {
       specificationId: specificationId,
       fundingStreamId: fundingStreamId,

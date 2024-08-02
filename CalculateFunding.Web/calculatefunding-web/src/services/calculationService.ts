@@ -203,14 +203,18 @@ export async function runGenerateCalculationCsvResultsJob(
 ): Promise<AxiosResponse<JobCreatedResponse>> {
   return axios(`/api/calcs/specifications/${specificationId}/generate-calculation-csv-results`, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: { 
+      "Content-Type": "application/query+json",
+      "x-ms-documentdb-isquery": "True"},
   });
 }
 
 export async function getCalculationErrorsBySpecificationId(specificationId: string) {
   return axios(`/api/specification/${specificationId}/obsoleteitems`, {
     method: "GET",
-    headers: { "Content-Type": "application/json" },
+    headers: { 
+        "Content-Type": "application/query+json",
+        "x-ms-documentdb-isquery": "True"},
     params: {
       specificationId,
     },

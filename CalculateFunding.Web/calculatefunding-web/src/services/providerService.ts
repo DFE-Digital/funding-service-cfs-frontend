@@ -79,7 +79,9 @@ export async function getLocalAuthoritiesService(
     `${baseURL}/getlocalauthorities/${fundingStreamId}/${fundingPeriodId}/?searchText=${searchText}`,
     {
       method: "GET",
-      headers: { "Content-Type": "application/json" },
+      headers: { 
+      "Content-Type": "application/query+json",
+      "x-ms-documentdb-isquery": "True"},
     }
   );
 }
@@ -90,7 +92,9 @@ export async function getProvidersByFundingStreamService(
 ): Promise<AxiosResponse<PagedProviderVersionSearchResults>> {
   return axios(`${baseURL}/fundingstreams/${fundingStreamId}/current/search`, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: { 
+      "Content-Type": "application/query+json",
+      "x-ms-documentdb-isquery": "True"},
     data: search,
   });
 }
@@ -101,7 +105,9 @@ export async function getProvidersByFundingStreamServiceUsingProviderVersionId(
 ): Promise<AxiosResponse<PagedProviderVersionSearchResults>> {
   return axios(`${baseURL}/providerversions/${providerVersionId}/current/search`, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: { 
+      "Content-Type": "application/query+json",
+      "x-ms-documentdb-isquery": "True"},
     data: search,
   });
 }
@@ -110,7 +116,9 @@ export async function getProviderResultsService(
 ): Promise<AxiosResponse<SpecificationInformation[]>> {
   return axios(`${baseURL}/getproviderresults/${providerId}`, {
     method: "GET",
-    headers: { "Content-Type": "application/json" },
+    headers: { 
+      "Content-Type": "application/query+json",
+      "x-ms-documentdb-isquery": "True"},
   });
 }
 
@@ -120,7 +128,9 @@ export async function getProviderSnapshotsByFundingStream(
 ): Promise<AxiosResponse<ProviderSnapshot[]>> {
   return axios(`/api/providers/fundingStreams/${fundingStreamId}/${fundingPeriodId}/snapshots`, {
     method: "GET",
-    headers: { "Content-Type": "application/json" },
+    headers: { 
+      "Content-Type": "application/query+json",
+      "x-ms-documentdb-isquery": "True"},
   });
 }
 
@@ -133,7 +143,9 @@ export async function getFundingStructureResultsForProviderAndSpecification(
     `/api/results/specifications/${specificationId}/providers/${providerId}/template-results/${useCalcEngine}`,
     {
       method: "GET",
-      headers: { "Content-Type": "application/json" },
+      headers: { 
+      "Content-Type": "application/query+json",
+      "x-ms-documentdb-isquery": "True"},
     }
   );
 }
@@ -143,7 +155,9 @@ export async function getCurrentProviderVersionForFundingStream(
 ): Promise<AxiosResponse<CurrentProviderVersionForFundingStream>> {
   return axios(`${baseURL}/fundingStreams/${fundingStreamId}/current`, {
     method: "GET",
-    headers: { "Content-Type": "application/json" },
+    headers: { 
+      "Content-Type": "application/query+json",
+      "x-ms-documentdb-isquery": "True"},
   });
 }
 
@@ -152,6 +166,8 @@ export async function getSpecificationCalculationResultsMetadata(
 ): Promise<AxiosResponse<SpecificationCalculationResultsMetadata>> {
   return axios(`/api/results/specification-calculation-results-metadata/${specificationId}`, {
     method: "GET",
-    headers: { "Content-Type": "application/json" },
+    headers: { 
+      "Content-Type": "application/query+json",
+      "x-ms-documentdb-isquery": "True"},
   });
 }

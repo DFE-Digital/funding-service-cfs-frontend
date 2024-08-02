@@ -25,7 +25,9 @@ const validatePublishedProvidersByBatch = (
 ): Promise<AxiosResponse<JobCreatedResponse>> => {
   return axios(`${baseUrl}/batch/validate`, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: { 
+      "Content-Type": "application/query+json",
+      "x-ms-documentdb-isquery": "True"},
     data: request,
   });
 };
@@ -33,7 +35,9 @@ const validatePublishedProvidersByBatch = (
 const getPublishedProvidersByBatch = (batchId: string): Promise<AxiosResponse<string[]>> => {
   return axios(`${baseUrl}/batch/${batchId}`, {
     method: "GET",
-    headers: { "Content-Type": "application/json" },
+    headers: { 
+      "Content-Type": "application/query+json",
+      "x-ms-documentdb-isquery": "True"},
   });
 };
 
@@ -42,7 +46,9 @@ const searchForPublishedProviderResults = (
 ): Promise<AxiosResponse<PublishedProviderSearchResults>> => {
   return axios(`${baseUrl}/search`, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: { 
+      "Content-Type": "application/query+json",
+      "x-ms-documentdb-isquery": "True"},
     data: criteria,
   });
 };
@@ -52,7 +58,9 @@ const getAllProviderVersionIdsForSearch = (
 ): Promise<AxiosResponse<string[]>> => {
   return axios(`${baseUrl}/search/ids`, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: { 
+      "Content-Type": "application/query+json",
+      "x-ms-documentdb-isquery": "True"},
     data: criteria,
   });
 };
@@ -76,7 +84,9 @@ const getReleaseFundingChannelSummary = (
     data: {
       channelCodes,
       publishedProviderIds,
-    },
+    },headers: { 
+      "Content-Type": "application/query+json",
+      "x-ms-documentdb-isquery": "True"},
   });
 };
 

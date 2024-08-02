@@ -20,9 +20,9 @@ export async function getFundingLinePublishedProviderDetails(
 export async function applyCustomProfile(profile: ApplyCustomProfileRequest) {
   return axios(`${baseUrl}/customprofiles`, {
     method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-    },
+    headers: { 
+      "Content-Type": "application/query+json",
+      "x-ms-documentdb-isquery": "True"},
     data: profile,
   });
 }

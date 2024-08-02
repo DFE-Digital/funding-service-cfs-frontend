@@ -12,7 +12,9 @@ export async function getFDSDatasetsForFundingStreamService(
   ): Promise<AxiosResponse<DataschemaDetailsViewModel[]>> {
     return axios(`${fdsBaseUrl}/get-datasets-for-fundingstream/${fundingStreamId}/${fundingPeriodId}`, {
       method: "GET",
-      headers: { "Content-Type": "application/json" },
+      headers: { 
+      "Content-Type": "application/query+json",
+      "x-ms-documentdb-isquery": "True"},
     });
   }
   
