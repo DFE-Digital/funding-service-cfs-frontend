@@ -12,7 +12,9 @@ export async function getFundingSummaryForApprovingService(
 ): Promise<AxiosResponse<PublishedProviderFundingCount>> {
   return axios(`/api/specs/${specificationId}/funding-summary-for-approval`, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: { 
+      "Content-Type": "application/query+json",
+      "x-ms-documentdb-isquery": "True"},
     data: { publishedProviderIds: publishedProviderIds },
   });
 }
@@ -23,7 +25,9 @@ export async function reproflingProvidersFundingService(
 ): Promise<AxiosResponse<PublishedProviderReprofilingSummary>> {
   return axios(`/api/specs/${specificationId}/summary-for-reprofiling-on-demand`, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: { 
+      "Content-Type": "application/query+json",
+      "x-ms-documentdb-isquery": "True"},
     data: { publishedProviderIds: publishedProviderIds },
   });
 }
@@ -34,7 +38,9 @@ export async function getFundingSummaryForReleasingService(
 ): Promise<AxiosResponse<PublishedProviderFundingCount>> {
   return axios(`/api/specs/${specificationId}/funding-summary-for-release`, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: { 
+      "Content-Type": "application/query+json",
+      "x-ms-documentdb-isquery": "True"},
     data: { publishedProviderIds: publishedProviderIds },
   });
 }
@@ -42,7 +48,9 @@ export async function getFundingSummaryForReleasingService(
 export async function preValidateForRefreshFundingService(specificationId: string): Promise<AxiosResponse> {
   return axios(`/api/specs/${specificationId}/validate-for-refresh`, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: { 
+      "Content-Type": "application/query+json",
+      "x-ms-documentdb-isquery": "True"},
   });
 }
 
@@ -51,7 +59,9 @@ export async function refreshSpecificationFundingService(
 ): Promise<AxiosResponse<string>> {
   return axios(`/api/specs/${specificationId}/refresh`, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: { 
+      "Content-Type": "application/query+json",
+      "x-ms-documentdb-isquery": "True"},
   });
 }
 
@@ -60,7 +70,9 @@ export async function approveSpecificationFundingService(
 ): Promise<AxiosResponse<JobCreatedResponse>> {
   return axios(`/api/specs/${specificationId}/approve`, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: { 
+      "Content-Type": "application/query+json",
+      "x-ms-documentdb-isquery": "True"},
   });
 }
 
@@ -69,7 +81,9 @@ export async function releaseSpecificationFundingService(
 ): Promise<AxiosResponse<JobCreatedResponse>> {
   return axios(`/api/specs/${specificationId}/release`, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: { 
+      "Content-Type": "application/query+json",
+      "x-ms-documentdb-isquery": "True"},
   });
 }
 
@@ -79,7 +93,9 @@ export async function approveProvidersFundingService(
 ): Promise<AxiosResponse<JobCreatedResponse>> {
   return axios(`/api/specs/${specificationId}/funding-approval/providers`, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: { 
+      "Content-Type": "application/query+json",
+      "x-ms-documentdb-isquery": "True"},
     data: { publishedProviderIds: providers },
   });
 }
@@ -90,7 +106,9 @@ export async function reprofileOnDemandService(
 ): Promise<AxiosResponse<JobCreatedResponse>> {
   return axios(`/api/specs/${specificationId}/reprofilingondemand`, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: { 
+      "Content-Type": "application/query+json",
+      "x-ms-documentdb-isquery": "True"},
     data: { publishedProviderIds: providers },
   });
 }
@@ -101,7 +119,9 @@ export async function releaseProvidersFundingService(
 ): Promise<AxiosResponse<JobCreatedResponse>> {
   return axios(`/api/specs/${specificationId}/funding-release/providers`, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: { 
+      "Content-Type": "application/query+json",
+      "x-ms-documentdb-isquery": "True"},
     data: { publishedProviderIds: providers },
   });
 }
@@ -113,7 +133,9 @@ export async function releaseProvidersService(
 ): Promise<AxiosResponse<JobCreatedResponse>> {
   return axios(`/api/specs/${specificationId}/release-funding-providers`, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: { 
+      "Content-Type": "application/query+json",
+      "x-ms-documentdb-isquery": "True"},
     data: {
       providerIds: providers,
       channels: channelCodes,
@@ -127,7 +149,9 @@ export async function releaseService(
 ): Promise<AxiosResponse<JobCreatedResponse>> {
   return axios(`/api/specs/${specificationId}/release-funding`, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: { 
+      "Content-Type": "application/query+json",
+      "x-ms-documentdb-isquery": "True"},
     data: {
       channels: channelCodes,
     },
@@ -139,14 +163,18 @@ export async function getLatestPublishedDate(fundingStreamId: string, fundingPer
   return axios.request<LatestPublishedDate>({
     url: `/api/publishedproviders/${fundingStreamId}/${fundingPeriodId}/lastupdated`,
     method: "GET",
-    headers: { "Content-Type": "application/json" },
+    headers: { 
+      "Content-Type": "application/query+json",
+      "x-ms-documentdb-isquery": "True"},
   });
 }
 
 export async function queueReportsJob(specificationId: string): Promise<AxiosResponse<JobCreatedResponse>> {
   return axios(`/api/specifications/${specificationId}/queue-report-jobs`, {
     method: "GET",
-    headers: { "Content-Type": "application/json" },
+    headers: { 
+      "Content-Type": "application/query+json",
+      "x-ms-documentdb-isquery": "True"},
   });
 }
 
@@ -156,7 +184,9 @@ export async function generateCsvForReleaseBatch(
 ): Promise<AxiosResponse<PublishProviderDataDownload>> {
   return axios(`/api/specifications/${specificationId}/publishedproviders/generate-csv-for-release/batch`, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: { 
+      "Content-Type": "application/query+json",
+      "x-ms-documentdb-isquery": "True"},
     data: {
       publishedProviderIds: publishedProviderIds,
     },
@@ -168,7 +198,9 @@ export async function generateCsvForReleaseAll(
 ): Promise<AxiosResponse<PublishProviderDataDownload>> {
   return axios(`/api/specifications/${specificationId}/publishedproviders/generate-csv-for-release/all`, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: { 
+      "Content-Type": "application/query+json",
+      "x-ms-documentdb-isquery": "True"},
     data: {},
   });
 }
@@ -179,7 +211,9 @@ export async function generateCsvForApprovalBatch(
 ): Promise<AxiosResponse<PublishProviderDataDownload>> {
   return axios(`/api/specifications/${specificationId}/publishedproviders/generate-csv-for-approval/batch`, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: { 
+      "Content-Type": "application/query+json",
+      "x-ms-documentdb-isquery": "True"},
     data: {
       publishedProviderIds: publishedProviderIds,
     },
@@ -191,7 +225,9 @@ export async function generateCsvForApprovalAll(
 ): Promise<AxiosResponse<PublishProviderDataDownload>> {
   return axios(`/api/specifications/${specificationId}/publishedproviders/generate-csv-for-approval/all`, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: { 
+      "Content-Type": "application/query+json",
+      "x-ms-documentdb-isquery": "True"},
     data: {},
   });
 }
@@ -201,6 +237,8 @@ export async function getAvailableFundingLinePeriods(
 ): Promise<AxiosResponse<AvailableVariationPointerFundingLine[]>> {
   return axios(`/api/publishing/available-funding-line-periods/${specificationId}`, {
     method: "GET",
-    headers: { "Content-Type": "application/json" },
+    headers: { 
+      "Content-Type": "application/query+json",
+      "x-ms-documentdb-isquery": "True"},
   });
 }

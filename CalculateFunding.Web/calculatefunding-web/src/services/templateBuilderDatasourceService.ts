@@ -664,7 +664,9 @@ export async function saveTemplateContent(
 ): Promise<AxiosResponse<number>> {
   return await axios("/api/templates/build/content", {
     method: "PUT",
-    headers: { "Content-Type": "application/json" },
+    headers: { 
+      "Content-Type": "application/query+json",
+      "x-ms-documentdb-isquery": "True"},
     data: command,
   });
 }
@@ -676,7 +678,9 @@ export async function restoreTemplateContent(
 ): Promise<AxiosResponse<number>> {
   return await axios(`/api/templates/build/${templateId}/restore/${version}`, {
     method: "PUT",
-    headers: { "Content-Type": "application/json" },
+    headers: { 
+      "Content-Type": "application/query+json",
+      "x-ms-documentdb-isquery": "True"},
     data: command,
   });
 }
@@ -691,18 +695,18 @@ export async function getTemplateById(templateId: string): Promise<AxiosResponse
   const url = `/api/templates/build/${templateId}`;
   return axios.get(url, {
     method: "GET",
-    headers: {
-      "Content-Type": "application/json",
-    },
+    headers: { 
+      "Content-Type": "application/query+json",
+      "x-ms-documentdb-isquery": "True"},
   });
 }
 
 export async function getAllFundingStreamsWithAvailablePeriods(): Promise<AxiosResponse<FundingStreamWithPeriodsResponse[]>> {
   return await axios.get("/api/templates/build/available-stream-periods", {
     method: "GET",
-    headers: {
-      "Content-Type": "application/json",
-    },
+    headers: { 
+      "Content-Type": "application/query+json",
+      "x-ms-documentdb-isquery": "True"},
   });
 }
 
@@ -713,7 +717,9 @@ export async function createNewDraftTemplate(
 ): Promise<AxiosResponse<string>> {
   return await axios("/api/templates/build", {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: { 
+      "Content-Type": "application/query+json",
+      "x-ms-documentdb-isquery": "True"},
     data: { fundingStreamId, fundingPeriodId, description },
   });
 }
@@ -727,7 +733,9 @@ export async function cloneNewTemplateFromExisting(
 ): Promise<AxiosResponse<string>> {
   return await axios("/api/templates/build/clone", {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: { 
+      "Content-Type": "application/query+json",
+      "x-ms-documentdb-isquery": "True"},
     data: {
       cloneFromTemplateId: fromTemplateId,
       version: fromTemplateVersion,
@@ -741,7 +749,9 @@ export async function cloneNewTemplateFromExisting(
 export async function publishTemplate(templateId: string, note: string): Promise<AxiosResponse<string>> {
   return await axios(`/api/templates/build/${templateId}/publish`, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: { 
+      "Content-Type": "application/query+json",
+      "x-ms-documentdb-isquery": "True"},
     data: { templateId, note },
   });
 }
@@ -754,9 +764,9 @@ export const getVersionsOfTemplate = (searchCriteria: TemplateVersionSearchQuery
   }
   return axios(uri, {
     method: "GET",
-    headers: {
-      "Content-Type": "application/json",
-    },
+    headers: { 
+      "Content-Type": "application/query+json",
+      "x-ms-documentdb-isquery": "True"},
   });
 }
 
@@ -766,7 +776,9 @@ export async function updateTemplateDescription(
 ): Promise<AxiosResponse<string>> {
   return await axios("/api/templates/build/description", {
     method: "PUT",
-    headers: { "Content-Type": "application/json" },
+    headers: { 
+      "Content-Type": "application/query+json",
+      "x-ms-documentdb-isquery": "True"},
     data: { templateId, description },
   });
 }
@@ -777,6 +789,8 @@ export async function getTemplateVersion(
 ): Promise<AxiosResponse<TemplateResponse>> {
   return await axios(`/api/templates/build/${templateId}/versions/${version}`, {
     method: "GET",
-    headers: { "Content-Type": "application/json" },
+    headers: { 
+      "Content-Type": "application/query+json",
+      "x-ms-documentdb-isquery": "True"},
   });
 }

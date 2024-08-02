@@ -14,18 +14,18 @@ export async function getUserPermissionsService(
 ): Promise<AxiosResponse<EffectiveSpecificationPermission>> {
   return axios(`${baseURL}/effectivepermissions/${specificationId}`, {
     method: "GET",
-    headers: {
-      "Content-Type": "application/json",
-    },
+    headers: { 
+      "Content-Type": "application/query+json",
+      "x-ms-documentdb-isquery": "True"},
   });
 }
 
 export async function getAdminUsersForFundingStream(fundingStreamId: string): Promise<AxiosResponse<User[]>> {
   return axios(`${baseURL}/permissions/${fundingStreamId}/admin`, {
     method: "GET",
-    headers: {
-      "Content-Type": "application/json",
-    },
+    headers: { 
+      "Content-Type": "application/query+json",
+      "x-ms-documentdb-isquery": "True"},
   });
 }
 
@@ -35,7 +35,9 @@ export async function getOtherUsersPermissionsForFundingStream(
 ): Promise<AxiosResponse<FundingStreamPermissions>> {
   return axios(`${baseURL}/${userId}/permissions/${fundingStreamId}`, {
     method: "GET",
-    headers: { "Content-Type": "application/json" },
+    headers: { 
+      "Content-Type": "application/query+json",
+      "x-ms-documentdb-isquery": "True"},
   });
 }
 
@@ -44,9 +46,9 @@ export async function updateOtherUsersPermissionsForFundingStream(
 ): Promise<AxiosResponse<FundingStreamPermissions>> {
   return axios(`${baseURL}/${permissions.userId}/permissions/${permissions.fundingStreamId}`, {
     method: "PUT",
-    headers: {
-      "Content-Type": "application/json",
-    },
+    headers: { 
+      "Content-Type": "application/query+json",
+      "x-ms-documentdb-isquery": "True"},
     data: permissions,
   });
 }
@@ -57,9 +59,9 @@ export async function removeOtherUserFromFundingStream(
 ): Promise<AxiosResponse<FundingStreamPermissions>> {
   return axios(`${baseURL}/${userId}/permissions/${fundingStreamId}`, {
     method: "DELETE",
-    headers: {
-      "Content-Type": "application/json",
-    },
+    headers: { 
+      "Content-Type": "application/query+json",
+      "x-ms-documentdb-isquery": "True"},
   });
 }
 
@@ -68,14 +70,18 @@ export async function getReportOnUsersByFundingStream(
 ): Promise<AxiosResponse<ReportOnUsersWithFundingStreamPermissionsModel>> {
   return axios(`${baseURL}/effectivepermissions/generate-report/${fundingStreamId}`, {
     method: "GET",
-    headers: { "Content-Type": "application/json" },
+    headers: { 
+      "Content-Type": "application/query+json",
+      "x-ms-documentdb-isquery": "True"},
   });
 }
 
 export async function findUsers(searchText: string): Promise<AxiosResponse<UserSearchResult>> {
   return axios(`${baseURL}/search`, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: { 
+      "Content-Type": "application/query+json",
+      "x-ms-documentdb-isquery": "True"},
     data: { searchTerm: searchText, pageSize: 5000 } as UserSearchRequest,
   });
 }

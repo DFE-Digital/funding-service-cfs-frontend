@@ -9,6 +9,8 @@ export async function getCoreProvidersByFundingStream(
 ): Promise<AxiosResponse<CoreProviderSummary[]>> {
   return axios(`${baseURL}/getByFundingStream/${fundingStreamId}`, {
     method: "GET",
-    headers: { "Content-Type": "application/json" },
+    headers: { 
+      "Content-Type": "application/query+json",
+      "x-ms-documentdb-isquery": "True"},
   });
 }
