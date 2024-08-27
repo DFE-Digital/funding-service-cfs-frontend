@@ -65,7 +65,7 @@ export function SelectSpecificationForFundingRelease(): JSX.Element {
         : `/FundingManagement/Release/Results/${selectedFundingStream.id}/${selectedFundingPeriod.id}/${selectedFundingPeriod.specifications[0].id}`
     );
   };
-
+  
   return (
     <Main location={Section.FundingManagement}>
       <Breadcrumbs>
@@ -93,7 +93,7 @@ export function SelectSpecificationForFundingRelease(): JSX.Element {
                   data-testid={"funding-stream-dropdown"}
                 >
                   <option>Please select</option>
-                  {fundingStreams.map((fs, index) => (
+                  {fundingStreams.sort(( a, b )=>a.name.localeCompare(b.name)).map((fs, index) => (
                     <option key={index} value={fs.id}>
                       {fs.name}
                     </option>
@@ -117,7 +117,7 @@ export function SelectSpecificationForFundingRelease(): JSX.Element {
                 onChange={changeFundingPeriod}
               >
                 <option>Please select</option>
-                {selectedFundingStream.periods.map((fp, index) => (
+                {selectedFundingStream.periods.sort(( a, b )=>a.name.localeCompare(b.name)).map((fp, index) => (
                   <option key={index} value={fp.id}>
                     {fp.name}
                   </option>
