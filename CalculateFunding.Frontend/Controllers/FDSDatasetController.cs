@@ -1,14 +1,11 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Linq;
 using System.Net;
 using System.Threading.Tasks;
 using CalculateFunding.Common.ApiClient.DataSets;
 using CalculateFunding.Common.ApiClient.DataSets.Models;
 using CalculateFunding.Common.ApiClient.FDS;
-using CalculateFunding.Common.ApiClient.FDS.Models;
 using CalculateFunding.Common.ApiClient.Models;
-using CalculateFunding.Common.ApiClient.Policies;
 using CalculateFunding.Common.Utility;
 using CalculateFunding.Frontend.Extensions;
 using CalculateFunding.Frontend.Helpers;
@@ -24,22 +21,18 @@ namespace CalculateFunding.Frontend.Controllers
         private readonly IAuthorizationHelper _authorizationHelper;
         private readonly ILogger _logger;
         private readonly IDatasetsApiClient _datasetApiClient;
-        private IPoliciesApiClient _policiesApiClient;
 
-        public FDSDatasetController(IFDSApiClient fdsApiClient, ILogger logger, IAuthorizationHelper authorizationHelper , 
-            IDatasetsApiClient datasetApiClient, IPoliciesApiClient policiesApiClient)
+        public FDSDatasetController(IFDSApiClient fdsApiClient, ILogger logger, IAuthorizationHelper authorizationHelper , IDatasetsApiClient datasetApiClient)
         {
             Guard.ArgumentNotNull(fdsApiClient, nameof(fdsApiClient));
             Guard.ArgumentNotNull(logger, nameof(logger));
             Guard.ArgumentNotNull(authorizationHelper, nameof(authorizationHelper));
             Guard.ArgumentNotNull(datasetApiClient, nameof(_datasetApiClient));
-            Guard.ArgumentNotNull(policiesApiClient, nameof(policiesApiClient));
 
             _fdsApiClient = fdsApiClient;
             _logger = logger;
             _authorizationHelper = authorizationHelper;
-            _datasetApiClient = datasetApiClient;
-            _policiesApiClient = policiesApiClient;
+            _datasetApiClient = datasetApiClient; 
         }
 
         [HttpGet]
@@ -52,22 +45,8 @@ namespace CalculateFunding.Frontend.Controllers
             ApiResponse<IEnumerable<DatasetDefinitionByFundingStream>> result =
                 await _fdsApiClient.GetFDSDataSchema(fundingStreamId, fundingPeriodId);
 
-            IEnumerable<DatasetDefinitionByFundingStream> fdsDataSchemaContents = null;
-            if (AdultStream.IsExists(fundingStreamId))
-            {
-                var adultFundingSchemaResponse = await _policiesApiClient.GetAdultFundingSchema(fundingStreamId);
-                if(adultFundingSchemaResponse != null)
-                {
-                    fdsDataSchemaContents = result.Content.Where(_ => adultFundingSchemaResponse.Content.SchemaNames.Contains(_.Name)).ToList();
-                }
-            }
-            else
-            {
-                fdsDataSchemaContents = result.Content;
-            }
-
             return result.Handle(nameof(DatasetDefinitionByFundingStream),
-                onSuccess: x => Ok(fdsDataSchemaContents),
+                onSuccess: x => Ok(x.Content),
                 onNotFound: x => NotFound("No FDS data schemas exist for the selected funding stream"));
         }
 
