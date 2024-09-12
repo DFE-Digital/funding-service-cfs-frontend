@@ -52,28 +52,48 @@ namespace CalculateFunding.Frontend.Controllers
             ApiResponse<IEnumerable<DatasetDefinitionByFundingStream>> result =
                 await _fdsApiClient.GetFDSDataSchema(fundingStreamId, fundingPeriodId);
 
-            IEnumerable<DatasetDefinitionByFundingStream> fdsDataSchemaContents = result.Content;
+            List<DatasetDefinitionByFundingStream> fdsDataSchemaContents = result.Content.ToList();
             if (AdultStream.IsExists(fundingStreamId))
             {
+                const string MultiYearSchemaName = "Master Allocation Sheet";
+
                 var fundingConfigurationResponse = await _policiesApiClient.GetFundingConfiguration(fundingStreamId, fundingPeriodId);
                 if (fundingConfigurationResponse != null && fundingConfigurationResponse.Content.AdultNonApplicableSchemas != null)
                 {
-                    fdsDataSchemaContents = result.Content.Where(_ => !fundingConfigurationResponse.Content.AdultNonApplicableSchemas.Contains(_.Name)).ToList();
+                    fdsDataSchemaContents = fdsDataSchemaContents.Where(_ => !fundingConfigurationResponse.Content.AdultNonApplicableSchemas.Contains(_.Name)).ToList();
                 }
+                //Do it only if the multiyear schema is not present in the avoided list.
+                if (fdsDataSchemaContents.Where(_ => _.Name.Equals(MultiYearSchemaName)).Any())
+                {
+                    string lastYearFundingPeriod = FormatStrings.GetPreviousFundingPeriod(fundingPeriodId, 1);
+                    string secondLastYearFundingPeriod = FormatStrings.GetPreviousFundingPeriod(fundingPeriodId, 2);
+
+                    //Todo - Add cancellation token to fdsapi and use it in loop to get data for the further optimization and generic implementation
+                    ApiResponse<IEnumerable<DatasetDefinitionByFundingStream>> resultForPreviousYear =
+                        await _fdsApiClient.GetFDSDataSchema(fundingStreamId, lastYearFundingPeriod);
+
+                    UpdateFDSDataSchemaByYear(fundingStreamId, lastYearFundingPeriod, MultiYearSchemaName, fdsDataSchemaContents, resultForPreviousYear.Content);
+
+                    ApiResponse<IEnumerable<DatasetDefinitionByFundingStream>> resultFor2PreviousYear =
+                        await _fdsApiClient.GetFDSDataSchema(fundingStreamId, secondLastYearFundingPeriod);
+
+                    UpdateFDSDataSchemaByYear(fundingStreamId, secondLastYearFundingPeriod, MultiYearSchemaName, fdsDataSchemaContents, resultFor2PreviousYear.Content);
+                }
+
             }
 
             return result.Handle(nameof(DatasetDefinitionByFundingStream),
-                onSuccess: x => Ok(fdsDataSchemaContents),
+                onSuccess: x => Ok(fdsDataSchemaContents.OrderBy(_ => _.Name).ToList()),
                 onNotFound: x => NotFound("No FDS data schemas exist for the selected funding stream"));
         }
 
         [HttpGet]
-        [Route("api/fds/datasets/get-new-fds-dataschema-version")] 
+        [Route("api/fds/datasets/get-new-fds-dataschema-version")]
         public async Task<IActionResult> GetNewFdsDatasetSchemaVersion([FromQuery] string fundingStreamCode, [FromQuery] string fundingPeriodCode, [FromQuery] string datasetDefinitionName)
         {
             Guard.ArgumentNotNull(fundingPeriodCode, nameof(fundingPeriodCode));
             Guard.ArgumentNotNull(fundingStreamCode, nameof(fundingPeriodCode));
-            Guard.ArgumentNotNull(datasetDefinitionName, nameof(datasetDefinitionName));    
+            Guard.ArgumentNotNull(datasetDefinitionName, nameof(datasetDefinitionName));
 
             ApiResponse<DatasetDefinitionViewModel> result = await _datasetApiClient.GetNewFDSDatasetSchemaVersion(fundingStreamCode, fundingPeriodCode, datasetDefinitionName);
 
@@ -102,5 +122,21 @@ namespace CalculateFunding.Frontend.Controllers
             };
             return new OkObjectResult(datasetDefinitionViewModel);
         }
+
+        #region Private methods
+        private async void UpdateFDSDataSchemaByYear(string fundingStreamId, string fundingPeriod, string schemaName, List<DatasetDefinitionByFundingStream> originalFDSDataSchemaContents, IEnumerable<DatasetDefinitionByFundingStream> previousFDSDataSchemaContents)
+        {
+            if (previousFDSDataSchemaContents != null && previousFDSDataSchemaContents.Any())
+            {
+                var masData = previousFDSDataSchemaContents.Where(_ => _.Name.Equals(schemaName)).FirstOrDefault();
+                if (masData != null)
+                {
+                    masData.Name = $"{schemaName} {fundingPeriod}";
+                    originalFDSDataSchemaContents.Add(masData);
+                }
+            }
+            
+        }
+        #endregion
     }
 }
