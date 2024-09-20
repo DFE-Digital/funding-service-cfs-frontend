@@ -257,7 +257,17 @@ export function CalculationSourceCode(props: CalculationSourceCodeProps) {
               )}
               {state.calculationBuild.providerResult !== undefined && (
                 <p className="govuk-body">
-                  <strong>Provider result: {state.calculationBuild.providerResult.value}</strong>
+                  <strong>
+                      Provider result: {
+                       (() => {                            
+                          const value : any = state.calculationBuild.providerResult?.value;                        
+                          if(state.calculationBuild.providerResult?.calculationDataType === CalculationDataType.Decimal){
+                           return value % 1 === 0 ? value.toString() : value.toFixed(2);
+                         }
+                          return value;                                                    
+                       })()                        
+                      }
+                    </strong>
                 </p>
               )}
             </div>
