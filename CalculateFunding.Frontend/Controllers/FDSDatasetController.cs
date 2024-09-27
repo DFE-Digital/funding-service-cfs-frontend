@@ -53,6 +53,7 @@ namespace CalculateFunding.Frontend.Controllers
                 await _fdsApiClient.GetFDSDataSchema(fundingStreamId, fundingPeriodId);
 
             List<DatasetDefinitionByFundingStream> fdsDataSchemaContents = result.Content.ToList();
+
             if (AdultStream.IsExists(fundingStreamId))
             {
                 const string MultiYearSchemaName = "Master Allocation Sheet";
@@ -65,23 +66,31 @@ namespace CalculateFunding.Frontend.Controllers
                 //Do it only if the multiyear schema is not present in the avoided list.
                 if (fdsDataSchemaContents.Where(_ => _.Name.Equals(MultiYearSchemaName)).Any())
                 {
+                    fdsDataSchemaContents.RemoveAll(item => item.Name == "Master Allocation Sheet");
+
                     string lastYearFundingPeriod = FormatStrings.GetPreviousFundingPeriod(fundingPeriodId, 1);
                     string secondLastYearFundingPeriod = FormatStrings.GetPreviousFundingPeriod(fundingPeriodId, 2);
+                    string thirdLastYearFundingPeriod = FormatStrings.GetPreviousFundingPeriod(fundingPeriodId, 3);
 
                     //Todo - Add cancellation token to fdsapi and use it in loop to get data for the further optimization and generic implementation
-                    ApiResponse<IEnumerable<DatasetDefinitionByFundingStream>> resultForPreviousYear =
+                    ApiResponse<IEnumerable<DatasetDefinitionByFundingStream>> resultForLastYear =
                         await _fdsApiClient.GetFDSDataSchema(fundingStreamId, lastYearFundingPeriod);
 
-                    UpdateFDSDataSchemaByYear(fundingStreamId, lastYearFundingPeriod, MultiYearSchemaName, fdsDataSchemaContents, resultForPreviousYear.Content);
+                    UpdateFDSDataSchemaByYear(fundingStreamId, lastYearFundingPeriod, MultiYearSchemaName, fdsDataSchemaContents, resultForLastYear.Content);
 
-                    ApiResponse<IEnumerable<DatasetDefinitionByFundingStream>> resultFor2PreviousYear =
+                    ApiResponse<IEnumerable<DatasetDefinitionByFundingStream>> resultForSecondLastYear =
                         await _fdsApiClient.GetFDSDataSchema(fundingStreamId, secondLastYearFundingPeriod);
 
-                    UpdateFDSDataSchemaByYear(fundingStreamId, secondLastYearFundingPeriod, MultiYearSchemaName, fdsDataSchemaContents, resultFor2PreviousYear.Content);
+                    UpdateFDSDataSchemaByYear(fundingStreamId, secondLastYearFundingPeriod, MultiYearSchemaName, fdsDataSchemaContents, resultForSecondLastYear.Content);
+
+
+                    ApiResponse<IEnumerable<DatasetDefinitionByFundingStream>> resultForThirdLastYear =
+                        await _fdsApiClient.GetFDSDataSchema(fundingStreamId, thirdLastYearFundingPeriod);
+
+                    UpdateFDSDataSchemaByYear(fundingStreamId, thirdLastYearFundingPeriod, MultiYearSchemaName, fdsDataSchemaContents, resultForThirdLastYear.Content);
+
                 }
-
             }
-
             return result.Handle(nameof(DatasetDefinitionByFundingStream),
                 onSuccess: x => Ok(fdsDataSchemaContents.OrderBy(_ => _.Name).ToList()),
                 onNotFound: x => NotFound("No FDS data schemas exist for the selected funding stream"));
