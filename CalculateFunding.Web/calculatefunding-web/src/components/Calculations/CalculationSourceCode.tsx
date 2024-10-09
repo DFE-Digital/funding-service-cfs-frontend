@@ -2,7 +2,6 @@
 
 import { compileCalculationPreviewService } from "../../services/calculationService";
 import {
-  CalculationCompilePreviewResponse,
   CalculationDataType,
   CompilerOutputViewModel,
   PreviewCompileRequestViewModel,
@@ -261,10 +260,10 @@ export function CalculationSourceCode(props: CalculationSourceCodeProps) {
                       Provider result: {
                        (() => {                            
                           const value : any = state.calculationBuild.providerResult?.value;                        
-                          if(state.calculationBuild.providerResult?.calculationDataType === CalculationDataType.Decimal){
-                           return value % 1 === 0 ? value.toString() : value.toFixed(2);
-                         }
-                          return value;                                                    
+                                             if (value !== null && state.calculationBuild.providerResult?.calculationDataType === CalculationDataType.Decimal) {
+                                                  return value % 1 === 0 ? value.toString() : value.toFixed(2);
+                                              }
+                                              return value;                                              
                        })()                        
                       }
                     </strong>
