@@ -24,6 +24,7 @@ import { JobDetails } from "../../../types/jobDetails";
 import { Permission } from "../../../types/Permission";
 import { FundingActionType } from "../../../types/PublishedProvider/PublishedProviderFundingCount";
 import { Section } from "../../../types/Sections";
+const SafeLink = Link as any;
 
 export interface FundingManagementApprovalsConfirmFundingRouteProps {
   fundingStreamId: string;
@@ -313,12 +314,12 @@ const ButtonControlsSection = ({
             Change selection
           </button> 
         )}
-        <Link
+        <SafeLink
           to={`/FundingManagement/Release/Results/${fundingStreamId}/${fundingPeriodId}/${specificationId}`}
           className="govuk-link govuk-link--no-visited-state"
         >
           Cancel
-        </Link>       
+        </SafeLink>       
       </div>
     </div>
   </section>

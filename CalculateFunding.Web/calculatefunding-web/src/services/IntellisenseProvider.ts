@@ -617,7 +617,7 @@ export function convertClassToVariables(
     return variables;
   }
 
-  root.properties.forEach((property) => {
+  root.properties.forEach((property : any) => {
     const propLowerCaseName = property.name.toLowerCase();
 
     variables[propLowerCaseName] = {
@@ -638,7 +638,7 @@ export function convertClassToVariables(
     }
   });
 
-  root.methods.forEach((method) => {
+  root.methods.forEach((method : any) => {
     variables[method.name.toLowerCase()] = {
       description: method.description,
       friendlyName: method.friendlyName,
@@ -668,8 +668,8 @@ export function findEnum(root: ITypeInformationResponse[] | undefined, entityId:
     return enumItem;
   }
 
-  root.forEach((information) => {
-    const method = information.methods?.find((m) => m.entityId == entityId);
+  root.forEach((information : any) => {
+    const method = information.methods?.find((m : any) => m.entityId == entityId);
     if (method !== undefined)
       enumItem = {
         description: method.description,

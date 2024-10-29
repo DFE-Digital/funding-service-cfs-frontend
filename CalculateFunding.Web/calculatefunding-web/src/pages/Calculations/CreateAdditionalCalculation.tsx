@@ -1,7 +1,6 @@
 import React, { useState } from "react";
 import { RouteComponentProps, useHistory } from "react-router";
 import { Link } from "react-router-dom";
-
 import { Breadcrumb, Breadcrumbs } from "../../components/Breadcrumbs";
 import {
   CalculationSourceCode,
@@ -23,6 +22,7 @@ import { CreateAdditionalCalculationViewModel } from "../../types/Calculations/C
 import { Permission } from "../../types/Permission";
 import { Section } from "../../types/Sections";
 import { ValueType } from "../../types/ValueType";
+const SafeLink = Link as any;
 
 export interface CreateAdditionalCalculationProps {
   excludeMonacoEditor?: boolean;
@@ -229,13 +229,13 @@ export function CreateAdditionalCalculation({
               Save and continue
             </button>
 
-            <Link
+            <SafeLink
               to={`/ViewSpecification/${specificationId}`}
               className="govuk-button govuk-button--secondary"
               data-module="govuk-button"
             >
               Cancel
-            </Link>
+            </SafeLink>
           </div>
         </div>
       </fieldset>

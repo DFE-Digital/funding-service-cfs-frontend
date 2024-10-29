@@ -9,7 +9,6 @@ import { showDebugMain } from "../../testing-utils";
 import { useTemplateUtils } from "../../testing-utils/useTemplateUtils";
 import { useTemplateVersionsUtils } from "../../testing-utils/useTemplateVersionsUtils";
 
-
 describe("Template Versions page when there are two versions and I have no permissions ", () => {
 
   beforeEach(() => {
@@ -27,11 +26,11 @@ describe("Template Versions page when there are two versions and I have no permi
   });
 
   it("does render versions list correctly", async () => {
-    const { getByTestId } = renderPage();
+    renderPage();
     showDebugMain()
     await waitFor(() => {
-      expect(getByTestId("version-1")).toBeInTheDocument();
-      expect(getByTestId("version-2")).toBeInTheDocument();
+      expect(screen.getByTestId("version-1")).toBeInTheDocument();
+      expect(screen.getByTestId("version-2")).toBeInTheDocument();
     });
   });
 
@@ -49,9 +48,9 @@ describe("Template Versions page when there are two versions and I have no permi
     });
 
     it("does render no results correctly", async () => {
-      const { getByTestId } = renderPage();
+      renderPage();
       await waitFor(() => {
-        expect(getByTestId("no-results")).toBeVisible();
+        expect(screen.getByTestId("no-results")).toBeVisible();
         expect(screen.queryByText("There are no records to match your search")).toBeInTheDocument();
       });
     });

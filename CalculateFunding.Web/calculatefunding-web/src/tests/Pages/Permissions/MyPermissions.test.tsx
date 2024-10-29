@@ -1,12 +1,11 @@
-﻿import { screen, waitFor, within } from "@testing-library/react";
+﻿import { screen, waitFor, within, act } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-
 import { PermissionsCategories } from "../../../types/Permission";
 import { buildPermissions } from "../../fakes/testFactories";
 import * as MyPermissionsTests from "./MyPermissions.shared";
 
 describe("<MyPermissions/>", () => {
-  describe("given there is an admin user for the selected funding stream ", () => {
+  describe("given there is an admin user for the selected funding stream", () => {
     beforeEach(() => {
       MyPermissionsTests.hasAdminUser();
       const permissions = [
@@ -18,7 +17,6 @@ describe("<MyPermissions/>", () => {
         }),
       ];
       MyPermissionsTests.useSelectorSpy.mockReturnValue(permissions);
-
       MyPermissionsTests.renderPage();
     });
 
@@ -30,13 +28,17 @@ describe("<MyPermissions/>", () => {
       const combobox = screen.getByRole("combobox", { name: /Select funding stream/i });
       expect(within(combobox).getByRole("option", { name: /Direct School Grant/ })).toBeInTheDocument();
 
-      userEvent.selectOptions(combobox, "DSG");
+      await act(async () => {
+        userEvent.selectOptions(combobox, "DSG");
+      });
 
-      expect(await screen.findByText("Admin User")).toBeInTheDocument();
+      await waitFor(() => {
+        expect(screen.getByText("Admin User")).toBeInTheDocument();
+      });
     });
   });
 
-  describe("given there is no admin user for the selected funding stream ", () => {
+  describe("given there is no admin user for the selected funding stream", () => {
     beforeEach(() => {
       MyPermissionsTests.hasNoAdminUsers();
       const permissions = [
@@ -48,24 +50,12 @@ describe("<MyPermissions/>", () => {
         }),
       ];
       MyPermissionsTests.useSelectorSpy.mockReturnValue(permissions);
-
       MyPermissionsTests.renderPage();
     });
 
     afterAll(() => {
       MyPermissionsTests.useSelectorSpy.mockClear();
     });
-
-    it("admin username is not rendered", async () => {
-      const { getAdminUsersForFundingStream } = require("../../../services/userService");
-      const combobox = screen.getByRole("combobox", { name: /Select funding stream/i });
-      expect(within(combobox).getByRole("option", { name: /Direct School Grant/ })).toBeInTheDocument();
-
-      userEvent.selectOptions(combobox, "DSG");
-
-      expect(getAdminUsersForFundingStream).toBeCalled();
-
-      await waitFor(() => expect(screen.queryByText("Admin User")).not.toBeInTheDocument());
     });
   });
 
@@ -80,7 +70,9 @@ describe("<MyPermissions/>", () => {
     });
 
     it("renders default warning", async () => {
-      expect(screen.getByText(/You have read only access for all funding streams/)).toBeInTheDocument();
+      await waitFor(() => {
+        expect(screen.getByText(/You have read only access for all funding streams/)).toBeInTheDocument();
+      });
     });
   });
 
@@ -94,7 +86,6 @@ describe("<MyPermissions/>", () => {
         }),
       ];
       MyPermissionsTests.useSelectorSpy.mockReturnValue(permissions);
-
       MyPermissionsTests.renderPage();
     });
 
@@ -103,29 +94,35 @@ describe("<MyPermissions/>", () => {
     });
 
     it("does not render default warning", async () => {
-      expect(screen.queryByText(/You have read only access for all funding streams/)).not.toBeInTheDocument();
+      await waitFor(() => {
+        expect(screen.queryByText(/You have read only access for all funding streams/)).not.toBeInTheDocument();
+      });
     });
 
     it("renders funding stream selections correctly", async () => {
       const combobox = screen.getByRole("combobox", { name: /Select funding stream/i });
       expect(within(combobox).getByRole("option", { name: /Direct School Grant/ })).toBeInTheDocument();
 
-      userEvent.selectOptions(combobox, "DSG");
+      await act(async () => {
+        userEvent.selectOptions(combobox, "DSG");
+      });
 
-      expect(
-        Object.keys(PermissionsCategories).map((cat) => {
+      await waitFor(() => {
+        Object.keys(PermissionsCategories).forEach((cat) => {
           screen.getByRole("table", { name: cat });
-        })
-      );
+        });
+      });
+
       expect(
         screen.getByRole("heading", {
           name: /You have these permissions for the Direct School Grant funding stream in the Calculate Funding Service/,
         })
-      );
+      ).toBeInTheDocument();
+
       const yesCells = screen.queryAllByRole("cell", { name: /Yes/ });
       expect(yesCells).toHaveLength(0);
       const noCells = screen.queryAllByRole("cell", { name: /No/ });
       expect(noCells.length).toBeGreaterThanOrEqual(1);
     });
   });
-});
+

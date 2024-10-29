@@ -1,9 +1,9 @@
 ﻿import React from "react";
 import { Link } from "react-router-dom";
-
 import { ProviderProfileTotalsForStreamAndPeriod } from "../../types/ProviderProfileTotalsForStreamAndPeriod";
 import { SpecificationSummary } from "../../types/SpecificationSummary";
 import { FormattedNumber, NumberType } from "../FormattedNumber";
+const SafeLink = Link as any;
 
 export const ProviderFundingProfilingSummary = ({
   providerId,
@@ -71,13 +71,13 @@ export const ProviderFundingProfilingSummary = ({
       {specification && specification.fundingStreams && specification.fundingStreams.length > 0 && (
         <p className="govuk-body">
           History of previous{" "}
-          <Link
+          <SafeLink
             to={`/Approvals/ProfilingHistory/${specification.id}/${providerId}/${specCoreProviderVersionId}/${specification.fundingStreams[0].id}/${specification.fundingPeriod.id}`}
             className="govuk-button"
             data-module="govuk-button"
           >
             profiles
-          </Link>
+          </SafeLink>
         </p>
       )}
     </section>

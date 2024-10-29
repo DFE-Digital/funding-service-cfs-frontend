@@ -40,6 +40,7 @@ const mockPeriods: Period[] = [
   },
 ];
 
+
 describe("<ProfilePatternSelector ", () => {
   it("renders correctly", () => {
     render(

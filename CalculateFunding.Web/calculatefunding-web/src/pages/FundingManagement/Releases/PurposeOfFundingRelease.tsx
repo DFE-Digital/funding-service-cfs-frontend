@@ -19,6 +19,7 @@ export interface PurposeOfFundingReleaseProps {
   fundingStreamId: string;
   fundingPeriodId: string;
   specificationId: string;
+  [key: string]: any;
 }
 
 export const PurposeOfFundingRelease = ({ match }: RouteComponentProps<PurposeOfFundingReleaseProps>) => {

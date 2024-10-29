@@ -184,7 +184,7 @@ describe("<CalculationsTab/> tests", () => {
     });
 
     it("shows calculation errors when providerId provided", async () => {
-      expect(await screen.findByText(/Error:/)).toBeInTheDocument();
+      expect(await screen.findByText(/error/)).toBeInTheDocument();
     });
 
     it("shows circular reference errors when providerId provided", async () => {

@@ -1,4 +1,4 @@
-import { renderHook } from "@testing-library/react-hooks";
+import { renderHook, act, waitFor } from "@testing-library/react";
 import * as redux from "react-redux";
 
 import { useTemplatePermissions } from "../../hooks/TemplateBuilder/useTemplatePermissions";

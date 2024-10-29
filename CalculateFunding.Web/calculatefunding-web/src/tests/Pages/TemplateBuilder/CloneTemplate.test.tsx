@@ -94,8 +94,8 @@ describe("Clone Template page when I have no create permissions ", () => {
   });
 
   it("renders a permission status warning", async () => {
-    const { getByTestId } = renderCloneTemplatePage();
-    await waitFor(() => expect(getByTestId("permission-alert-message")).toBeInTheDocument());
+    renderCloneTemplatePage();
+    await waitFor(() => expect(screen.getByTestId("permission-alert-message")).toBeInTheDocument());
   });
 });
 
@@ -141,12 +141,12 @@ describe("Clone Template page when I have create permissions ", () => {
   });
 
   it("does render funding period drop down list with correct options", async () => {
-    const { getByTestId, getByText, container } = renderCloneTemplatePage();
+    renderCloneTemplatePage();
     await waitFor(() => {
       expect(screen.queryByText("Select a funding stream")).not.toBeInTheDocument();
-      expect(getByText("Select a funding period")).toBeInTheDocument();
-      expect(getByTestId("fundingPeriodId")).toBeInTheDocument();
-      expect(container.querySelector("option")).toBeInTheDocument();
+      expect(screen.getByText("Select a funding period")).toBeInTheDocument();
+      expect(screen.getByTestId("fundingPeriodId")).toBeInTheDocument();
+      expect(document.querySelector("option")).toBeInTheDocument();
       expect(screen.getByDisplayValue("Period 2021")).toBeInTheDocument();
     });
   });
@@ -164,12 +164,12 @@ describe("Clone Template page when no funding streams exist", () => {
   });
 
   it("renders an error message", async () => {
-    const { getByText, container } = renderCloneTemplatePage();
+    renderCloneTemplatePage();
     await waitFor(() => {
-      expect(getByText("There is a problem")).toBeInTheDocument();
+      expect(screen.getByText("There is a problem")).toBeInTheDocument();
       expect(screen.queryByTestId("fundingStreamId")).not.toBeInTheDocument();
       expect(screen.queryByTestId("fundingPeriodId")).not.toBeInTheDocument();
-      expect(container.querySelector("option")).not.toBeInTheDocument();
+      expect(document.querySelector("option")).not.toBeInTheDocument();
     });
   });
 });
@@ -199,12 +199,12 @@ describe("Clone Template page when a funding stream exists but I don't have perm
   });
 
   it("renders an error message", async () => {
-    const { getByText, container } = renderCloneTemplatePage();
+    renderCloneTemplatePage();
     await waitFor(() => {
-      expect(getByText("There is a problem")).toBeInTheDocument();
+      expect(screen.getByText("There is a problem")).toBeInTheDocument();
       expect(screen.queryByTestId("fundingStreamId")).not.toBeInTheDocument();
       expect(screen.queryByTestId("fundingPeriodId")).not.toBeInTheDocument();
-      expect(container.querySelector("option")).not.toBeInTheDocument();
+      expect(document.querySelector("option")).not.toBeInTheDocument();
     });
   });
 });

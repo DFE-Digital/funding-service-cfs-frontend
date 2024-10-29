@@ -4,7 +4,6 @@ import { useQuery } from "react-query";
 import { useSelector } from "react-redux";
 import { RouteComponentProps } from "react-router";
 import { Link } from "react-router-dom";
-
 import { BackToTop } from "../../components/BackToTop";
 import { Breadcrumb, Breadcrumbs } from "../../components/Breadcrumbs";
 import SpecificationDataRelationshipsGrid from "../../components/Datasets/SpecificationDataRelationshipsGrid";
@@ -21,6 +20,7 @@ import { SpecificationDatasetRelationshipsViewModel } from "../../types/Datasets
 import { JobType } from "../../types/jobType";
 import { Section } from "../../types/Sections";
 import { MonitorFallback, MonitorMode } from "types/Jobs/JobSubscriptionModels";
+const SafeLink = Link as any;
 
 export interface DataRelationshipsRouteProps {
   specificationId: string;
@@ -157,7 +157,7 @@ addSub({
 
 const AddDataRelationshipButton = React.memo((props: { specificationId: string; specToSpec: boolean }) => {
   return (
-    <Link
+    <SafeLink
       id={"create-dataset-link"}
       to={
         props.specToSpec
@@ -168,6 +168,6 @@ const AddDataRelationshipButton = React.memo((props: { specificationId: string; 
       data-module="govuk-button"
     >
       Add new data set
-    </Link>
+    </SafeLink>
   );
 });

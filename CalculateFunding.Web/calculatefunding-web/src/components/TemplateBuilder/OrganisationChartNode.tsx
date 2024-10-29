@@ -20,10 +20,10 @@ import {
 interface OrganisationChartNodeProps {
   id?: string;
   datasource: FundingLineOrCalculation;
-  NodeTemplate: React.ReactType;
-  draggable: boolean;
-  collapsible: boolean;
-  multipleSelect: boolean;
+  NodeTemplate: any;
+  draggable?: boolean;
+  collapsible?: boolean;
+  multipleSelect?: boolean;
   changeHierarchy?: (
     draggedItemData: FundingLineOrCalculation,
     draggedItemDsKey: number,
@@ -43,24 +43,17 @@ interface OrganisationChartNodeProps {
   nextId?: number;
   dsKey: number;
   addNodeToRefs?: (id: string, ref: React.MutableRefObject<any>) => void;
-  expandAllChildren: boolean;
+  expandAllChildren?: boolean;
   hasCloneParent: boolean;
   expandParent?: () => void;
 }
 
-const defaultProps = {
-  draggable: false,
-  collapsible: true,
-  multipleSelect: false,
-  expandAllChildren: true,
-};
-
 function OrganisationChartNode({
   datasource,
   NodeTemplate,
-  draggable,
-  collapsible,
-  multipleSelect,
+  draggable = false,
+  collapsible = true,
+  multipleSelect = false,
   changeHierarchy,
   cloneNode,
   isEditMode,
@@ -70,7 +63,7 @@ function OrganisationChartNode({
   nextId,
   dsKey,
   addNodeToRefs,
-  expandAllChildren,
+  expandAllChildren = true,
   hasCloneParent,
   expandParent,
 }: OrganisationChartNodeProps) {
@@ -328,7 +321,5 @@ function OrganisationChartNode({
     </li>
   );
 }
-
-OrganisationChartNode.defaultProps = defaultProps;
 
 export default OrganisationChartNode;

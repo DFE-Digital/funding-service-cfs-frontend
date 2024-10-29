@@ -1,6 +1,6 @@
-import { mount } from "enzyme";
 import React from "react";
-
+import { render, fireEvent } from "@testing-library/react";
+import '@testing-library/jest-dom';
 import OrganisationChartNode from "../../../components/TemplateBuilder/OrganisationChartNode";
 import NodeTemplate from "../../../components/TemplateBuilder/TemplateBuilderNode";
 import { sendDragInfo } from "../../../services/templateBuilderService";
@@ -12,23 +12,6 @@ import {
   FundingLineType,
   NodeType,
 } from "../../../types/TemplateBuilderDefinitions";
-
-let changeHierarchy: (
-  draggedItemData: FundingLineOrCalculation,
-  draggedItemDsKey: number,
-  dropTargetId: string,
-  dropTargetDsKey: number
-) => Promise<void>;
-let cloneNode: (
-  draggedItemData: FundingLineOrCalculation,
-  draggedItemDsKey: number,
-  dropTargetId: string,
-  dropTargetDsKey: number
-) => Promise<void>;
-let onClickNode: (node: FundingLineOrCalculationSelectedItem) => void;
-let addNode: (id: string, newChild: FundingLine | Calculation) => Promise<void>;
-let openSideBar: (open: boolean) => void;
-let addNodeToRefs: (id: string, ref: React.MutableRefObject<any>) => void;
 
 jest.mock("../../../services/templateBuilderService", () => {
   const { Subject } = require("rxjs");
@@ -43,13 +26,8 @@ jest.mock("../../../services/templateBuilderService", () => {
     getSelectedNodeInfo: jest.fn(() => subject2.asObservable()),
   };
 });
+
 beforeEach(() => {
-  changeHierarchy = jest.fn();
-  cloneNode = jest.fn();
-  onClickNode = jest.fn();
-  addNode = jest.fn();
-  openSideBar = jest.fn();
-  addNodeToRefs = jest.fn();
   jest.clearAllMocks();
 });
 
@@ -65,76 +43,72 @@ describe("Renders non-cloned nodes correctly", () => {
   };
 
   it("sends drag event info to component", () => {
-    const wrapper = mount(
+    const { getByTestId } = render(
       <OrganisationChartNode
         id="n0"
         datasource={data}
         NodeTemplate={NodeTemplate}
-        changeHierarchy={changeHierarchy}
-        cloneNode={cloneNode}
-        onClickNode={onClickNode}
-        addNode={addNode}
-        openSideBar={openSideBar}
+        changeHierarchy={jest.fn()}
+        cloneNode={jest.fn()}
+        onClickNode={jest.fn()}
+        addNode={jest.fn()}
+        openSideBar={jest.fn()}
         isEditMode={true}
         nextId={1}
         dsKey={0}
-        addNodeToRefs={addNodeToRefs}
+        addNodeToRefs={jest.fn()}
         expandAllChildren={true}
         hasCloneParent={false}
       />
     );
-
-    const node = wrapper.find("div#n0");
-    node.simulate("dragStart", { dataTransfer: { setData: (format: string, data: string) => {} } });
-
+    const node = getByTestId("node-n0");
+    fireEvent.dragStart(node, { dataTransfer: { setData: jest.fn() } });
     expect(sendDragInfo).toHaveBeenCalledTimes(1);
     expect(sendDragInfo).toHaveBeenCalledWith("n0", "FundingLine");
   });
 
   it("does not collapse a non-cloned node on initial render", () => {
-    const wrapper = mount(
+    const { container } = render(
       <OrganisationChartNode
         id="n0"
         datasource={data}
         NodeTemplate={NodeTemplate}
-        changeHierarchy={changeHierarchy}
-        cloneNode={cloneNode}
-        onClickNode={onClickNode}
-        addNode={addNode}
-        openSideBar={openSideBar}
+        changeHierarchy={jest.fn()}
+        cloneNode={jest.fn()}
+        onClickNode={jest.fn()}
+        addNode={jest.fn()}
+        openSideBar={jest.fn()}
         isEditMode={true}
         nextId={1}
         dsKey={0}
-        addNodeToRefs={addNodeToRefs}
+        addNodeToRefs={jest.fn()}
         expandAllChildren={true}
         hasCloneParent={false}
       />
     );
-
-    expect(wrapper.find(".isChildrenCollapsed")).toHaveLength(0);
+    expect(container.querySelector(".isChildrenCollapsed")).toBeNull();
   });
 
   it("does collapse a non-cloned node on initial render if expandAllChildren is false", () => {
-    const wrapper = mount(
+    const { container } = render(
       <OrganisationChartNode
         id="n0"
         datasource={data}
         NodeTemplate={NodeTemplate}
-        changeHierarchy={changeHierarchy}
-        cloneNode={cloneNode}
-        onClickNode={onClickNode}
-        addNode={addNode}
-        openSideBar={openSideBar}
+        changeHierarchy={jest.fn()}
+        cloneNode={jest.fn()}
+        onClickNode={jest.fn()}
+        addNode={jest.fn()}
+        openSideBar={jest.fn()}
         isEditMode={true}
         nextId={1}
         dsKey={0}
-        addNodeToRefs={addNodeToRefs}
+        addNodeToRefs={jest.fn()}
         expandAllChildren={false}
         hasCloneParent={false}
       />
     );
-
-    expect(wrapper.find(".isChildrenCollapsed")).toHaveLength(1);
+    expect(container.querySelector(".isChildrenCollapsed")).not.toBeNull();
   });
 });
 
@@ -150,94 +124,90 @@ describe("Renders cloned nodes correctly", () => {
   };
 
   it("collapses a root cloned node on initial render even if expandAllChildren is true", () => {
-    const wrapper = mount(
+    const { container } = render(
       <OrganisationChartNode
         id="n0:12345"
         datasource={data}
         NodeTemplate={NodeTemplate}
-        changeHierarchy={changeHierarchy}
-        cloneNode={cloneNode}
-        onClickNode={onClickNode}
-        addNode={addNode}
-        openSideBar={openSideBar}
+        changeHierarchy={jest.fn()}
+        cloneNode={jest.fn()}
+        onClickNode={jest.fn()}
+        addNode={jest.fn()}
+        openSideBar={jest.fn()}
         isEditMode={true}
         nextId={1}
         dsKey={0}
-        addNodeToRefs={addNodeToRefs}
+        addNodeToRefs={jest.fn()}
         expandAllChildren={true}
         hasCloneParent={false}
       />
     );
-
-    expect(wrapper.find(".isChildrenCollapsed")).toHaveLength(1);
+    expect(container.querySelector(".isChildrenCollapsed")).not.toBeNull();
   });
 
   it("collapses a root node on initial render if expandAllChildren is false", () => {
-    const wrapper = mount(
+    const { container } = render(
       <OrganisationChartNode
         id="n0:12345"
         datasource={data}
         NodeTemplate={NodeTemplate}
-        changeHierarchy={changeHierarchy}
-        cloneNode={cloneNode}
-        onClickNode={onClickNode}
-        addNode={addNode}
-        openSideBar={openSideBar}
+        changeHierarchy={jest.fn()}
+        cloneNode={jest.fn()}
+        onClickNode={jest.fn()}
+        addNode={jest.fn()}
+        openSideBar={jest.fn()}
         isEditMode={true}
         nextId={1}
         dsKey={0}
-        addNodeToRefs={addNodeToRefs}
+        addNodeToRefs={jest.fn()}
         expandAllChildren={false}
         hasCloneParent={false}
       />
     );
-
-    expect(wrapper.find(".isChildrenCollapsed")).toHaveLength(1);
+    expect(container.querySelector(".isChildrenCollapsed")).not.toBeNull();
   });
 
   it("expands a clone node if parent is a clone and expandAllChildren is true", () => {
-    const wrapper = mount(
+    const { container } = render(
       <OrganisationChartNode
         id="n0:12345"
         datasource={data}
         NodeTemplate={NodeTemplate}
-        changeHierarchy={changeHierarchy}
-        cloneNode={cloneNode}
-        onClickNode={onClickNode}
-        addNode={addNode}
-        openSideBar={openSideBar}
+        changeHierarchy={jest.fn()}
+        cloneNode={jest.fn()}
+        onClickNode={jest.fn()}
+        addNode={jest.fn()}
+        openSideBar={jest.fn()}
         isEditMode={true}
         nextId={1}
         dsKey={0}
-        addNodeToRefs={addNodeToRefs}
+        addNodeToRefs={jest.fn()}
         expandAllChildren={true}
         hasCloneParent={true}
       />
     );
-
-    expect(wrapper.find(".isChildrenCollapsed")).toHaveLength(0);
+    expect(container.querySelector(".isChildrenCollapsed")).toBeNull();
   });
 
   it("collapses a clone node if parent is a clone and expandAllChildren is false", () => {
-    const wrapper = mount(
+    const { container } = render(
       <OrganisationChartNode
         id="n0:12345"
         datasource={data}
         NodeTemplate={NodeTemplate}
-        changeHierarchy={changeHierarchy}
-        cloneNode={cloneNode}
-        onClickNode={onClickNode}
-        addNode={addNode}
-        openSideBar={openSideBar}
+        changeHierarchy={jest.fn()}
+        cloneNode={jest.fn()}
+        onClickNode={jest.fn()}
+        addNode={jest.fn()}
+        openSideBar={jest.fn()}
         isEditMode={true}
         nextId={1}
         dsKey={0}
-        addNodeToRefs={addNodeToRefs}
+        addNodeToRefs={jest.fn()}
         expandAllChildren={false}
         hasCloneParent={true}
       />
     );
-
-    expect(wrapper.find(".isChildrenCollapsed")).toHaveLength(1);
+    expect(container.querySelector(".isChildrenCollapsed")).not.toBeNull();
   });
 });

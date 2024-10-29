@@ -1,6 +1,6 @@
-import { mount } from "enzyme";
 import React from "react";
-
+import { render } from "@testing-library/react";
+import '@testing-library/jest-dom';
 import { CompilationErrorMessageList } from "../../../components/Calculations/CompilationErrorMessageList";
 import {
   CompileErrorSeverity,
@@ -37,16 +37,16 @@ const compilerMessages: CompilerMessage[] = [
     severity: CompileErrorSeverity.Error,
   },
 ];
-const errorMessage = "Error message";
 
-describe("<CompliationErrorMessageList /> renders ", () => {
+describe("<CompilationErrorMessageList /> renders", () => {
   it("the title", () => {
-    const wrapper = mount(<CompilationErrorMessageList compilerMessages={compilerMessages} />);
-    expect(wrapper.find("h2").text()).toBe("There was a compilation error");
+    const { getByText } = render(<CompilationErrorMessageList compilerMessages={compilerMessages} />);
+    expect(getByText("There was a compilation error")).toBeInTheDocument();
   });
 
   it("a table of two rows for the compiler messages", () => {
-    const wrapper = mount(<CompilationErrorMessageList compilerMessages={compilerMessages} />);
-    expect(wrapper.find("table>tbody>tr").length).toBe(2);
+    const { container } = render(<CompilationErrorMessageList compilerMessages={compilerMessages} />);
+    const rows = container.querySelectorAll("table>tbody>tr");
+    expect(rows.length).toBe(2);
   });
 });

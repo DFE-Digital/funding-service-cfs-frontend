@@ -27,16 +27,20 @@ describe("<ConfigurationDownloads /> tests", () => {
 
     it("calls the correct services on initial page load", async () => {
       await setup();
-
+    
       await waitFor(() => expect(getProfilePatternsSpy).toBeCalledTimes(1));
-
-      const profileLink = screen.getByText("Period-111-Stream-111-Line-111-Key-111");
+    
+      const profileLink = await screen.findByText((content, element) =>
+        content.includes("Period-111-Stream-111-Line-111-Key-111")
+      );
+    
       expect(profileLink).toHaveAttribute(
         "href",
         "/api/profiling/patterns/fundingStream/Stream-111/fundingPeriod/Period-111/fundingLineId/Line-111/profilePatternKey/Key-111/fullpattern/download-file"
       );
       expect(profileLink).toHaveAttribute("download");
     });
+    
   });
 });
 

@@ -1,7 +1,6 @@
 ﻿import * as React from "react";
 import { useMemo } from "react";
 import { Link } from "react-router-dom";
-
 import { useErrorContext } from "../../context/ErrorContext";
 import { milliseconds } from "../../helpers/TimeInMs";
 import { useCalculationSummariesBySpecification } from "../../hooks/Calculations/useCalculationSummariesBySpecification";
@@ -20,6 +19,7 @@ import { PublishStatus } from "../../types/PublishStatusModel";
 import { ConfirmationModal } from "../ConfirmationModal";
 import { Details } from "../Details";
 import { LoadingFieldStatus } from "../LoadingFieldStatus";
+const SafeLink = Link as any;
 
 export const ViewSpecificationSummary = ({
   specificationId,
@@ -252,9 +252,9 @@ export const ViewSpecificationSummary = ({
             )}
           {specification.approvalStatus !== "Approved" && (
             <li>
-              <Link to="#" onClick={onApproveSpecification}>
+              <SafeLink to="#" onClick={onApproveSpecification}>
                 Approve specification
-              </Link>
+              </SafeLink>
             </li>
           )}
           {isLoadingSelectedForFunding && <LoadingFieldStatus title={"checking funding status..."} />}
@@ -274,9 +274,9 @@ export const ViewSpecificationSummary = ({
               </li>
             )}
           <li>
-            <Link to={`/Specifications/EditSpecification/${specificationId}`} className="govuk-link">
+            <SafeLink to={`/Specifications/EditSpecification/${specificationId}`} className="govuk-link">
               Edit specification
-            </Link>
+            </SafeLink>
           </li>
         </ul>
 
@@ -290,44 +290,44 @@ export const ViewSpecificationSummary = ({
             (enableNewFundingManagement ? (
               <>
                 <li>
-                  <Link
+                  <SafeLink
                     className={"govuk-link"}
                     to={`/FundingManagement/Approve/Results/${specification.fundingStreams[0].id}/${specification.fundingPeriod.id}/${specificationId}`}
                   >
                     Funding approvals
-                  </Link>
+                  </SafeLink>
                 </li>
                 <li>
-                  <Link
+                  <SafeLink
                     className={"govuk-link"}
                     to={`/FundingManagement/Release/Results/${specification.fundingStreams[0]?.id}/${specification.fundingPeriod.id}/${specificationId}`}
                   >
                     Release management
-                  </Link>
+                  </SafeLink>
                 </li>
               </>
             ) : (
               <li>
-                <Link
+                <SafeLink
                   className={"govuk-link"}
                   to={`/Approvals/SpecificationFundingApproval/${specification.fundingStreams[0].id}/${specification.fundingPeriod.id}/${specificationId}`}
                 >
                   Funding approvals
-                </Link>
+                </SafeLink>
               </li>
             ))}
           {!isLoadingSpecificationResults && specificationHasCalculationResults && (
             <li>
-              <Link className={"govuk-link"} to={`/ViewSpecificationResults/${specificationId}`}>
+              <SafeLink className={"govuk-link"} to={`/ViewSpecificationResults/${specificationId}`}>
                 View specification results
-              </Link>
+              </SafeLink>
             </li>
           )}
            {!isLoadingSpecificationResults && specificationHasCalculationResults && (
             <li>
-              <Link className={"govuk-link"} to={`/ViewSpecificationResults/${specificationId}/downloadable-reports`}>
+              <SafeLink className={"govuk-link"} to={`/ViewSpecificationResults/${specificationId}/downloadable-reports`}>
                 View downloadable reports
-              </Link>
+              </SafeLink>
             </li>
           )}
         </ul>

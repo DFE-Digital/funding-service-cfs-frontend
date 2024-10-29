@@ -24,7 +24,7 @@ import { FundingActionType } from "../../../types/PublishedProvider/PublishedPro
 import { Section } from "../../../types/Sections";
 import { useProfileVariationPointers } from "hooks/Variation/useProfileVariationPointers";
 import { InformationPanel } from "components/InformationPanel";
-
+const SafeLink = Link as any;
 export interface ReprofileBatchRouteProps {
   fundingStreamId: string;
   fundingPeriodId: string;
@@ -327,13 +327,13 @@ export function ReprofileProvidersForFundingApproval({ match }: RouteComponentPr
             >
               Reprofile
             </button>
-            <Link
+            <SafeLink
               className="govuk-button govuk-button--secondary"
               data-module="govuk-button"
               to={`/FundingManagement/Approve/Results/${fundingStreamId}/${fundingPeriodId}/${specificationId}`}
             >
               Cancel
-            </Link>
+            </SafeLink>
           </div>
         </div>
       )}

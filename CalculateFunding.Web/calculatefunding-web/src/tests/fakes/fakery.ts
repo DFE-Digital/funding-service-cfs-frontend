@@ -30,6 +30,8 @@ import {
 } from "../../types/TemplateBuilderDefinitions";
 import { FundingPeriod, FundingStream } from "../../types/viewFundingTypes";
 
+type MatchParams = { [key: string]: string | undefined };
+
 const makeSpecificationSummary = (overrides: Partial<SpecificationSummary> = {}): SpecificationSummary => {
   return {
     id: "WIZ111",
@@ -486,7 +488,7 @@ const makeProviderSummary = (overrides: Partial<ProviderSummary>): ProviderSumma
   };
 };
 
-function makeMatch<T>(params: T, overrides: Partial<match<T>> = {}): match<T> {
+function makeMatch<T extends MatchParams>(params: T, overrides: Partial<match<T>> = {}): match<T> {
   return {
     params,
     url: "",

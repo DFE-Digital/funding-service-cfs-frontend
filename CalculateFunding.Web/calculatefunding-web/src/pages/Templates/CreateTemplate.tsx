@@ -1,7 +1,6 @@
 ﻿import React, { useEffect, useState } from "react";
 import { useHistory } from "react-router";
 import { Link } from "react-router-dom";
-
 import { Breadcrumb, Breadcrumbs } from "../../components/Breadcrumbs";
 import { LoadingStatus } from "../../components/LoadingStatus";
 import { Main } from "../../components/Main";
@@ -22,6 +21,7 @@ import {
   TemplatePermissions,
 } from "../../types/TemplateBuilderDefinitions";
 import { FundingPeriod, FundingStream } from "../../types/viewFundingTypes";
+const SafeLink = Link as any;
 
 export const CreateTemplate = () => {
   const [permittedFundingStreamsWithPeriods, setPermittedFundingStreamsWithPeriods] = useState<
@@ -223,14 +223,14 @@ export const CreateTemplate = () => {
                     </button>
                   )}
                   &nbsp;
-                  <Link
+                  <SafeLink
                     id="cancel-create-template"
                     to="/Templates/List"
                     className="govuk-button govuk-button--secondary"
                     data-module="govuk-button"
                   >
                     Cancel
-                  </Link>
+                  </SafeLink>
                   {saveMessage.length > 0 ? <span className="govuk-error-message">{saveMessage}</span> : null}
                 </div>
               </div>

@@ -1,9 +1,7 @@
-﻿import { renderHook } from "@testing-library/react-hooks";
-import axios from "axios";
+﻿import axios from "axios";
 import MockAdapter from "axios-mock-adapter";
-import React from "react";
+import { renderHook, act, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "react-query";
-import { act } from "react-test-renderer";
 
 import { useFetchLatestSpecificationJob } from "../../hooks/Jobs/useFetchLatestSpecificationJob";
 import { JobResponse } from "../../types/jobDetails";
@@ -87,7 +85,7 @@ describe("useFetchLatestSpecificationJob tests", () => {
     });
 
     it("returns correct latest job", async () => {
-      const { result, waitForNextUpdate } = renderHook(
+      const { result } = renderHook(
         () =>
           useFetchLatestSpecificationJob({
             jobFilter: {
@@ -98,10 +96,10 @@ describe("useFetchLatestSpecificationJob tests", () => {
         { wrapper: QueryClientProviderTestWrapper }
       );
 
-      await act(async () => {
-        await waitForNextUpdate();
-      });
-
+        await waitFor(() => {
+          expect(result.current.isFetching).toBe(false);
+        });
+ 
       expect(result.current.lastJob).not.toBeUndefined();
       if (result.current.lastJob) {
         expect(result.current.lastJob.jobId).toEqual(mockQueuedJobResult2.jobId);

@@ -1,8 +1,8 @@
 import React, { useState } from "react";
 import { Link } from "react-router-dom";
-
 import { CalculationError } from "../../types/Calculations/CalculationError";
 import { AccordionPanel } from "../AccordionPanel";
+const SafeLink = Link as any;
 
 export function CalculationErrors(props: { calculationErrors: CalculationError[] | undefined }) {
   const [allExpanded, setAllExpanded] = useState<boolean>(false);
@@ -54,12 +54,12 @@ export function CalculationErrors(props: { calculationErrors: CalculationError[]
                       <h3 className="govuk-heading-s">Template calculations</h3>
                       {_.templateCalculations.map((templateCalculation) => (
                         <p className="govuk-body">
-                          <Link
+                          <SafeLink
                             className="govuk-link"
                             to={`/Specifications/EditCalculation/${templateCalculation.id}`}
                           >
                             {templateCalculation.name}
-                          </Link>
+                          </SafeLink>
                         </p>
                       ))}
                     </div>
@@ -69,12 +69,12 @@ export function CalculationErrors(props: { calculationErrors: CalculationError[]
                       <h3 className="govuk-heading-s">Additional calculations</h3>
                       {_.additionalCalculations.map((additionalCalculation) => (
                         <p className="govuk-body">
-                          <Link
+                          <SafeLink
                             className="govuk-link"
                             to={`/Specifications/EditCalculation/${additionalCalculation.id}`}
                           >
                             {additionalCalculation.name}
-                          </Link>
+                          </SafeLink>
                         </p>
                       ))}
                     </div>

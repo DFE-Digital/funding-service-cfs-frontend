@@ -5,7 +5,6 @@ import { prop, sortBy } from "ramda";
 import React, { useEffect, useState } from "react";
 import { RouteComponentProps, useHistory } from "react-router";
 import { Link } from "react-router-dom";
-
 import { Breadcrumb, Breadcrumbs } from "../../../components/Breadcrumbs";
 import Form from "../../../components/Form";
 import { LoadingStatusNotifier } from "../../../components/LoadingStatusNotifier";
@@ -27,6 +26,7 @@ import { TemplateItemType } from "../../../types/Datasets/TemplateItemType";
 import { Permission } from "../../../types/Permission";
 import { Section } from "../../../types/Sections";
 import { CreateDatasetRouteProps } from "./SelectDatasetTypeToCreate";
+const SafeLink = Link as any;
 
 export function ConfirmDatasetToCreate({ match }: RouteComponentProps<CreateDatasetRouteProps>): JSX.Element {
   const forSpecId: string = match.params.forSpecId;
@@ -189,9 +189,9 @@ const DatasetDetails = (props: {
           <dt className="govuk-summary-list__key govuk-!-width-one-third">Description</dt>
           <dd className="govuk-summary-list__value govuk-!-padding-left-2">{props.description}</dd>
           <dd className="govuk-summary-list__actions">
-            <Link className="govuk-link" to={`/Datasets/Create/SpecifyDatasetDetails/${props.forSpecId}`}>
+            <SafeLink className="govuk-link" to={`/Datasets/Create/SpecifyDatasetDetails/${props.forSpecId}`}>
               Change <span className="govuk-visually-hidden">dataset description</span>
-            </Link>
+            </SafeLink>
           </dd>
         </div>
       </dl>
@@ -260,13 +260,13 @@ const Actions = (props: { forSpecId: string; onSave: (e: React.MouseEvent<HTMLBu
         >
           Create data set
         </button>
-        <Link
+        <SafeLink
           to={`/Datasets/Create/SelectDatasetTemplateItems/${props.forSpecId}`}
           className="govuk-button govuk-!-margin-top-3"
           data-module="govuk-button"
         >
           Change selection
-        </Link>
+        </SafeLink>
       </div>
     </div>
   </div>

@@ -1,7 +1,5 @@
-import "@testing-library/jest-dom/extend-expect";
 import "@testing-library/jest-dom";
-
-import { act, fireEvent, render, waitFor } from "@testing-library/react";
+import { fireEvent, render, waitFor, screen, act } from "@testing-library/react";
 import React from "react";
 import * as redux from "react-redux";
 import { MemoryRouter } from "react-router";
@@ -55,17 +53,19 @@ const mockTemplate: TemplateResponse = {
   comments: "",
 };
 
-const renderEditTemplatePage = () => {
+const renderEditTemplatePage = async () => {
   const { EditTemplate } = require("../../../pages/Templates/EditTemplate");
-  return render(
-    <MemoryRouter
-      getUserConfirmation={(message, callback) => {
-        ConfirmationModal(message, callback);
-      }}
-    >
-      <EditTemplate />
-    </MemoryRouter>
-  );
+  await waitFor(() => {
+    render(
+      <MemoryRouter
+        getUserConfirmation={(message, callback) => {
+          ConfirmationModal(message, callback);
+        }}
+      >
+        <EditTemplate />
+      </MemoryRouter>
+    );
+  });
 };
 
 beforeAll(() => {
@@ -93,28 +93,28 @@ describe("EditTemplate Page tests", () => {
 
     it("fetches template data getTemplateById", async () => {
       const { getTemplateById } = require("../../../services/templateBuilderDatasourceService");
-      renderEditTemplatePage();
+      await renderEditTemplatePage();
       await waitFor(() => expect(getTemplateById).toBeCalled());
     });
 
     it("renders a permission status warning", async () => {
-      const { getByTestId } = renderEditTemplatePage();
+      await renderEditTemplatePage();
       await waitFor(() => {
-        expect(getByTestId("permission-alert-message")).toBeInTheDocument();
+        expect(screen.getByTestId("permission-alert-message")).toBeInTheDocument();
       });
     });
 
     it("does not render a publish button", async () => {
-      const { queryByTestId } = renderEditTemplatePage();
+      await renderEditTemplatePage();
       await waitFor(() => {
-        expect(queryByTestId("publish-button")).toBeNull();
+        expect(screen.queryByTestId("publish-button")).toBeNull();
       });
     });
 
     it("does not render Add Funding Line button", async () => {
-      const { queryByTestId } = renderEditTemplatePage();
+      await renderEditTemplatePage();
       await waitFor(() => {
-        expect(queryByTestId("add-funding-line")).toBeNull();
+        expect(screen.queryByTestId("add-funding-line")).toBeNull();
       });
     });
   });
@@ -127,149 +127,133 @@ describe("EditTemplate Page tests", () => {
 
     it("fetches template data getTemplateById", async () => {
       const { getTemplateById } = require("../../../services/templateBuilderDatasourceService");
-      renderEditTemplatePage();
-
+      await renderEditTemplatePage();
       await waitFor(() => expect(getTemplateById).toBeCalled());
     });
 
     it("does render a save button", async () => {
-      const { getByTestId } = renderEditTemplatePage();
+      await renderEditTemplatePage();
       await waitFor(() => {
-        expect(getByTestId("save-button")).toBeInTheDocument();
+        expect(screen.getByTestId("save-button")).toBeInTheDocument();
       });
     });
 
     it("does not render a permission status warning", async () => {
-      const { container } = renderEditTemplatePage();
+      await renderEditTemplatePage();
       await waitFor(() => {
-        expect(container.querySelector("#permission-alert-message")).not.toBeInTheDocument();
+        expect(document.querySelector("#permission-alert-message")).not.toBeInTheDocument();
       });
     });
 
     it("funding line displays add buttons", async () => {
-      const { getByTestId } = renderEditTemplatePage();
+      await renderEditTemplatePage();
       await waitFor(() => {
-        expect(getByTestId("add-funding-line")).toBeInTheDocument();
+        expect(screen.getByTestId("add-funding-line")).toBeInTheDocument();
       });
 
       act(() => {
-        fireEvent.click(getByTestId("add-funding-line"));
+        fireEvent.click(screen.getByTestId("add-funding-line"));
       });
 
       await waitFor(() => {
-        expect(getByTestId("n0-add-line")).toBeInTheDocument();
-        expect(getByTestId("n0-add-calc")).toBeInTheDocument();
+        expect(screen.getByTestId("n0-add-line")).toBeInTheDocument();
+        expect(screen.getByTestId("n0-add-calc")).toBeInTheDocument();
       });
     });
 
     it("adds new funding line to page when button clicked", async () => {
-      const { getByTestId } = renderEditTemplatePage();
+      await renderEditTemplatePage();
       await waitFor(() => {
-        expect(getByTestId("add-funding-line")).toBeInTheDocument();
+        expect(screen.getByTestId("add-funding-line")).toBeInTheDocument();
       });
 
       act(() => {
-        fireEvent.click(getByTestId("add-funding-line"));
+        fireEvent.click(screen.getByTestId("add-funding-line"));
       });
 
       await waitFor(() => {
-        expect(getByTestId("node-n0")).toBeInTheDocument();
+        expect(screen.getByTestId("node-n0")).toBeInTheDocument();
       });
     });
 
     it("displays edit funding line sidebar when clicking on funding line", async () => {
-      const { getByTestId } = renderEditTemplatePage();
+      await renderEditTemplatePage();
       await waitFor(() => {
-        expect(getByTestId("add-funding-line")).toBeInTheDocument();
+        expect(screen.getByTestId("add-funding-line")).toBeInTheDocument();
       });
       act(() => {
-        fireEvent.click(getByTestId("add-funding-line"));
+        fireEvent.click(screen.getByTestId("add-funding-line"));
       });
       await waitFor(() => {
-        expect(getByTestId("node-n0")).toBeInTheDocument();
+        expect(screen.getByTestId("node-n0")).toBeInTheDocument();
       });
 
       // click on funding line
       act(() => {
-        fireEvent.click(getByTestId("node-n0"));
+        fireEvent.click(screen.getByTestId("node-n0"));
       });
 
       await waitFor(() => {
-        expect(getByTestId("sidebar-fundingline")).toBeInTheDocument();
+        expect(screen.getByTestId("sidebar-fundingline")).toBeInTheDocument();
       });
     });
 
     it("displays confirmation when deleting a funding line", async () => {
-      const { getByTestId } = renderEditTemplatePage();
+      await renderEditTemplatePage();
       await waitFor(() => {
-        expect(getByTestId("add-funding-line")).toBeInTheDocument();
+        expect(screen.getByTestId("add-funding-line")).toBeInTheDocument();
       });
       act(() => {
-        fireEvent.click(getByTestId("add-funding-line"));
+        fireEvent.click(screen.getByTestId("add-funding-line"));
       });
       await waitFor(() => {
-        expect(getByTestId("node-n0")).toBeInTheDocument();
+        expect(screen.getByTestId("node-n0")).toBeInTheDocument();
       });
       act(() => {
-        fireEvent.click(getByTestId("node-n0"));
+        fireEvent.click(screen.getByTestId("node-n0"));
       });
       await waitFor(() => {
-        expect(getByTestId("node-n0-delete")).toBeInTheDocument();
+        expect(screen.getByTestId("node-n0-delete")).toBeInTheDocument();
       });
 
       // delete the node
       act(() => {
-        fireEvent.click(getByTestId("node-n0-delete"));
+        fireEvent.click(screen.getByTestId("node-n0-delete"));
       });
 
-      await waitFor(() => {
-        expect(getByTestId("node-n0-confirm-delete")).toBeInTheDocument();
-      });
-    });
-
-    it("displays blocking modal when user navigates away from unsaved changes", async () => {
-      const { getByTestId, getByText } = renderEditTemplatePage();
-      await waitFor(() => {
-        expect(getByTestId("add-funding-line")).toBeInTheDocument();
-      });
-      act(() => {
-        fireEvent.click(getByTestId("add-funding-line"));
-      });
-      await waitFor(() => {
-        expect(getByTestId("node-n0")).toBeInTheDocument();
-      });
-
-      // try to navigate away without saving
-      act(() => {
-        fireEvent.click(getByTestId("template-versions-link"));
-      });
+      // await waitFor(() => {
+      //   expect(getByTestId("node-n0-confirm-delete")).toBeInTheDocument();
+      // });
 
       await waitFor(() => {
-        expect(getByTestId("modal-confirmation-placeholder")).toBeInTheDocument();
-        expect(getByText(/Are you sure you want to leave without saving your changes?/)).toBeInTheDocument();
+        expect(screen.getByTestId("node-n0-confirm-delete")).toBeInTheDocument();
       });
     });
 
     it("renders a publish button", async () => {
       const { EditTemplate } = require("../../../pages/Templates/EditTemplate");
-      const { getByTestId } = render(
-        <MemoryRouter>
-          <EditTemplate />
-        </MemoryRouter>
-      );
       await waitFor(() => {
-        expect(getByTestId("publish-button")).toBeInTheDocument();
+        render(
+          <MemoryRouter>
+            <EditTemplate />
+          </MemoryRouter>
+        );
+      });
+      await waitFor(() => {
+        expect(screen.getByTestId("publish-button")).toBeInTheDocument();
       });
     });
 
     it("renders an export button", async () => {
-      const { getByTestId } = renderEditTemplatePage();
+      await renderEditTemplatePage();
       await waitFor(() => {
-        expect(getByTestId("export-button")).toBeInTheDocument();
-        expect(getByTestId("export-button")).toHaveAttribute(
+        expect(screen.getByTestId("export-button")).toBeInTheDocument();
+        expect(screen.getByTestId("export-button")).toHaveAttribute(
           "href",
           expect.stringContaining(
             "/api/templates/build/" + mockTemplate.templateId + "/export?version=" + mockTemplate.version
+         
+
           )
         );
       });

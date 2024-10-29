@@ -4,7 +4,6 @@ import React from "react";
 import { AccessDenied } from "../../../pages/AccessDenied/AccessDenied";
 
 
-
 describe("Access Denied ", () => {
     beforeEach(() => {
         render(<AccessDenied/>);

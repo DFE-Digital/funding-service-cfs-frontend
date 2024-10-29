@@ -8,7 +8,8 @@ import {
   DatasetChangeType,
   DatasetVersionDetails,
   DatasetVersionSearchResponse,
-} from "../../../types/Datasets/DatasetVersionSearchResponse";
+} 
+from "../../../types/Datasets/DatasetVersionSearchResponse";
 
 const mockHistory = { push: jest.fn() };
 const location = createLocation("", "", "");

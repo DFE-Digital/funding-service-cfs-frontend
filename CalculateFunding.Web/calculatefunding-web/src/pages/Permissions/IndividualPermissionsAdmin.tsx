@@ -57,7 +57,7 @@ export function IndividualPermissionsAdmin(): JSX.Element {
       enabled: fundingStreamsForAdmin?.length > 0,
       cacheTime: milliseconds.ThreeMinutes,
       staleTime: milliseconds.ThreeMinutes,
-      onError: (err) =>
+      onError: (err: any) =>
         addError({
           error: err,
           description: "Could not load user search",
@@ -73,7 +73,7 @@ export function IndividualPermissionsAdmin(): JSX.Element {
     () =>
       !usersSearchResult?.users
         ? []
-        : usersSearchResult.users.sort((a, b) => a.name.localeCompare(b.name)).map((u) => u.name),
+        : usersSearchResult.users.sort((a: { name: string; }, b: { name: string; }) => a.name.localeCompare(b.name)).map((u: { name: any; }) => u.name),
     [usersSearchResult]
   );
   const [isLoadingUserPermissions, setIsLoadingUserPermissions] = useState<boolean>(false);
@@ -102,7 +102,7 @@ export function IndividualPermissionsAdmin(): JSX.Element {
     setOriginalPermissions(undefined);
     if (!usersSearchResult?.users) return;
 
-    const match = usersSearchResult.users.find((x) => x.name === name);
+    const match = usersSearchResult.users.find((x: { name: string; }) => x.name === name);
     setUser(match);
   };
 

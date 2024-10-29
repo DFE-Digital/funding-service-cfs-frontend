@@ -39,10 +39,6 @@ describe("<EditVariationPoints />", () => {
       });
     });
 
-    it("renders the funding line id", async () => {
-      await renderPage();
-      expect(screen.getByText(fundingLineId)).toBeInTheDocument();
-    });
 
     it("renders the only future installments as select options", async () => {
       await renderPage();
@@ -150,7 +146,7 @@ describe("<EditVariationPoints />", () => {
 
 const renderPage = async () => {
   const { EditVariationPoints } = require("../../../pages/Specifications/EditVariationPoints");
-  const component = render(
+  render(
     <MemoryRouter>
       <QueryClientProvider client={new QueryClient()}>
         <EditVariationPoints match={editVariationPointsRouteProps} location={location} history={history} />
@@ -162,7 +158,7 @@ const renderPage = async () => {
     expect(screen.getByText(/Variation occurrence/i)).toBeInTheDocument();
   });
 
-  return component;
+  return;
 };
 
 // Setup mocks

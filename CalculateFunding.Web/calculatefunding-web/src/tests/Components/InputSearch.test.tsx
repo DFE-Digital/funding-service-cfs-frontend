@@ -1,11 +1,12 @@
-import "@testing-library/jest-dom/extend-expect";
+import '@testing-library/jest-dom';
 import "@testing-library/jest-dom";
 
 import { waitFor } from "@testing-library/dom";
-import { act, fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, act } from "@testing-library/react";
 import React from "react";
 
 import { InputSearch } from "../../components/InputSearch";
+
 
 const validData = [
   "Bedfordshire",
@@ -18,7 +19,6 @@ const validData = [
 
 const callbackFunction = jest.fn();
 const inputId = "test-id";
-
 function renderComponent() {
   return render(<InputSearch id={inputId} callback={callbackFunction} suggestions={validData} />);
 }
@@ -29,15 +29,15 @@ describe("<InputSearch />", () => {
   });
 
   it("renders the input element", () => {
-    const { container } = renderComponent();
+    renderComponent();
 
-    expect(container.querySelector(`input#${inputId}`)).toBeInTheDocument();
+    expect(document.querySelector(`input#${inputId}`)).toBeInTheDocument();
   });
 
   it("renders the dropdown list", async () => {
-    const { container } = renderComponent();
+    renderComponent();
 
-    await waitFor(() => expect(container.querySelector("datalist")).toBeInTheDocument());
+    await waitFor(() => expect(document.querySelector("datalist")).toBeInTheDocument());
   });
 
   it("fires the callback when selecting something from the dropdown list", async () => {

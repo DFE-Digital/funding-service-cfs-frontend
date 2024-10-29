@@ -1,6 +1,7 @@
 import React from "react";
 import { Link } from "react-router-dom";
 import { AffectedCalculationResponse } from "types/Datasets/AffectedCalculationResponse";
+const SafeLink = Link as any;
 
 
 export const AffectedCalcsTable = ({
@@ -33,7 +34,7 @@ export const AffectedCalcsTable = ({
                 <tbody className="govuk-table__body">
                 {affectedCalculations.map((affectedCalculation : AffectedCalculationResponse ) => (
                     <tr className="govuk-table__row">                
-                      <td className="govuk-table__cell"><Link className=" govuk-link govuk-link--no-visited-state govuk-table__header" target="_blank"  to={`/Specifications/EditCalculation/${affectedCalculation.id}`}>{affectedCalculation.name}</Link></td>                               
+                      <td className="govuk-table__cell"><SafeLink className=" govuk-link govuk-link--no-visited-state govuk-table__header" target="_blank"  to={`/Specifications/EditCalculation/${affectedCalculation.id}`}>{affectedCalculation.name}</SafeLink></td>                               
                       <td className="govuk-table__cell">{affectedCalculation.removedDataFields.map((str, i) => (
                             <span key={i}>
                                 {str}

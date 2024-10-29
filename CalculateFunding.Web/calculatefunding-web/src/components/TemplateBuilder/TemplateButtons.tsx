@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-
 import { TemplateStatus } from "../../types/TemplateBuilderDefinitions";
+const SafeLink = Link as any;
 
 export interface ITemplateButtonsProps {
   isEditMode: boolean;
@@ -121,13 +121,13 @@ export const TemplateButtons: React.FC<ITemplateButtonsProps> = ({
           </>
         )}
         {hasTemplateContent && canCreateTemplate && !unsavedChanges && (
-          <Link
+          <SafeLink
             to={`/Templates/${templateId}/Clone/${templateVersion}`}
             className="govuk-button right-align govuk-!-margin-left-1 govuk-!-margin-right-0"
             data-testid="clone-button"
           >
             Clone template
-          </Link>
+          </SafeLink>
         )}
         {!unsavedChanges && hasTemplateContent && (
           <a

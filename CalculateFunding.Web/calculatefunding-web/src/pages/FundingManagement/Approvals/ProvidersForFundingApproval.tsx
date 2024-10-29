@@ -42,6 +42,7 @@ export interface ProvidersForFundingApprovalProps {
   fundingStreamId: string;
   fundingPeriodId: string;
   specificationId: string;
+  [key: string]: any;
 }
 
 export const ProvidersForFundingApproval = ({
@@ -99,29 +100,6 @@ export const ProvidersForFundingApproval = ({
           state.searchCriteria.fundingPeriodId) !== undefined,
     }
   );
-
-  /*const {
-    isLoadingCanRefreshSpec,
-    refetchCanRefreshSpec: runRefreshChecks,
-  } = useCanRefreshSpec({
-    specificationId: specificationId,
-    options: {
-      enabled: false, // we only trigger this through the refetch
-      onSuccess: () => ConfirmationModal(<ConfirmRefreshModelBody />, refreshFunding, "Confirm", "Cancel"),
-      onError: (error) => {
-        window.scrollTo(0, 0);
-        const axiosError = error as AxiosError;
-        if (axiosError && axiosError.response && axiosError.response.status === 400) {
-          addValidationErrors({
-            validationErrors: axiosError.response.data,
-            message: "Error trying to refresh funding",
-          });
-        } else {
-          addError({ error: error, description: "Error trying to refresh funding" });
-        }
-      },
-    },
-  });*/
 
   const actionJobs: JobDetails[] = useMemo(
     () =>

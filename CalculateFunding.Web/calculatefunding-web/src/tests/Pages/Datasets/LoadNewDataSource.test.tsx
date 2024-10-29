@@ -186,7 +186,7 @@ const submitForm = async () => {
 
 const renderPage = async () => {
   const { LoadNewDataSource } = require("../../../pages/Datasets/LoadNewDataSource");
-  const component = render(
+  render(
     <MemoryRouter>
       <QueryClientProviderTestWrapper>
         <LoadNewDataSource />
@@ -196,7 +196,7 @@ const renderPage = async () => {
   await waitFor(() => {
     expect(screen.queryByText(/loading/i)).not.toBeInTheDocument();
   });
-  return component;
+  return;
 };
 
 const useSelectorSpy = jest.spyOn(redux, "useSelector");

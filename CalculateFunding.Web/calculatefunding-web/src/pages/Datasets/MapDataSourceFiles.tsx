@@ -1,6 +1,5 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-
 import { BackToTop } from "../../components/BackToTop";
 import { Breadcrumb, Breadcrumbs } from "../../components/Breadcrumbs";
 import { DateTimeFormatter } from "../../components/DateTimeFormatter";
@@ -20,6 +19,7 @@ import { SearchMode } from "../../types/SearchMode";
 import { Section } from "../../types/Sections";
 import { SearchFacetValue } from "types/TemplateBuilderDefinitions";
 import { FacetValue } from "../../types/Facet";
+const SafeLink = Link as any;
 
 export function MapDataSourceFiles() {
   const initialDatasetRelationships: SpecificationDatasourceRelationshipViewModel = {
@@ -232,7 +232,7 @@ export function MapDataSourceFiles() {
         title={"Map data source files"}
         titleCaption={"Map data source files to data sets for a specification"}
       />
-      <div className="govuk-grid-row">
+      <div className="govuk-grid-row" data-testid="map-datasource-files" >
       <div className="govuk-grid-column-one-third filterScroll position-sticky">
           <MapDataSourceFilesSearchFilters
               searchCriteria={searchCriteria}
@@ -282,9 +282,9 @@ export function MapDataSourceFiles() {
                           No data sets exist for specification
                         </p>
                         <p className="govuk-body-s">
-                          <Link to={`/Datasets/CreateDataset/${dr.specificationId}`}>
+                          <SafeLink to={`/Datasets/CreateDataset/${dr.specificationId}`}>
                             Create new data set
-                          </Link>
+                          </SafeLink>
                         </p>
                       </span>
                     )}

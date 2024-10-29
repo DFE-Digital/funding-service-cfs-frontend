@@ -5,7 +5,6 @@ import { cloneDeep } from "lodash";
 import * as React from "react";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-
 import { useCalculationCircularDependencies } from "../../hooks/Calculations/useCalculationCircularDependencies";
 import { useSpecificationPermissions } from "../../hooks/Permissions/useSpecificationPermissions";
 import { ErrorProps } from "../../hooks/useErrors";
@@ -21,7 +20,7 @@ import { LoadingStatus } from "../LoadingStatus";
 import { TableNavBottom } from "../TableNavBottom";
 import { TextLink } from "../TextLink";
 import { BackToTop } from "components/BackToTop";
-
+const SafeLink = Link as any;
 export interface AdditionalCalculationsProps {
   specificationId: string;
   providerId?: string;
@@ -166,12 +165,12 @@ export function AdditionalCalculations({
             <h2 className="govuk-heading-l">Additional calculations</h2>
           </div>
           <div className="govuk-grid-column-one-third">
-            <Link
+            <SafeLink
               to={`/Specifications/CreateAdditionalCalculation/${specificationId}`}
               className="govuk-link govuk-link--no-visited-state"
             >
               Create additional calculation
-            </Link>
+            </SafeLink>
           </div>
         </div>
       )}
@@ -245,14 +244,14 @@ export function AdditionalCalculations({
               return (
                 <tr className="govuk-table__row" key={index}>
                   <td className="govuk-table__cell text-overflow">
-                    <Link
+                    <SafeLink
                       className={`govuk-link govuk-link--no-visited-state ${
                         ac.exceptionMessage ? "govuk-form-group--error" : ""
                       }`}
                       to={linkUrl}
                     >
                       {ac.name}
-                    </Link>
+                    </SafeLink>
                     {ac.exceptionMessage ? (
                       <span className={"govuk-error-message"}>{ac.exceptionMessage}</span>
                     ) : (
@@ -327,12 +326,12 @@ export function AdditionalCalculations({
             showCreateButton && (
               <div className="govuk-grid-row">
                 <div className="govuk-grid-column-full">
-                  <Link
+                  <SafeLink
                     to={`/specifications/CreateAdditionalCalculation/${specificationId}`}
                     className="govuk-link govuk-button"
                   >
                     Create a calculation
-                  </Link>
+                  </SafeLink>
                 </div>
               </div>
             )}

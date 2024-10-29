@@ -1,7 +1,6 @@
 import * as React from "react";
 import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-
 import { Breadcrumb, Breadcrumbs } from "../../components/Breadcrumbs";
 import { DateTimeFormatter } from "../../components/DateTimeFormatter";
 import { LoadingStatusNotifier } from "../../components/LoadingStatusNotifier";
@@ -19,6 +18,7 @@ import { Section } from "../../types/Sections";
 import { SpecificationListResults } from "../../types/Specifications/SpecificationListResults";
 import { SpecificationSearchRequestViewModel } from "../../types/SpecificationSearchRequestViewModel";
 import { BackToTop } from "components/BackToTop";
+const SafeLink = Link as any;
 
 export function SpecificationsList() {
   const [specificationListResults, setSpecificationListResults] = useState<SpecificationListResults>({
@@ -212,14 +212,14 @@ export function SpecificationsList() {
 
       <div className="govuk-grid-row">
         <div className="govuk-grid-column-one-third">
-          <Link
+          <SafeLink
             to="/Specifications/CreateSpecification"
             id={"create-specification-link"}
             className="govuk-button govuk-button--primary"
             data-module="govuk-button"
           >
             Create a new specification
-          </Link>
+          </SafeLink>
         </div>
       </div>
       <div className="govuk-grid-row">

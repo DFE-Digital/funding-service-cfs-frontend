@@ -6,7 +6,6 @@ import React, { useEffect, useState } from "react";
 import { RouteComponentProps, useHistory } from "react-router";
 import { Link } from "react-router-dom";
 import { ErrorMessage } from "types/ErrorMessage";
-
 import { Breadcrumb, Breadcrumbs } from "../../../components/Breadcrumbs";
 import Form from "../../../components/Form";
 import { LoadingStatusNotifier } from "../../../components/LoadingStatusNotifier";
@@ -21,6 +20,7 @@ import { DatasetTemplateMetadataWithType } from "../../../types/Datasets/Dataset
 import { TemplateItemType } from "../../../types/Datasets/TemplateItemType";
 import { UpdateDatasetSpecificationRelationshipRequest } from "../../../types/Datasets/UpdateDatasetSpecificationRelationshipRequest";
 import { Section } from "../../../types/Sections";
+const SafeLink = Link as any;
 
 export function ConfirmDatasetToEdit({
   match,
@@ -291,13 +291,13 @@ const Actions = (props: {
           >
             Update data set
           </button>
-          <Link
+          <SafeLink
             to={`/Datasets/${props.relationshipId}/Edit/${props.forSpecId}`}
             className="govuk-button govuk-!-margin-top-3"
             data-module="govuk-button"
           >
             Change selection
-          </Link>
+          </SafeLink>
         </div>
       </div>
     </div>

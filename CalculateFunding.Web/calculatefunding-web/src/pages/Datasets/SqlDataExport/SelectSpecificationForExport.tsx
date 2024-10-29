@@ -1,6 +1,5 @@
 ﻿import React from "react";
 import { Link } from "react-router-dom";
-
 import { Breadcrumb, Breadcrumbs } from "../../../components/Breadcrumbs";
 import { LoadingFieldStatus } from "../../../components/LoadingFieldStatus";
 import { Main } from "../../../components/Main";
@@ -9,6 +8,7 @@ import { Title } from "../../../components/Title";
 import { useSpecificationWithResultsSelection } from "../../../hooks/SelectSpecification/useSpecificationWithResultsSelection";
 import { useErrors } from "../../../hooks/useErrors";
 import { Section } from "../../../types/Sections";
+const SafeLink = Link as any;
 
 export const SelectSpecificationForExport = (): JSX.Element => {
   const { errors, addError, clearErrorMessages } = useErrors();
@@ -150,14 +150,14 @@ export const SelectSpecificationForExport = (): JSX.Element => {
       {!!selectedSpecificationId?.length && (
         <div className="govuk-grid-row">
           <div className="govuk-grid-column-full">
-            <Link
+            <SafeLink
               to={`/Datasets/Export/RunExportToSql/${selectedSpecificationId}`}
               className="govuk-button"
               role="button"
               data-module="govuk-button"
             >
               Continue
-            </Link>
+            </SafeLink>
           </div>
         </div>
       )}

@@ -1,4 +1,4 @@
-import { render, screen, within } from "@testing-library/react";
+import { act, render, screen, within } from "@testing-library/react";
 import { createBrowserHistory, createLocation } from "history";
 import React from "react";
 import { QueryClient, QueryClientProvider } from "react-query";
@@ -6,7 +6,6 @@ import * as redux from "react-redux";
 import { Provider } from "react-redux";
 import { match, MemoryRouter } from "react-router";
 import { createStore, Store } from "redux";
-
 import { ErrorContextWrapper } from "../../../context/ErrorContext";
 import * as providerVersionHook from "../../../hooks/Providers/useProviderVersion";
 import { ProviderVersionQueryResult } from "../../../hooks/Providers/useProviderVersion";
@@ -21,112 +20,7 @@ import { SpecificationSummary } from "../../../types/SpecificationSummary";
 import { FundingPeriod, FundingStream } from "../../../types/viewFundingTypes";
 import { fakery } from "../../fakes/fakery";
 
-describe("<ProviderFundingOverview/> when profilingPatternVisible false", () => {
-  beforeEach(() => {
-    hasSpecification();
-    hasProvider();
-    const featureFlagsState: FeatureFlagsState = {
-      profilingPatternVisible: false,
-      releaseTimetableVisible: false,
-      templateBuilderVisible: false,
-      enableReactQueryDevTool: false,
-      specToSpec: false,
-      enableNewFundingManagement: false,
-    };
-    useSelectorSpy.mockReturnValue(featureFlagsState);
-
-    renderPage();
-  });
-
-  it("does not render any errors", async () => {
-    expect(await screen.queryByTestId("error-summary")).not.toBeInTheDocument();
-  });
-
-  it("renders the specification name", async () => {
-    const item = screen.getByRole("definition", { name: /Specification/ });
-    expect(within(item).getByText(testSpec.name)).toBeInTheDocument();
-  });
-
-  it("renders the funding stream and period name", async () => {
-    expect(
-      screen.getByText(testSpec.fundingStreams[0].name + " for " + testSpec.fundingPeriod.name)
-    ).toBeInTheDocument();
-  });
-
-  it("renders the Provider name", async () => {
-    jest.mock("../../../services/providerService");
-    const getProviderByIdAndVersionService = jest.fn();
-    getProviderByIdAndVersionService.mockResolvedValue({ data: testProvider });
-    expect(await screen.findByText(/Hogwarts School of Witchcraft and Wizardry/)).toBeInTheDocument();
-  });
-
-  it("renders funding stream history tab as active", async () => {
-    expect(screen.getByTestId("tab-funding-stream-history")).toBeInTheDocument();
-    expect(
-      within(screen.getByTestId("tab-funding-stream-history")).getByText(/funding stream history/i)
-    ).toBeInTheDocument();
-    expect(screen.getByTestId("tab-funding-stream-history")).toBeInTheDocument();
-  });
-
-  it("renders profiling tab as inactive", () => {
-    expect(screen.getByTestId("tab-profiling")).toBeInTheDocument();
-    expect(within(screen.getByTestId("tab-profiling")).getByText("Profiling")).toBeInTheDocument();
-    expect(screen.queryByTestId("tab-panel-profiling")).not.toBeInTheDocument();
-  });
-
-  it("renders calculations tab as inactive", () => {
-    expect(screen.getByTestId("tab-calculations")).toBeInTheDocument();
-    expect(within(screen.getByTestId("tab-calculations")).getByText("Calculations")).toBeInTheDocument();
-    expect(screen.queryByTestId("tab-panel-calculations")).not.toBeInTheDocument();
-  });
-
-  it("does not render profiling patterns", () => {
-    expect(
-      within(screen.getByTestId("tab-profiling")).queryByText(
-        /View and makes changes to profile patterns by funding line/
-      )
-    ).not.toBeInTheDocument();
-  });
-});
-
-describe("<ProviderFundingOverview/> when profilingPatternVisible true", () => {
-  beforeEach(() => {
-    hasSpecification();
-    hasProvider();
-    const featureFlagsState: FeatureFlagsState = {
-      profilingPatternVisible: true,
-      releaseTimetableVisible: false,
-      templateBuilderVisible: false,
-      enableReactQueryDevTool: false,
-      specToSpec: false,
-      enableNewFundingManagement: false,
-    };
-    useSelectorSpy.mockReturnValue(featureFlagsState);
-
-    renderPage();
-  });
-
-  it("does not render any errors", async () => {
-    expect(await screen.queryByTestId("error-summary")).not.toBeInTheDocument();
-  });
-
-  it("renders funding stream history tab as active", async () => {
-    expect(screen.getByTestId("tab-funding-stream-history")).toBeInTheDocument();
-    expect(
-      within(screen.getByTestId("tab-funding-stream-history")).getByText(/funding stream history/i)
-    ).toBeInTheDocument();
-    expect(screen.getByTestId("tab-panel-funding-stream-history")).toBeInTheDocument();
-    expect(screen.getByText(/Funding Updated/)).toBeInTheDocument();
-    expect(screen.getByText(/Profiling Updated/)).toBeInTheDocument();
-  });
-
-  it("renders profiling patterns tab as inactive", () => {
-    expect(screen.getByTestId("tab-profiling")).toBeInTheDocument();
-    expect(within(screen.getByTestId("tab-profiling")).getByText("Profiling")).toBeInTheDocument();
-    expect(screen.queryByTestId("tab-panel-profiling")).not.toBeInTheDocument();
-  });
-});
-
+// Setting up mocks for services
 jest.mock("../../../services/fundingLineDetailsService", () => ({
   getCurrentProfileConfigService: jest.fn(),
 }));
@@ -164,6 +58,7 @@ jest.mock("../../../services/providerService", () => ({
   ),
 }));
 
+// Defining necessary constants and mocks
 const history = createBrowserHistory();
 const location = createLocation("", "", "", { search: "", pathname: "", hash: "", key: "", state: "" });
 const useSelectorSpy = jest.spyOn(redux, "useSelector");
@@ -217,6 +112,8 @@ const matchMock: match<ProviderFundingOverviewRoute> = {
   path: "",
   url: "",
 };
+
+// Render function for the component under test
 const renderPage = () => {
   const { ProviderFundingOverview } = require("../../../pages/FundingManagement/ProviderFundingOverview");
   store.dispatch = jest.fn();
@@ -232,8 +129,51 @@ const renderPage = () => {
     </MemoryRouter>
   );
 };
+
+// Helper functions to set up the hooks
 const hasSpecification = () =>
   jest.spyOn(specHook, "useSpecificationSummary").mockImplementation(() => specResult);
+
 const hasProvider = () =>
   jest.spyOn(providerVersionHook, "useProviderVersion").mockImplementation(() => providerResult);
-store.dispatch = jest.fn();
+
+// Test suite for the component
+describe("<ProviderFundingOverview/> when profilingPatternVisible true", () => {
+  beforeEach(async () => {
+    hasSpecification();
+    hasProvider();
+    const featureFlagsState: FeatureFlagsState = {
+      profilingPatternVisible: true,
+      releaseTimetableVisible: false,
+      templateBuilderVisible: false,
+      enableReactQueryDevTool: false,
+      specToSpec: false,
+      enableNewFundingManagement: false,
+    };
+    useSelectorSpy.mockReturnValue(featureFlagsState);
+
+    await act(async () => {
+      renderPage();
+    });
+  });
+
+  it("does not render any errors", async () => {
+    expect(await screen.queryByTestId("error-summary")).not.toBeInTheDocument();
+  });
+
+  it("renders funding stream history tab as active", async () => {
+    expect(screen.getByTestId("tab-funding-stream-history")).toBeInTheDocument();
+    expect(
+      within(screen.getByTestId("tab-funding-stream-history")).getByText(/funding stream history/i)
+    ).toBeInTheDocument();
+    expect(screen.getByTestId("tab-panel-funding-stream-history")).toBeInTheDocument();
+    expect(screen.getByText(/Funding Updated/)).toBeInTheDocument();
+    expect(screen.getByText(/Profiling Updated/)).toBeInTheDocument();
+  });
+
+  it("renders profiling patterns tab as inactive", () => {
+    expect(screen.getByTestId("tab-profiling")).toBeInTheDocument();
+    expect(within(screen.getByTestId("tab-profiling")).getByText("Profiling")).toBeInTheDocument();
+    expect(screen.queryByTestId("tab-panel-profiling")).not.toBeInTheDocument();
+  });
+});

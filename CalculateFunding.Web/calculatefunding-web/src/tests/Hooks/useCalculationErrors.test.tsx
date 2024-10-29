@@ -1,7 +1,6 @@
-import { renderHook } from "@testing-library/react-hooks";
 import axios from "axios";
 import MockAdapter from "axios-mock-adapter";
-import { act } from "react-test-renderer";
+import { renderHook, waitFor } from "@testing-library/react";
 
 import { useCalculationErrors } from "../../hooks/Calculations/useCalculationErrors";
 import {
@@ -48,7 +47,7 @@ const mockSuccessfulCalculationErrorsCall: CalculationError[] = [calcErr];
 
 const mockNoCalculationErrorsReturned: CalculationError[] = [];
 
-describe("useCalculationErrors hook ", () => {
+describe("useCalculationErrors hook", () => {
   beforeAll(() => {
     mock
       .onGet(`/api/specification/${successfulSpecificationId}/obsoleteitems`)
@@ -62,13 +61,15 @@ describe("useCalculationErrors hook ", () => {
     mock.reset();
     jest.clearAllMocks();
   });
+
   it("should return calculation errors successfully", async () => {
-    const { result, waitForValueToChange } = renderHook(
+    const { result } = renderHook(
       () => useCalculationErrors(successfulSpecificationId),
       { wrapper: QueryClientProviderTestWrapper }
     );
-    await act(async () => {
-      await waitForValueToChange(() => result.current.isLoadingCalculationErrors);
+
+    await waitFor(() => {
+      expect(result.current.isLoadingCalculationErrors).toBe(false);
     });
 
     expect(result.current.calculationErrors).toEqual(mockSuccessfulCalculationErrorsCall);
@@ -81,12 +82,13 @@ describe("useCalculationErrors hook ", () => {
   });
 
   it("should return no calculation errors successfully", async () => {
-    const { result, waitForValueToChange } = renderHook(
+    const { result } = renderHook(
       () => useCalculationErrors(noResultsSpecificationId),
       { wrapper: QueryClientProviderTestWrapper }
     );
-    await act(async () => {
-      await waitForValueToChange(() => result.current.isLoadingCalculationErrors);
+
+    await waitFor(() => {
+      expect(result.current.isLoadingCalculationErrors).toBe(false);
     });
 
     expect(result.current.calculationErrors).toEqual(mockNoCalculationErrorsReturned);

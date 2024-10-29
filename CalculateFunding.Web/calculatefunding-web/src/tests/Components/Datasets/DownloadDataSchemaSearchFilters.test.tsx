@@ -1,4 +1,4 @@
-import { fireEvent, render, waitFor, within } from "@testing-library/react";
+import { fireEvent, render, waitFor, within, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import React from "react";
 import { MemoryRouter } from "react-router";
@@ -12,7 +12,7 @@ describe("<DownloadDataSchemaSearchFilters />", () => {
   describe("when initially loading with defaults", () => {
     it("renders default view", () => {
      
-      const result = render(
+      render(
         <MemoryRouter>
             <DownloadDataSchemaSearchFilters
                     searchCriteria={searchCriteria}
@@ -27,13 +27,13 @@ describe("<DownloadDataSchemaSearchFilters />", () => {
         </MemoryRouter>
       );
 
-      expect(result.container.querySelector(".search-filters")).toBeInTheDocument();
-      expect(result.getByRole("textbox", { name: /Search/ })).toBeVisible();
-      expect(result.getByRole("heading", { name: /Selected filters/ })).toBeVisible();
-      expect(within(result.getByRole("heading", { name: /Selected filters/ }).parentElement as HTMLElement)
+      expect(document.querySelector(".search-filters")).toBeInTheDocument();
+      expect(screen.getByRole("textbox", { name: /Search/ })).toBeVisible();
+      expect(screen.getByRole("heading", { name: /Selected filters/ })).toBeVisible();
+      expect(within(screen.getByRole("heading", { name: /Selected filters/ }).parentElement as HTMLElement)
         .getByText(/No filters selected/))
         .toBeVisible();
-      expect(result.queryByText(/Hide/)).not.toBeInTheDocument();
+      expect(screen.queryByText(/Hide/)).not.toBeInTheDocument();
     });
   });
 
@@ -41,7 +41,7 @@ describe("<DownloadDataSchemaSearchFilters />", () => {
     it("updates search criteria", () => {
       const mockFilterBySearchTerm = jest.fn();
 
-      const result = render(
+      render(
         <MemoryRouter>
              <DownloadDataSchemaSearchFilters
                     searchCriteria={searchCriteria}
@@ -56,7 +56,7 @@ describe("<DownloadDataSchemaSearchFilters />", () => {
         </MemoryRouter>
       );
 
-      const searchBox = result.getByRole("textbox", { name: /Search/ });
+      const searchBox = screen.getByRole("textbox", { name: /Search/ });
       fireEvent.change(searchBox, {
         target: { innerText: "Academy" },
       });
@@ -74,7 +74,7 @@ describe("<DownloadDataSchemaSearchFilters />", () => {
       const newFiltersValue: any = {};
       newFiltersValue["fundingStreamName"] = ["Sorcery"];
 
-      const result = render(
+      render(
         <MemoryRouter>
                 <DownloadDataSchemaSearchFilters
                     searchCriteria={{ ...initSearchCriteria, filters: newFiltersValue }}
@@ -89,21 +89,21 @@ describe("<DownloadDataSchemaSearchFilters />", () => {
         </MemoryRouter>
       );
 
-      const fundingStreamsSection = result.getByTestId("funding-streams-filters");
+      const fundingStreamsSection = screen.getByTestId("funding-streams-filters");
       const showFundingStreamsLabel = within(fundingStreamsSection).getByText(/Funding streams/);
       expect(showFundingStreamsLabel).toBeInTheDocument();
-      expect(result.queryByText(/Hide/)).not.toBeInTheDocument();
-      expect(result.getByRole("heading", { name: /Selected filters/ })).toBeInTheDocument();
-      const fundingStreamSummary = result.getByRole("heading", { name: /Funding streams/, level: 3 });
+      expect(screen.queryByText(/Hide/)).not.toBeInTheDocument();
+      expect(screen.getByRole("heading", { name: /Selected filters/ })).toBeInTheDocument();
+      const fundingStreamSummary = screen.getByRole("heading", { name: /Funding streams/, level: 3 });
       expect(fundingStreamSummary).toBeInTheDocument();
       expect(within(fundingStreamSummary.parentElement as HTMLElement).getByText(/Sorcery/)).toBeInTheDocument();
 
       userEvent.click(showFundingStreamsLabel);
 
-      expect(result.getByText(/Hide/)).toBeVisible();
-      expect(result.getByRole("checkbox", { name: /Sorcery/ })).toBeChecked();
-      expect(result.getByRole("checkbox", { name: /Magic Potions/ })).not.toBeChecked();
-      expect(result.queryByText(/No filters selected/)).not.toBeInTheDocument();
+      expect(screen.getByText(/Hide/)).toBeVisible();
+      expect(screen.getByRole("checkbox", { name: /Sorcery/ })).toBeChecked();
+      expect(screen.getByRole("checkbox", { name: /Magic Potions/ })).not.toBeChecked();
+      expect(screen.queryByText(/No filters selected/)).not.toBeInTheDocument();
     });
   });
 
@@ -118,7 +118,7 @@ describe("<DownloadDataSchemaSearchFilters />", () => {
       const newFiltersValue: any = {};
       newFiltersValue["fundingStreamName"] = ["Sorcery"];
 
-      const result = render(
+      render(
         <MemoryRouter>
              <DownloadDataSchemaSearchFilters
                     searchCriteria={{ ...initSearchCriteria, filters: newFiltersValue }}
@@ -134,12 +134,12 @@ describe("<DownloadDataSchemaSearchFilters />", () => {
       );
 
       // first, click to show filter options
-      const fundingStreamsSection = result.getByTestId("funding-streams-filters");
+      const fundingStreamsSection = screen.getByTestId("funding-streams-filters");
       const showFundingStreamsLabel = within(fundingStreamsSection).getByText(/Funding streams/);
       userEvent.click(showFundingStreamsLabel);
 
       // select option
-      const secondFilter = result.getByRole("checkbox", { name: /Magic Potions/ });
+      const secondFilter = screen.getByRole("checkbox", { name: /Magic Potions/ });
       expect(secondFilter).toBeInTheDocument();
       expect(secondFilter).not.toBeChecked();
       userEvent.click(secondFilter);

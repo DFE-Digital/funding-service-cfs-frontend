@@ -1,7 +1,6 @@
-import { renderHook } from "@testing-library/react-hooks";
+import { renderHook, waitFor } from "@testing-library/react";
 import axios from "axios";
 import MockAdapter from "axios-mock-adapter";
-import { act } from "react-test-renderer";
 
 import { useSpecificationResults } from "../../../hooks/Specifications/useSpecificationResults";
 import { ProviderDataTrackingMode } from "../../../types/Specifications/ProviderDataTrackingMode";
@@ -35,6 +34,7 @@ describe("useSpecificationResults hook", () => {
       coreProviderVersionUpdates: ProviderDataTrackingMode.Manual,
     },
   ];
+
   const mock = new MockAdapter(axios);
 
   beforeAll(() => {
@@ -51,18 +51,18 @@ describe("useSpecificationResults hook", () => {
   });
 
   it("should return true for specification results", async () => {
-    const { result, waitForValueToChange } = renderHook(
-      () => useSpecificationResults(specificationId, fundingStreamId, fundingPeriodId, () => Promise.resolve()),
+    const { result } = renderHook(
+      () =>
+        useSpecificationResults(specificationId, fundingStreamId, fundingPeriodId, () => Promise.resolve()),
       {
         wrapper: QueryClientProviderTestWrapper,
       }
     );
 
-    await act(async () => {
-      await waitForValueToChange(() => result.current.isLoadingSpecificationResults);
+    // Use waitFor to handle async operations and check the state
+    await waitFor(() => {
+      expect(result.current.isLoadingSpecificationResults).toBe(false);
+      expect(result.current.specificationHasCalculationResults).toBe(true);
     });
-
-    expect(result.current.isLoadingSpecificationResults).toBe(false);
-    expect(result.current.specificationHasCalculationResults).toBe(true);
   });
 });

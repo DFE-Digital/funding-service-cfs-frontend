@@ -1,5 +1,5 @@
-import { renderHook } from "@testing-library/react-hooks";
 import * as React from "react";
+import { renderHook, act, waitFor } from "@testing-library/react";
 
 import { useTemplateUndo } from "../../hooks/TemplateBuilder/useTemplateUndo";
 import { singleNodeDs, withChildFundingLineDs } from "../Services/templateBuilderTestData";
@@ -29,9 +29,6 @@ function mockIndexedDb() {
 }
 
 jest.mock("../../types/TemplateBuilder/TemplateBuilderDatabase", () => mockIndexedDb());
-
-const useStateSpy = jest.spyOn(React, "useState");
-useStateSpy.mockImplementation(() => ["12345", () => {}]);
 
 beforeEach(async () => {
   const { deleteDb } = require("../../services/indexedDbWrapper/");

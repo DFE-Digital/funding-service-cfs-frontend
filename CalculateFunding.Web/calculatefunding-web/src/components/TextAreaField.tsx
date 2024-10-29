@@ -27,7 +27,7 @@ export const TextAreaField = ({
   const hasErrors = !!errors?.length;
 
   return (
-    <div className={`govuk-form-group ${hasErrors ? "govuk-form-group--error" : ""}`}>
+    <div id="textAreadField" className={`govuk-form-group ${hasErrors ? "govuk-form-group--error" : ""}`}>
       <label className="govuk-label govuk-!-margin-bottom-2" htmlFor={`textarea-${token}`}>
         {label}
       </label>

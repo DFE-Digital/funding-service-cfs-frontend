@@ -1,8 +1,8 @@
 import React, { useMemo } from "react";
 import { Link } from "react-router-dom";
-
 import { convertToPermissions } from "../helpers/permissionsHelper";
 import { Permission } from "../types/Permission";
+const SafeLink = Link as any;
 
 export interface PermissionStatusProps {
   requiredPermissions: Permission[] | string[] | undefined;
@@ -46,7 +46,7 @@ export function PermissionStatus(props: PermissionStatusProps) {
             {missingPermissions.length > 0
               ? missingPermissions.join(", ")
               : props.requiredPermissions.join(", ")}
-            . <Link to="/Permissions/MyPermissions">View my user permissions</Link>
+            . <SafeLink to="/Permissions/MyPermissions">View my user permissions</SafeLink>
           </span>
         </div>
       </div>

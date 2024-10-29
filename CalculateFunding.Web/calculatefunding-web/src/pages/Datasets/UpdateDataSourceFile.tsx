@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { RouteComponentProps, useHistory } from "react-router";
 import { Link } from "react-router-dom";
-
 import { Breadcrumb, Breadcrumbs } from "../../components/Breadcrumbs";
 import { DateFormatter } from "../../components/DateFormatter";
 import { DateTimeFormatter } from "../../components/DateTimeFormatter";
@@ -33,6 +32,8 @@ import { MergeSummary } from "./MergeSummary/MergeSummary";
 import { UserPermission } from "types/UserPermission";
 import { PermissionStatus } from "../../components/PermissionStatus";
 import { usePermittedFundingStreams } from "hooks/Permissions/usePermittedFundingStreams";
+
+const SafeLink = Link as any;
 
 export interface UpdateDataSourceFileRouteProps {
   fundingStreamId: string;
@@ -681,14 +682,14 @@ export function UpdateDataSourceFile({
             >
               Save
             </button>
-            <Link
+            <SafeLink
               id={"cancel-datasource-link"}
               to={"/Datasets/ManageDataSourceFiles"}
               className="govuk-button govuk-button--secondary"
               data-module="govuk-button"
             >
               Cancel
-            </Link>
+            </SafeLink>
           </>
         )}
       </fieldset>

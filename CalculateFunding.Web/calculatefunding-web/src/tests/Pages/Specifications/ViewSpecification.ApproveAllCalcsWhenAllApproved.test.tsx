@@ -45,6 +45,7 @@ describe("<ViewSpecification />", () => {
     afterEach(() => jest.clearAllMocks());
 
     it("hides approve all calculations when already approved", async () => {
+      await renderPage();
       expect(screen.queryByTestId("approve-calculations")).not.toBeInTheDocument();
     });
   });

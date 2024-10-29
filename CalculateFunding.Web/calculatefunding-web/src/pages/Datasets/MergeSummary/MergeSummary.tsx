@@ -1,6 +1,8 @@
 import React from "react";
 import { Link } from "react-router-dom";
 
+const SafeLink = Link as any;
+
 export function MergeSummary(props: {
   existingRowsAmended: number;
   additionalRowsCreated: number;
@@ -55,9 +57,9 @@ export function MergeSummary(props: {
           </dl>
         </div>
       </div>
-      <Link to={"/Datasets/ManageDataSourceFiles"} className="govuk-button">
+      <SafeLink to={"/Datasets/ManageDataSourceFiles"} className="govuk-button">
         Continue
-      </Link>
+      </SafeLink>
     </div>
   );
 }

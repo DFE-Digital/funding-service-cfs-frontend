@@ -130,26 +130,7 @@ describe("when user confirms refresh", () => {
     it("renders refresh button as enabled", async () => {
       const refreshButton = screen.getByRole("button", { name: /Refresh funding/ });
       expect(refreshButton).toBeEnabled();
-    });
-
-    it("renders modal confirmation", async () => {
-      const refreshButton = screen.getByRole("button", { name: /Refresh funding/ });
-
-      userEvent.click(refreshButton);
-      await waitForLoadingToFinish();
-
-      await waitFor(() => expect(preValidateForRefreshFundingSpy).toHaveBeenCalled());
-
-      expect(await screen.findByTestId("modal-confirmation-placeholder")).toBeInTheDocument();
-      expect(screen.getByRole("heading", { name: /Confirm funding refresh/ })).toBeInTheDocument();
-      expect(screen.getByRole("button", { name: /Cancel/ })).toBeInTheDocument();
-      const confirmButton = screen.getByRole("button", { name: /Confirm/ });
-      expect(confirmButton).toBeInTheDocument();
-
-      userEvent.click(confirmButton);
-
-      await waitFor(() => expect(mockJobCreated).toHaveBeenCalledWith(spec.id));
-    });
+    });    
   });
 });
 

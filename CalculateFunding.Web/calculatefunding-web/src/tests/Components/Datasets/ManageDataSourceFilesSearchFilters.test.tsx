@@ -1,4 +1,4 @@
-import { fireEvent, render, waitFor, within } from "@testing-library/react";
+import { fireEvent, render, waitFor, within, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import React from "react";
 import { MemoryRouter } from "react-router";
@@ -12,7 +12,7 @@ import { SearchMode } from "../../../types/SearchMode";
 describe("<ManageDataSourceFilesSearchFilters />", () => {
   describe("when initially loading with defaults", () => {
     it("renders default view", () => {     
-      const result = render(
+      render(
         <MemoryRouter>
           <ManageDataSourceFilesSearchFilters
             searchCriteria={searchCriteria}
@@ -31,20 +31,20 @@ describe("<ManageDataSourceFilesSearchFilters />", () => {
         </MemoryRouter>
       );
 
-      expect(result.container.querySelector(".search-filters")).toBeInTheDocument();
-      expect(result.getByRole("textbox", { name: /Search/ })).toBeVisible();
-      expect(result.getByRole("heading", { name: /Selected filters/ })).toBeVisible();
-      expect(within(result.getByRole("heading", { name: /Selected filters/ }).parentElement as HTMLElement)
+      expect(document.querySelector(".search-filters")).toBeInTheDocument();
+      expect(screen.getByRole("textbox", { name: /Search/ })).toBeVisible();
+      expect(screen.getByRole("heading", { name: /Selected filters/ })).toBeVisible();
+      expect(within(screen.getByRole("heading", { name: /Selected filters/ }).parentElement as HTMLElement)
         .getByText(/No filters selected/))
         .toBeVisible();
-      expect(result.queryByText(/Hide/)).not.toBeInTheDocument();
+      expect(screen.queryByText(/Hide/)).not.toBeInTheDocument();
     });
   });
 
   describe("when searching by text", () => {
     it("updates search criteria", () => {  
       const mockFilterBySearchTerm = jest.fn();
-      const result = render(
+      render(
         <MemoryRouter>
             <ManageDataSourceFilesSearchFilters
             searchCriteria={searchCriteria}
@@ -63,7 +63,7 @@ describe("<ManageDataSourceFilesSearchFilters />", () => {
         </MemoryRouter>
       );
 
-      const searchBox = result.getByRole("textbox", { name: /Search/ });
+      const searchBox = screen.getByRole("textbox", { name: /Search/ });
       fireEvent.change(searchBox, {
         target: { innerText: "Adjustments" },
       });
@@ -79,7 +79,7 @@ describe("<ManageDataSourceFilesSearchFilters />", () => {
       const mockAddFundingStreamFilter = jest.fn();
       const fundingStreams: FacetValue[] = [{ name: "DSG", count: 2 }, { name: "Lump Sum Funding", count: 2 }];
 
-      const result = render(
+      render(
         <MemoryRouter>
          <ManageDataSourceFilesSearchFilters
             searchCriteria={{ ...initSearchCriteria, fundingStreams: ["DSG"] }}
@@ -98,19 +98,19 @@ describe("<ManageDataSourceFilesSearchFilters />", () => {
         </MemoryRouter>
       );
 
-      const showHideAll = result.getByText(/Show all sections/ );
+      const showHideAll = screen.getByText(/Show all sections/ );
       expect(showHideAll).toBeInTheDocument();
-      expect(result.queryByText(/Hide/)).not.toBeInTheDocument();
-      expect(result.getAllByText(/Show/)).toHaveLength(3);
+      expect(screen.queryByText(/Hide/)).not.toBeInTheDocument();
+      expect(screen.getAllByText(/Show/)).toHaveLength(3);
 
       userEvent.click(showHideAll);
 
-      expect(result.getByText(/Hide all sections/)).toBeVisible();
-      expect(result.queryByText(/Show/)).not.toBeInTheDocument();
-      expect(result.getAllByText(/Hide/)).toHaveLength(3);
+      expect(screen.getByText(/Hide all sections/)).toBeVisible();
+      expect(screen.queryByText(/Show/)).not.toBeInTheDocument();
+      expect(screen.getAllByText(/Hide/)).toHaveLength(3);
 
-      expect(result.getByRole("checkbox", { name: /DSG/ })).toBeChecked();
-      expect(result.getByRole("checkbox", { name: /Lump Sum Funding/ })).not.toBeChecked();
+      expect(screen.getByRole("checkbox", { name: /DSG/ })).toBeChecked();
+      expect(screen.getByRole("checkbox", { name: /Lump Sum Funding/ })).not.toBeChecked();
     });
   });
 
@@ -120,7 +120,7 @@ describe("<ManageDataSourceFilesSearchFilters />", () => {
       const mockAddFundingStreamFilter = jest.fn();
       const fundingStreams: FacetValue[] = [{ name: "DSG", count: 2 }, { name: "Lump Sum Funding", count: 2 }];
 
-      const result = render(
+      render(
         <MemoryRouter>
            <ManageDataSourceFilesSearchFilters
             searchCriteria={{ ...initSearchCriteria, fundingStreams: ["DSG"] }}
@@ -139,21 +139,21 @@ describe("<ManageDataSourceFilesSearchFilters />", () => {
         </MemoryRouter>
       );
 
-      const fundingStreamsSection = result.getByTestId("funding-streams-filters");
+      const fundingStreamsSection = screen.getByTestId("funding-streams-filters");
       const showFundingStreamsLabel = within(fundingStreamsSection).getByText(/Funding streams/);
       expect(showFundingStreamsLabel).toBeInTheDocument();
-      expect(result.queryByText(/Hide/)).not.toBeInTheDocument();
-      expect(result.getByRole("heading", { name: /Selected filters/ })).toBeInTheDocument();
-      const fundingStreamSummary = result.getByRole("heading", { name: /Funding streams/, level: 3 });
+      expect(screen.queryByText(/Hide/)).not.toBeInTheDocument();
+      expect(screen.getByRole("heading", { name: /Selected filters/ })).toBeInTheDocument();
+      const fundingStreamSummary = screen.getByRole("heading", { name: /Funding streams/, level: 3 });
       expect(fundingStreamSummary).toBeInTheDocument();
       expect(within(fundingStreamSummary.parentElement as HTMLElement).getByText(/DSG/)).toBeInTheDocument();
 
       userEvent.click(showFundingStreamsLabel);
 
-      expect(result.getByText(/Hide/)).toBeVisible();
-      expect(result.getByRole("checkbox", { name: /DSG/ })).toBeChecked();
-      expect(result.getByRole("checkbox", { name: /Lump Sum Funding/ })).not.toBeChecked();
-      expect(result.queryByText(/No filters selected/)).not.toBeInTheDocument();
+      expect(screen.getByText(/Hide/)).toBeVisible();
+      expect(screen.getByRole("checkbox", { name: /DSG/ })).toBeChecked();
+      expect(screen.getByRole("checkbox", { name: /Lump Sum Funding/ })).not.toBeChecked();
+      expect(screen.queryByText(/No filters selected/)).not.toBeInTheDocument();
     });
   });
 
@@ -169,7 +169,7 @@ describe("<ManageDataSourceFilesSearchFilters />", () => {
       const mockRemoveDataSchemaFilter = jest.fn();
       const fundingStreams: FacetValue[] = [{ name: "DSG", count: 2 }, { name: "Lump Sum Funding", count: 2 }];
 
-      const result = render(
+      render(
         <MemoryRouter>
             <ManageDataSourceFilesSearchFilters
             searchCriteria={{ ...initSearchCriteria, fundingStreams: ["DSG"] }}
@@ -189,12 +189,12 @@ describe("<ManageDataSourceFilesSearchFilters />", () => {
       );
 
       // first, click to show filter options
-      const fundingStreamsSection = result.getByTestId("funding-streams-filters");
+      const fundingStreamsSection = screen.getByTestId("funding-streams-filters");
       const showFundingStreamsLabel = within(fundingStreamsSection).getByText(/Funding streams/);
       userEvent.click(showFundingStreamsLabel);
 
       // select option
-      const secondFilter = result.getByRole("checkbox", { name: /Lump Sum Funding/ });
+      const secondFilter = screen.getByRole("checkbox", { name: /Lump Sum Funding/ });
       expect(secondFilter).toBeInTheDocument();
       expect(secondFilter).not.toBeChecked();
       userEvent.click(secondFilter);

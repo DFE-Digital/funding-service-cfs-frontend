@@ -20,7 +20,7 @@ interface OrganisationChartProps {
   zoomInLimit?: number;
   containerClass?: string;
   chartClass?: string;
-  NodeTemplate: React.ReactType;
+  NodeTemplate: any;
   draggable: boolean;
   collapsible: boolean;
   multipleSelect: boolean;

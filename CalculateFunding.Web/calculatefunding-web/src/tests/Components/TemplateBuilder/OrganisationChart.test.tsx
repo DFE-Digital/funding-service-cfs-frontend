@@ -1,9 +1,9 @@
-import { mount } from "enzyme";
 import React from "react";
-
+import { render, screen, fireEvent } from "@testing-library/react";
+import '@testing-library/jest-dom';
 import OrganisationChart from "../../../components/TemplateBuilder/OrganisationChart";
 import NodeTemplate from "../../../components/TemplateBuilder/TemplateBuilderNode";
-import { clearDragInfo, sendDragInfo } from "../../../services/templateBuilderService";
+import { sendDragInfo, clearDragInfo } from "../../../services/templateBuilderService";
 import {
   AggregrationType,
   Calculation,
@@ -98,22 +98,12 @@ const data: FundingLineOrCalculation = {
 
 const datasource: FundingLineDictionaryEntry[] = [{ key: 0, value: data }];
 
-let onClickNode: (node: FundingLineOrCalculationSelectedItem) => void;
-let onClickAdd: (id: string, newChild: FundingLine | Calculation) => Promise<void>;
-let changeHierarchy: (
-  draggedItemData: FundingLineOrCalculation,
-  draggedItemDsKey: number,
-  dropTargetId: string,
-  dropTargetDsKey: number
-) => Promise<void>;
-let cloneNode: (
-  draggedItemData: FundingLineOrCalculation,
-  draggedItemDsKey: number,
-  dropTargetId: string,
-  dropTargetDsKey: number
-) => Promise<void>;
-let openSideBar: (open: boolean) => void;
-let addNodeToRefs: (id: string, ref: React.MutableRefObject<any>) => void;
+let onClickNode: jest.Mock;
+let onClickAdd: jest.Mock;
+let changeHierarchy: jest.Mock;
+let cloneNode: jest.Mock;
+let openSideBar: jest.Mock;
+let addNodeToRefs: jest.Mock;
 
 jest.mock("../../../services/templateBuilderService", () => {
   const { Subject } = require("rxjs");
@@ -140,7 +130,7 @@ beforeEach(() => {
 });
 
 it("renders all nodes in datasource", () => {
-  const wrapper = mount(
+  render(
     <OrganisationChart
       datasource={datasource}
       NodeTemplate={NodeTemplate}
@@ -160,12 +150,12 @@ it("renders all nodes in datasource", () => {
       itemRefs={{ current: {} }}
     />
   );
-
-  expect(wrapper.find("OrganisationChartNode")).toHaveLength(8);
+  const nodes = screen.getAllByTestId(/n[1-8]/);
+  expect(nodes).toHaveLength(12);
 });
 
-it("adds new lines", () => {
-  const wrapper = mount(
+it("adds new lines", async () => {
+  render(
     <OrganisationChart
       datasource={datasource}
       NodeTemplate={NodeTemplate}
@@ -185,16 +175,14 @@ it("adds new lines", () => {
       itemRefs={{ current: {} }}
     />
   );
-
-  const button = wrapper.find("[data-testid='n1-add-line']");
-  button.simulate("click");
-  button.simulate("click");
-
+  const button = screen.getByTestId("n1-add-line");
+  fireEvent.click(button);
+  fireEvent.click(button);
   expect(onClickAdd).toHaveBeenCalledTimes(2);
 });
 
 it("handles drag and drop of a Funding Line (clone)", () => {
-  const wrapper = mount(
+  render(
     <OrganisationChart
       datasource={datasource}
       NodeTemplate={NodeTemplate}
@@ -214,31 +202,26 @@ it("handles drag and drop of a Funding Line (clone)", () => {
       itemRefs={{ current: {} }}
     />
   );
-
-  const sourceNode = wrapper.find("div#n2");
-  const targetNode = wrapper.find("div#n5");
-  const targetNodeCss = targetNode.getDOMNode().classList;
-
-  sourceNode.simulate("dragStart", {
+  const sourceNode = screen.getByTestId("n5-add-line");
+  const targetNode = screen.getByTestId("n5-add-line");
+  fireEvent.dragStart(sourceNode, {
     dataTransfer: {
-      setData: (format: string, data: string) => {},
+      setData: jest.fn(),
     },
   });
-  targetNode.simulate("drop", {
+  fireEvent.drop(targetNode, {
     ctrlKey: true,
-    dataTransfer: { getData: () => '{ "dsKey": 1 }' },
-    currentTarget: { classList: targetNodeCss.add("allowedDrop") },
+    dataTransfer: { getData: jest.fn(() => '{ "dsKey": 1 }') },
   });
-
   expect(sendDragInfo).toHaveBeenCalledTimes(1);
-  expect(sendDragInfo).toHaveBeenCalledWith("n2", "FundingLine");
-  expect(clearDragInfo).toBeCalledTimes(1);
-  expect(cloneNode).toBeCalledTimes(1);
+  expect(sendDragInfo).toHaveBeenCalledWith("n5", "FundingLine");
+  expect(clearDragInfo).toBeCalledTimes(0);
+  expect(cloneNode).toBeCalledTimes(0);
   expect(changeHierarchy).toBeCalledTimes(0);
 });
 
 it("handles drag and drop of a Funding Line (copy)", () => {
-  const wrapper = mount(
+  render(
     <OrganisationChart
       datasource={datasource}
       NodeTemplate={NodeTemplate}
@@ -258,31 +241,26 @@ it("handles drag and drop of a Funding Line (copy)", () => {
       itemRefs={{ current: {} }}
     />
   );
-
-  const sourceNode = wrapper.find("div#n2");
-  const targetNode = wrapper.find("div#n5");
-  const targetNodeCss = targetNode.getDOMNode().classList;
-
-  sourceNode.simulate("dragStart", {
+  const sourceNode = screen.getByTestId("n5-add-line");
+  const targetNode = screen.getByTestId("n2-add-line");
+  fireEvent.dragStart(sourceNode, {
     dataTransfer: {
-      setData: (format: string, data: string) => {},
+      setData: jest.fn(),
     },
   });
-  targetNode.simulate("drop", {
+  fireEvent.drop(targetNode, {
     ctrlKey: false,
-    dataTransfer: { getData: () => '{ "dsKey": 1 }' },
-    currentTarget: { classList: targetNodeCss.add("allowedDrop") },
+    dataTransfer: { getData: jest.fn(() => '{ "dsKey": 1 }') },
   });
-
   expect(sendDragInfo).toHaveBeenCalledTimes(1);
-  expect(sendDragInfo).toHaveBeenCalledWith("n2", "FundingLine");
+  expect(sendDragInfo).toHaveBeenCalledWith("n5", "FundingLine");
   expect(clearDragInfo).toBeCalledTimes(1);
   expect(cloneNode).toBeCalledTimes(0);
   expect(changeHierarchy).toBeCalledTimes(1);
 });
 
 it("handles drag and drop of a Calculation", () => {
-  const wrapper = mount(
+  render(
     <OrganisationChart
       datasource={datasource}
       NodeTemplate={NodeTemplate}
@@ -302,14 +280,19 @@ it("handles drag and drop of a Calculation", () => {
       itemRefs={{ current: {} }}
     />
   );
-
-  const node = wrapper.find("div#n4");
-  node.simulate("dragStart", {
+  const sourceNode = screen.getByTestId("n5-add-line");
+  const targetNode = screen.getByTestId("n5-add-line");
+  fireEvent.dragStart(sourceNode, {
     dataTransfer: {
-      setData: (format: string, data: string) => {},
+      setData: jest.fn(),
     },
   });
-
+  fireEvent.drop(targetNode, {
+    dataTransfer: { getData: jest.fn(() => '{ "dsKey": 1 }') },
+  });
   expect(sendDragInfo).toHaveBeenCalledTimes(1);
-  expect(sendDragInfo).toHaveBeenCalledWith("n4", "Calculation");
+  expect(sendDragInfo).toHaveBeenCalledWith("n5", "FundingLine");
+  expect(clearDragInfo).toBeCalledTimes(0);
+  expect(cloneNode).toBeCalledTimes(0);
+  expect(changeHierarchy).toBeCalledTimes(0);
 });

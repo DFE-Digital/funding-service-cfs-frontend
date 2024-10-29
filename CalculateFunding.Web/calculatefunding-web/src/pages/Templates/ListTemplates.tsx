@@ -1,7 +1,6 @@
 ﻿import React, { MouseEvent, useState } from "react";
 import { useHistory } from "react-router";
 import { Link } from "react-router-dom";
-
 import { BackToTop } from "../../components/BackToTop";
 import { Breadcrumb, Breadcrumbs } from "../../components/Breadcrumbs";
 import { DateTimeFormatter } from "../../components/DateTimeFormatter";
@@ -19,6 +18,7 @@ import { useErrors } from "../../hooks/useErrors";
 import { Section } from "../../types/Sections";
 import { TemplatePermissions, TemplateStatus, } from "../../types/TemplateBuilderDefinitions";
 import { TemplateSearchRequest } from "../../types/templateSearchRequest";
+const SafeLink = Link as any;
 
 export const ListTemplates = () => {
   const [searchCriteria, setSearchCriteria] = useState<TemplateSearchRequest>(
@@ -78,7 +78,7 @@ export const ListTemplates = () => {
       {canCreateTemplate && (
         <div className="govuk-grid-row">
           <div className="govuk-grid-column-one-third">
-            <Link
+            <SafeLink
               to="/Templates/Create"
               id="create-template-link"
               data-testid="create-template-link"
@@ -86,7 +86,7 @@ export const ListTemplates = () => {
               data-module="govuk-button"
             >
               Create a new template
-            </Link>
+            </SafeLink>
           </div>
         </div>
       )}

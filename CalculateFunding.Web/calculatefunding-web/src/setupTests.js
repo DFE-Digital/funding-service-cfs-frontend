@@ -1,9 +1,6 @@
 /* eslint-disable no-undef, no-alert, no-console, @typescript-eslint/no-empty-function */
-import "@testing-library/jest-dom/extend-expect";
-
-import MutationObserver from "@sheerun/mutationobserver-shim";
-import { configure } from "enzyme";
-import Adapter from "enzyme-adapter-react-16";
+import '@testing-library/jest-dom';
+import { configure } from "@testing-library/react";
 import { format } from "util";
 
 const axios = require("axios");
@@ -19,11 +16,9 @@ mock.onAny().reply((x) => {
 
 if (window) {
   window.scrollTo = jest.fn();
-  window.MutationObserver = MutationObserver;
+  window.MutationObserver = window.MutationObserver || require("@sheerun/mutationobserver-shim");
   window.HTMLElement.prototype.scrollIntoView = function () {};
 }
-
-configure({ adapter: new Adapter() });
 
 const error = global.console.error;
 
@@ -33,6 +28,7 @@ global.console.error = function (...args) {
   error(message);
   throw new Error(message);
 };
+
 
 // mock these by default to avoid having to mock the redux provider in every page test
 jest.mock("./components/TopHeader");

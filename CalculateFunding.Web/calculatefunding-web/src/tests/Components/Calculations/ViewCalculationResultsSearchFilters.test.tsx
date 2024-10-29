@@ -1,4 +1,4 @@
-import { render, within } from "@testing-library/react";
+import { render, within, screen  } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import React from "react";
 import { MemoryRouter } from "react-router";
@@ -8,12 +8,11 @@ import { ViewCalculationResultsSearchFilters } from "../../../components/Calcula
 import { FacetValue } from "../../../types/Facet";
 import { CalculationProviderSearchRequest } from "../../../types/calculationProviderSearchRequest";
 
-
 describe("<ViewCalculationResultsSearchFilters />", () => {
     
   describe("when initially loading with defaults", () => {
     it("renders default view", () => {    
-      const result = render(
+      render(
         <MemoryRouter>        
           <ViewCalculationResultsSearchFilters
             searchCriteria={searchCriteria}
@@ -40,16 +39,15 @@ describe("<ViewCalculationResultsSearchFilters />", () => {
         </MemoryRouter>
       );
 
-      expect(result.container.querySelector(".search-filters")).toBeInTheDocument();
-      expect(result.container.querySelector("#search-options-providers")).toBeInTheDocument();
-      expect(result.container.querySelector("#search-options-UKPRN")).toBeInTheDocument();
-      expect(result.container.querySelector("#search-options-UPIN")).toBeInTheDocument();
-      expect(result.container.querySelector("#search-options-URN")).toBeInTheDocument();
-      expect(result.getByRole("heading", { name: /Selected filters/ })).toBeVisible();
-      expect(within(result.getByRole("heading", { name: /Selected filters/ }).parentElement as HTMLElement)
+      expect(document.querySelector(".search-filters")).toBeInTheDocument();
+      expect(document.querySelector("#search-options-providers")).toBeInTheDocument();
+      expect(document.querySelector("#search-options-UKPRN")).toBeInTheDocument();
+      expect(document.querySelector("#search-options-UPIN")).toBeInTheDocument();
+      expect(document.querySelector("#search-options-URN")).toBeInTheDocument();
+      expect(screen.getByRole("heading", { name: /Selected filters/ })).toBeVisible();
+      expect(within(screen.getByRole("heading", { name: /Selected filters/ }).parentElement as HTMLElement)
         .getByText(/No filters selected/))
         .toBeVisible();
-      expect(result.queryByText(/Hide/)).not.toBeInTheDocument();
     });
   }); 
 
@@ -57,7 +55,7 @@ describe("<ViewCalculationResultsSearchFilters />", () => {
   describe("when 'show all sections' is clicked on", () => {
     it("expands all sections to reveal filter options", () => {
 
-      const result = render(
+       render(
         <MemoryRouter>
             <ViewCalculationResultsSearchFilters
                 searchCriteria={searchCriteria}
@@ -83,17 +81,19 @@ describe("<ViewCalculationResultsSearchFilters />", () => {
             />
         </MemoryRouter>
       );
-
-      const showHideAll = result.getByText(/Show all sections/ );
+      const showHideAll = screen.getByText(/Show all sections/ );
       expect(showHideAll).toBeInTheDocument();
-      expect(result.queryByText(/Hide/)).not.toBeInTheDocument();
-      expect(result.getAllByText(/Show/)).toHaveLength(5);
+      expect(screen.queryByText(/Hide/)).not.toBeInTheDocument();
+      expect(screen.getAllByText(/Show/)).toHaveLength(5);
 
       userEvent.click(showHideAll);
 
-      expect(result.getByText(/Hide all sections/)).toBeVisible();
-      expect(result.queryByText(/Show/)).not.toBeInTheDocument();
-      expect(result.getAllByText(/Hide/)).toHaveLength(5);
+      expect(screen.getByText(/Hide all sections/)).toBeVisible();
+      expect(screen.queryByText(/Show/)).not.toBeInTheDocument();
+      expect(screen.getAllByText(/Hide/)).toHaveLength(5);
+ 
+      expect(document.querySelector(".search-filters__section-toggle-text")).toBeInTheDocument();
+
     });
   });
  
@@ -102,7 +102,7 @@ describe("<ViewCalculationResultsSearchFilters />", () => {
     it("expands section to reveal filter options", () => {
       const localAuthorities: FacetValue[] = [{ name: "Sorcery", count: 111 }, { name: "Magic Potions", count: 222 }];
 
-      const result = render(
+      render(
         <MemoryRouter>
             <ViewCalculationResultsSearchFilters
                 searchCriteria={{...searchCriteria, localAuthority:["Sorcery"]}}
@@ -129,28 +129,28 @@ describe("<ViewCalculationResultsSearchFilters />", () => {
         </MemoryRouter>
       );
 
-      const localAuthoritySection = result.getByTestId("local-authority-filters");
+      const localAuthoritySection = screen.getByTestId("local-authority-filters");
       const showLocalAuthorityLabel = within(localAuthoritySection).getByText(/Local authority/);
       expect(showLocalAuthorityLabel).toBeInTheDocument();
-      expect(result.queryByText(/Hide/)).not.toBeInTheDocument();
-      expect(result.getByRole("heading", { name: /Selected filters/ })).toBeInTheDocument();
-      const localAuthoritySummary = result.getByRole("heading", { name: /Local authority/, level: 3 });
+      expect(screen.queryByText(/Hide/)).not.toBeInTheDocument();
+      expect(screen.getByRole("heading", { name: /Selected filters/ })).toBeInTheDocument();
+      const localAuthoritySummary = screen.getByRole("heading", { name: /Local authority/, level: 3 });
       expect(localAuthoritySummary).toBeInTheDocument();
       expect(within(localAuthoritySummary.parentElement as HTMLElement).getByText(/Sorcery/)).toBeInTheDocument();
 
       userEvent.click(showLocalAuthorityLabel);
 
-      expect(result.getByText(/Hide/)).toBeVisible();
-      expect(result.getByRole("checkbox", { name: /Sorcery/ })).toBeChecked();
-      expect(result.getByRole("checkbox", { name: /Magic Potions/ })).not.toBeChecked();
-      expect(result.queryByText(/No filters selected/)).not.toBeInTheDocument();
+      expect(screen.getByText(/Hide/)).toBeVisible();
+      expect(screen.getByRole("checkbox", { name: /Sorcery/ })).toBeChecked();
+      expect(screen.getByRole("checkbox", { name: /Magic Potions/ })).not.toBeChecked();
+      expect(screen.queryByText(/No filters selected/)).not.toBeInTheDocument();
     });
   });
   describe("when a provider sub type filter section 'show this section' is clicked on", () => {
     it("expands section to reveal filter options", () => {
       const providerSubTypes: FacetValue[] = [{ name: "Sorcery", count: 111 }, { name: "Magic Potions", count: 222 }];
 
-      const result = render(
+      render(
         <MemoryRouter>
             <ViewCalculationResultsSearchFilters
                 searchCriteria={{...searchCriteria, providerSubType:["Sorcery"]}}
@@ -177,28 +177,28 @@ describe("<ViewCalculationResultsSearchFilters />", () => {
         </MemoryRouter>
       );
 
-      const providerSubTypeSection = result.getByTestId("provider-sub-type-filters");
+      const providerSubTypeSection = screen.getByTestId("provider-sub-type-filters");
       const showProviderSubTypeLabel = within(providerSubTypeSection).getByText(/Provider sub type/);
       expect(showProviderSubTypeLabel).toBeInTheDocument();
-      expect(result.queryByText(/Hide/)).not.toBeInTheDocument();
-      expect(result.getByRole("heading", { name: /Selected filters/ })).toBeInTheDocument();
-      const providerTypeSummary = result.getByRole("heading", { name: /Provider sub type/, level: 3 });
+      expect(screen.queryByText(/Hide/)).not.toBeInTheDocument();
+      expect(screen.getByRole("heading", { name: /Selected filters/ })).toBeInTheDocument();
+      const providerTypeSummary = screen.getByRole("heading", { name: /Provider sub type/, level: 3 });
       expect(providerTypeSummary).toBeInTheDocument();
       expect(within(providerTypeSummary.parentElement as HTMLElement).getByText(/Sorcery/)).toBeInTheDocument();
 
       userEvent.click(showProviderSubTypeLabel);
 
-      expect(result.getByText(/Hide/)).toBeVisible();
-      expect(result.getByRole("checkbox", { name: /Sorcery/ })).toBeChecked();
-      expect(result.getByRole("checkbox", { name: /Magic Potions/ })).not.toBeChecked();
-      expect(result.queryByText(/No filters selected/)).not.toBeInTheDocument();
+      expect(screen.getByText(/Hide/)).toBeVisible();
+      expect(screen.getByRole("checkbox", { name: /Sorcery/ })).toBeChecked();
+      expect(screen.getByRole("checkbox", { name: /Magic Potions/ })).not.toBeChecked();
+      expect(screen.queryByText(/No filters selected/)).not.toBeInTheDocument();
     });
   });
   describe("when a provider type filter section 'show this section' is clicked on", () => {
     it("expands section to reveal filter options", () => {
       const providerTypes: FacetValue[] = [{ name: "Sorcery", count: 111 }, { name: "Magic Potions", count: 222 }];
 
-      const result = render(
+      render(
         <MemoryRouter>
             <ViewCalculationResultsSearchFilters
                 searchCriteria={{...searchCriteria, providerType:["Sorcery"]}}
@@ -225,21 +225,21 @@ describe("<ViewCalculationResultsSearchFilters />", () => {
         </MemoryRouter>
       );
 
-      const providerTypeSection = result.getByTestId("provider-type-filters");
+      const providerTypeSection = screen.getByTestId("provider-type-filters");
       const showProviderTypeLabel = within(providerTypeSection).getByText(/Provider type/);
       expect(showProviderTypeLabel).toBeInTheDocument();
-      expect(result.queryByText(/Hide/)).not.toBeInTheDocument();
-      expect(result.getByRole("heading", { name: /Selected filters/ })).toBeInTheDocument();
-      const providerTypeSummary = result.getByRole("heading", { name: /Provider type/, level: 3 });
+      expect(screen.queryByText(/Hide/)).not.toBeInTheDocument();
+      expect(screen.getByRole("heading", { name: /Selected filters/ })).toBeInTheDocument();
+      const providerTypeSummary = screen.getByRole("heading", { name: /Provider type/, level: 3 });
       expect(providerTypeSummary).toBeInTheDocument();
       expect(within(providerTypeSummary.parentElement as HTMLElement).getByText(/Sorcery/)).toBeInTheDocument();
 
       userEvent.click(showProviderTypeLabel);
 
-      expect(result.getByText(/Hide/)).toBeVisible();
-      expect(result.getByRole("checkbox", { name: /Sorcery/ })).toBeChecked();
-      expect(result.getByRole("checkbox", { name: /Magic Potions/ })).not.toBeChecked();
-      expect(result.queryByText(/No filters selected/)).not.toBeInTheDocument();
+      expect(screen.getByText(/Hide/)).toBeVisible();
+      expect(screen.getByRole("checkbox", { name: /Sorcery/ })).toBeChecked();
+      expect(screen.getByRole("checkbox", { name: /Magic Potions/ })).not.toBeChecked();
+      expect(screen.queryByText(/No filters selected/)).not.toBeInTheDocument();
     });
   });
 
@@ -248,7 +248,7 @@ describe("<ViewCalculationResultsSearchFilters />", () => {
 
       const resultStatus: FacetValue[] = [{ name: "With exceptions", count: 111 }, { name: "Without exceptions", count: 222 }];
 
-      const result = render(
+      render(
         <MemoryRouter>
             <ViewCalculationResultsSearchFilters
                 searchCriteria={{...searchCriteria, resultsStatus:["With exceptions"]}}
@@ -275,21 +275,21 @@ describe("<ViewCalculationResultsSearchFilters />", () => {
         </MemoryRouter>
       );
 
-      const resultStatusSection = result.getByTestId("result-status-filters");
+      const resultStatusSection = screen.getByTestId("result-status-filters");
       const showResultStatusLabel = within(resultStatusSection).getByText(/Result status/);
       expect(showResultStatusLabel).toBeInTheDocument();
-      expect(result.queryByText(/Hide/)).not.toBeInTheDocument();
-      expect(result.getByRole("heading", { name: /Selected filters/ })).toBeInTheDocument();
-      const resultStatusSummary = result.getByRole("heading", { name: /Result status/, level: 3 });
+      expect(screen.queryByText(/Hide/)).not.toBeInTheDocument();
+      expect(screen.getByRole("heading", { name: /Selected filters/ })).toBeInTheDocument();
+      const resultStatusSummary = screen.getByRole("heading", { name: /Result status/, level: 3 });
       expect(resultStatusSummary).toBeInTheDocument();
       expect(within(resultStatusSummary.parentElement as HTMLElement).getByText(/With exceptions/)).toBeInTheDocument();
 
       userEvent.click(showResultStatusLabel);
 
-      expect(result.getByText(/Hide/)).toBeVisible();
-      expect(result.getByRole("checkbox", { name: /With exceptions/ })).toBeChecked();
-      expect(result.getByRole("checkbox", { name: /Without exceptions/ })).not.toBeChecked();
-      expect(result.queryByText(/No filters selected/)).not.toBeInTheDocument();
+      expect(screen.getByText(/Hide/)).toBeVisible();
+      expect(screen.getByRole("checkbox", { name: /With exceptions/ })).toBeChecked();
+      expect(screen.getByRole("checkbox", { name: /Without exceptions/ })).not.toBeChecked();
+      expect(screen.queryByText(/No filters selected/)).not.toBeInTheDocument();
     });
   });
 
@@ -298,7 +298,7 @@ describe("<ViewCalculationResultsSearchFilters />", () => {
       const mockAddProviderTypeFilter = jest.fn();
       const providerTypes: FacetValue[] = [{ name: "Sorcery", count: 111 }, { name: "Magic Potions", count: 222 }];
 
-      const result = render(
+      render(
         <MemoryRouter>
             <ViewCalculationResultsSearchFilters
                 searchCriteria={{...searchCriteria, providerType:["Sorcery"]}}
@@ -325,12 +325,12 @@ describe("<ViewCalculationResultsSearchFilters />", () => {
         </MemoryRouter>
       );    
       // first, click to show filter options
-      const providerTypeSection = result.getByTestId("provider-type-filters");
+      const providerTypeSection = screen.getByTestId("provider-type-filters");
       const showProviderTypeLabel = within(providerTypeSection).getByText(/Provider type/);
       userEvent.click(showProviderTypeLabel);
 
       // select option
-      const secondFilter = result.getByRole("checkbox", { name: /Magic Potions/ });
+      const secondFilter = screen.getByRole("checkbox", { name: /Magic Potions/ });
       expect(secondFilter).toBeInTheDocument();
       expect(secondFilter).not.toBeChecked();
       userEvent.click(secondFilter);
@@ -344,7 +344,7 @@ describe("<ViewCalculationResultsSearchFilters />", () => {
       const mockAddProviderSubTypeFilter = jest.fn();
       const providerSubTypes: FacetValue[] = [{ name: "Sorcery", count: 111 }, { name: "Magic Potions", count: 222 }];
 
-      const result = render(
+      render(
         <MemoryRouter>
             <ViewCalculationResultsSearchFilters
                 searchCriteria={{...searchCriteria, providerType:["Sorcery"]}}
@@ -371,12 +371,12 @@ describe("<ViewCalculationResultsSearchFilters />", () => {
         </MemoryRouter>
       );    
       // first, click to show filter options
-      const providerTypeSection = result.getByTestId("provider-sub-type-filters");
+      const providerTypeSection = screen.getByTestId("provider-sub-type-filters");
       const showProviderTypeLabel = within(providerTypeSection).getByText(/Provider sub type/);
       userEvent.click(showProviderTypeLabel);
 
       // select option
-      const secondFilter = result.getByRole("checkbox", { name: /Magic Potions/ });
+      const secondFilter = screen.getByRole("checkbox", { name: /Magic Potions/ });
       expect(secondFilter).toBeInTheDocument();
       expect(secondFilter).not.toBeChecked();
       userEvent.click(secondFilter);
@@ -390,7 +390,7 @@ describe("<ViewCalculationResultsSearchFilters />", () => {
       const mockLocalauthorityFilter = jest.fn();
       const localAuthorities: FacetValue[] = [{ name: "Sorcery", count: 111 }, { name: "Magic Potions", count: 222 }];
 
-      const result = render(
+      render(
         <MemoryRouter>
             <ViewCalculationResultsSearchFilters
                 searchCriteria={{...searchCriteria, providerType:["Sorcery"]}}
@@ -417,12 +417,12 @@ describe("<ViewCalculationResultsSearchFilters />", () => {
         </MemoryRouter>
       );    
       // first, click to show filter options
-      const providerTypeSection = result.getByTestId("local-authority-filters");
+      const providerTypeSection = screen.getByTestId("local-authority-filters");
       const showProviderTypeLabel = within(providerTypeSection).getByText(/Local authority/);
       userEvent.click(showProviderTypeLabel);
 
       // select option
-      const secondFilter = result.getByRole("checkbox", { name: /Magic Potions/ });
+      const secondFilter = screen.getByRole("checkbox", { name: /Magic Potions/ });
       expect(secondFilter).toBeInTheDocument();
       expect(secondFilter).not.toBeChecked();
       userEvent.click(secondFilter);
@@ -436,7 +436,7 @@ describe("<ViewCalculationResultsSearchFilters />", () => {
       const mockResultStatusFilter = jest.fn();
       const resultStatus: FacetValue[] = [{ name: "With exceptions", count: 111 }, { name: "Without exceptions", count: 222 }];
 
-      const result = render(
+      render(
         <MemoryRouter>
             <ViewCalculationResultsSearchFilters
                 searchCriteria={{...searchCriteria, providerType:["With exceptions"]}}
@@ -463,12 +463,12 @@ describe("<ViewCalculationResultsSearchFilters />", () => {
         </MemoryRouter>
       );    
       // first, click to show filter options
-      const providerTypeSection = result.getByTestId("result-status-filters");
+      const providerTypeSection = screen.getByTestId("result-status-filters");
       const showProviderTypeLabel = within(providerTypeSection).getByText(/Result status/);
       userEvent.click(showProviderTypeLabel);
 
       // select option
-      const secondFilter = result.getByRole("checkbox", { name: /With exceptions/ });
+      const secondFilter = screen.getByRole("checkbox", { name: /With exceptions/ });
       expect(secondFilter).toBeInTheDocument();
       expect(secondFilter).not.toBeChecked();
       userEvent.click(secondFilter);

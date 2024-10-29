@@ -2,6 +2,8 @@
 import { renderToString } from "react-dom/server";
 import { Link } from "react-router-dom";
 
+const SafeLink = Link as any;
+
 export const TextLink = ({
   id,
   to,
@@ -30,7 +32,7 @@ export const TextLink = ({
   };
 
   return (
-    <Link
+    <SafeLink
       className={`govuk-link govuk-link--no-visited-state ${additionalCss ?? ""}`}
       id={id ?? ""}
       data-testid={id ?? ""}
@@ -40,6 +42,6 @@ export const TextLink = ({
       onClick={onClickHandler}
     >
       {children}
-    </Link>
+    </SafeLink>
   );
 };

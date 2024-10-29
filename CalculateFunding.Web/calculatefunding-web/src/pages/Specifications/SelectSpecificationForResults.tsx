@@ -1,7 +1,6 @@
 import * as React from "react";
 import { useState } from "react";
 import { Link } from "react-router-dom";
-
 import { Breadcrumb, Breadcrumbs } from "../../components/Breadcrumbs";
 import { LoadingFieldStatus } from "../../components/LoadingFieldStatus";
 import { Main } from "../../components/Main";
@@ -15,6 +14,7 @@ import {
 import { Section } from "../../types/Sections";
 import { SpecificationSummary } from "../../types/SpecificationSummary";
 import { FundingPeriod, FundingStream } from "../../types/viewFundingTypes";
+const SafeLink = Link as any;
 
 export function SelectSpecificationForResults() {
   const [selectedFundingStreamId, setSelectedFundingStreamId] = useState("");
@@ -194,7 +194,7 @@ export function SelectSpecificationForResults() {
           }
         >
           <div className="govuk-grid-column-full">
-            <Link
+            <SafeLink
               to={
                 selectedSpecificationId === "" ? "#" : `/ViewSpecificationResults/${selectedSpecificationId}`
               }
@@ -205,7 +205,7 @@ export function SelectSpecificationForResults() {
               data-module="govuk-button"
             >
               Continue
-            </Link>
+            </SafeLink>
           </div>
         </div>
       </div>

@@ -2,7 +2,7 @@ import { AxiosError } from "axios";
 import * as React from "react";
 import { ChangeEvent, useEffect, useState} from "react";
 import { useMutation } from "react-query";
-import { Link} from "react-router-dom";
+import { Link } from "react-router-dom";
 import {useHistory, useLocation } from "react-router";
 
 import { useSpecificationDatasets } from "../../hooks/DataSets/useSpecificationDatasets";
@@ -17,6 +17,7 @@ import { MultipleErrorSummary } from "../MultipleErrorSummary";
 import { TextLink } from "../TextLink";
 import { BackToTop } from "components/BackToTop";
 import { DatasetRelationship } from "types/DatasetRelationship";
+const SafeLink = Link as any;
 
 export function Datasets({
   specificationId,
@@ -119,7 +120,7 @@ const SuccessMassage = () => {
         </div>
         <div className="govuk-grid-column-one-third">
           <div>
-            <Link
+            <SafeLink
               role="link"
               to={`/Datasets/DataRelationships/${specificationId}`}
               id="dataset-specification-relationship-button"
@@ -127,7 +128,7 @@ const SuccessMassage = () => {
               data-module="govuk-button"
             >
               Map data source file to data set
-            </Link>
+            </SafeLink>
           </div>
           <div>
             <TextLink

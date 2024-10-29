@@ -2,7 +2,6 @@ import { Main } from "components/Main";
 import React, { useEffect, useState } from "react";
 import { useHistory } from "react-router";
 import { Link } from "react-router-dom";
-
 import { AutoComplete } from "../../components/AutoComplete";
 import { Breadcrumb, Breadcrumbs } from "../../components/Breadcrumbs";
 import { DateFormatter } from "../../components/DateFormatter";
@@ -36,6 +35,7 @@ import { RunningStatus } from "../../types/RunningStatus";
 import { Section } from "../../types/Sections";
 import { UserPermission } from "../../types/UserPermission";
 import { FundingStream } from "../../types/viewFundingTypes";
+const SafeLink = Link as any;
 
 export function LoadNewDataSource() {
   const [fundingStreamSuggestions, setFundingStreamSuggestions] = useState<FundingStream[]>([]);
@@ -681,13 +681,13 @@ export function LoadNewDataSource() {
                 </div>
               </div>
               <CreateDataSourceButton />
-              <Link
+              <SafeLink
                 to="/Datasets/ManageDataSourceFiles"
                 className="govuk-button govuk-button--secondary"
                 data-module="govuk-button"
               >
                 Cancel
-              </Link>
+              </SafeLink>
             </div>
           </div>
         </>

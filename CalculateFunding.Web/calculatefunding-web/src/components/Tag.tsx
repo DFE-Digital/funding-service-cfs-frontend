@@ -23,7 +23,7 @@ export function Tag({ text, type }: TagProps): JSX.Element {
   return <TagContainer className={type}>{text}</TagContainer>;
 }
 
-const TagContainer = styled.strong`
+const TagContainer : any = styled.strong`
   vertical-align: bottom;
   margin: 0 12px 5px 0;
 `;

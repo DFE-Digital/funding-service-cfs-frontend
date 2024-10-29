@@ -1,6 +1,5 @@
 import React, { useState, useCallback, useEffect } from "react";
 import { Link } from "react-router-dom";
-
 import { BackToTop } from "../../components/BackToTop";
 import { Breadcrumb, Breadcrumbs } from "../../components/Breadcrumbs";
 import { DateTimeFormatter } from "../../components/DateTimeFormatter";
@@ -19,6 +18,7 @@ import { DatasetSearchResponseViewModel } from "../../types/Datasets/DatasetSear
 import { FacetValue } from "../../types/Facet";
 import { SearchMode } from "../../types/SearchMode";
 import { Section } from "../../types/Sections";
+const SafeLink = Link as any;
 
 export function ManageDataSourceFiles() {
     const [manageDataSourceFilesResults, setManageDataSourceFilesSearchResults] = useState<DatasetSearchResponseViewModel>({
@@ -190,13 +190,13 @@ export function ManageDataSourceFiles() {
             <Title title={"Manage data source files"} titleCaption={"Upload new or updated data source files"}/>
             <div className="govuk-grid-row">
                 <div className="govuk-grid-column-two-thirds">
-                    <Link
+                    <SafeLink
                         to="/Datasets/LoadNewDataSource"
                         className="govuk-button govuk-button--primary button-createSpecification"
                         data-module="govuk-button"
                     >
                         Upload a new data source
-                    </Link>
+                    </SafeLink>
                 </div>
                 <div className="govuk-grid-column-one-third">
                     <br/>
@@ -248,9 +248,9 @@ export function ManageDataSourceFiles() {
                             {manageDataSourceFilesResults.datasets.map((ds) => (
                                 <tr className="govuk-table__row" key={ds.id}>
                                     <th scope="row" className="govuk-table__header">
-                                        <Link className="govuk-link" to={`UpdateDataSourceFile/${ds.fundingStreamId}/${ds.id}`}>
+                                        <SafeLink className="govuk-link" to={`UpdateDataSourceFile/${ds.fundingStreamId}/${ds.id}`}>
                                             {ds.name}
-                                        </Link>
+                                        </SafeLink>
 
                                         <div className="govuk-!-margin-top-4">
                                             <details className="govuk-details govuk-!-margin-top-0" data-module="govuk-details">
@@ -274,9 +274,9 @@ export function ManageDataSourceFiles() {
                                                         <strong>Change note for this version:</strong> {ds.changeNote}
                                                     </p>
                                                     <p className="govuk-body-s">
-                                                        <Link className="govuk-link" to={`/Datasets/DatasetHistory/${ds.id}`}>
+                                                        <SafeLink className="govuk-link" to={`/Datasets/DatasetHistory/${ds.id}`}>
                                                             View all versions
-                                                        </Link>
+                                                        </SafeLink>
                                                     </p>
                                                 </div>
                                             </details>
