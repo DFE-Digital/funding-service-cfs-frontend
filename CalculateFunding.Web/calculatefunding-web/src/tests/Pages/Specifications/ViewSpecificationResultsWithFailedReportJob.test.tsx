@@ -1,5 +1,4 @@
-import { render, screen, waitFor } from "@testing-library/react";
-import { act } from "@testing-library/react-hooks";
+import { render, screen, waitFor, act } from "@testing-library/react";
 import React from "react";
 import { QueryClient, QueryClientProvider } from "react-query";
 import { Provider } from "react-redux";

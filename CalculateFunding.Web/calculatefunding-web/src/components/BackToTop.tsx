@@ -8,6 +8,7 @@ export function BackToTop(props: { id: string; hidden?: boolean }) {
     <div
       className="app-back-to-top app-back-to-top--fixed govuk-!-margin-top-9 govuk-!-margin-bottom-3"
       data-module="app-back-to-top"
+      data-testid="back-to-top"
       hidden={props.hidden}
     >
       <button className="govuk-link govuk-link--no-visited-state app-back-to-top__link" onClick={handleBackToTop} >

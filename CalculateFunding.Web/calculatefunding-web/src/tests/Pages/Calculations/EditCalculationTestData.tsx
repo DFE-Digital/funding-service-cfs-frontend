@@ -1,4 +1,4 @@
-import "@testing-library/jest-dom/extend-expect";
+import '@testing-library/jest-dom';
 
 import { render, screen, waitFor } from "@testing-library/react";
 import { createLocation, createMemoryHistory } from "history";
@@ -35,7 +35,7 @@ const history = createMemoryHistory();
 export function EditCalculationTestData() {
   const renderEditCalculation = async () => {
     const { EditCalculation } = require("../../../pages/Calculations/EditCalculation");
-    const component = render(
+    render(
       <MemoryRouter>
         <QueryClientProviderTestWrapper>
           <EditCalculation
@@ -50,7 +50,7 @@ export function EditCalculationTestData() {
 
     await waitFor(() => expect(screen.queryByTestId("loader")).not.toBeInTheDocument());
 
-    return component;
+    return;
   };
 
   const fundingStream: FundingStream = {

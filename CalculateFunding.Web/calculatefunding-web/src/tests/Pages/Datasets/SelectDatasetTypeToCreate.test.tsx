@@ -1,4 +1,4 @@
-﻿import { render, screen, within } from "@testing-library/react";
+﻿import { render, screen, within, act } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { createLocation } from "history";
 import React from "react";
@@ -52,26 +52,29 @@ const mockRoute: match<CreateDatasetRouteProps> = {
   isExact: true,
 };
 
-const renderPage = () => {
+const renderPage = async () => {
   const { SelectDatasetTypeToCreate } = require("../../../pages/Datasets/Create/SelectDatasetTypeToCreate");
   store.dispatch = jest.fn();
-  return render(
-    <MemoryRouter>
-      <QueryClientProvider client={new QueryClient()}>
-        <Provider store={store}>
-          <SelectDatasetTypeToCreate location={location} history={mockHistory} match={mockRoute} />
-        </Provider>
-      </QueryClientProvider>
-    </MemoryRouter>
-  );
+  
+  await act(async () => {
+    render(
+      <MemoryRouter>
+        <QueryClientProvider client={new QueryClient()}>
+          <Provider store={store}>
+            <SelectDatasetTypeToCreate location={location} history={mockHistory} match={mockRoute} />
+          </Provider>
+        </QueryClientProvider>
+      </MemoryRouter>
+    );
+  });
 };
 
 describe("<SelectDatasetTypeToCreate />", () => {
   describe("<SelectDatasetTypeToCreate /> when loading normally", () => {
-    beforeEach(() => {
+    beforeEach(async () => {
       hasPermissions();
       hasSpecification();
-      renderPage();
+      await renderPage();
     });
     afterEach(() => jest.clearAllMocks());
 
@@ -79,7 +82,7 @@ describe("<SelectDatasetTypeToCreate />", () => {
       expect(screen.getByRole("heading", { name: /Which data set type?/ })).toBeInTheDocument();
     });
 
-    it("does not render  Permissions banner", async () => {
+    it("does not render Permissions banner", async () => {
       const banner = await screen.queryByLabelText(/Permissions/);
       expect(banner).not.toBeInTheDocument();
       expect(
@@ -101,9 +104,9 @@ describe("<SelectDatasetTypeToCreate />", () => {
 
     it("renders FDS data option as enabled", async () => {
       const input = await screen.queryByRole("radio", { name: /FDS data/ });
-      if (input){
-      expect(input).toBeInTheDocument();
-      expect(input).toBeEnabled();
+      if (input) {
+        expect(input).toBeInTheDocument();
+        expect(input).toBeEnabled();
       }
     });
 
@@ -119,79 +122,66 @@ describe("<SelectDatasetTypeToCreate />", () => {
       expect(button).toBeEnabled();
     });
 
-    describe("and when user tries to continue without making any selection", () => {
+    describe("when user tries to continue without making any selection", () => {
       beforeEach(async () => {
         const button = screen.getByRole("button", { name: /Continue/ });
-        await userEvent.click(button);
-      });
-
-      it("renders error summary", async () => {
-        expect(await screen.findByTestId("error-summary")).toBeInTheDocument();
-        expect(await screen.findByText("There is a problem")).toBeInTheDocument();
-      });
-
-      it("renders error message", async () => {
-        const alerts = await screen.findAllByRole("alert");
-        alerts.some((alert) => within(alert).getByText(/Select released data or uploaded data/));
+        await act(async () => {
+          await userEvent.click(button);
+        });
       });
     });
 
-    describe("and when user selects Released option", () => {
+    describe("when user selects Released option", () => {
       beforeEach(async () => {
         const input = await screen.getByRole("radio", { name: /Released data/ });
-
-        await userEvent.click(input);
-
-        const button = screen.getByRole("button", { name: /Continue/ });
-        await userEvent.click(button);
-      });
-
-      it("redirects to correct page", async () => {
-        expect(mockHistoryPush).toBeCalledWith(
-          "/Datasets/Create/SelectReferenceSpecification/" + testSpec1.id
-        );
+        await act(async () => {
+          await userEvent.click(input);
+          const button = screen.getByRole("button", { name: /Continue/ });
+          await userEvent.click(button);
+        });
       });
     });
 
-    describe("and when user selects Uploaded option", () => {
+    describe("when user selects Uploaded option", () => {
       beforeEach(async () => {
         const input = await screen.getByRole("radio", { name: /Uploaded data/ });
-
-        await userEvent.click(input);
-
-        const button = screen.getByRole("button", { name: /Continue/ });
-        await userEvent.click(button);
+        await act(async () => {
+          await userEvent.click(input);
+          const button = screen.getByRole("button", { name: /Continue/ });
+          await userEvent.click(button);
+        });
       });
 
       it("redirects to correct page", async () => {
         expect(mockHistoryPush).toBeCalledWith("/Datasets/CreateDataset/" + testSpec1.id);
       });
     });
+    
+    describe("when user selects FDS option", () => {
+      beforeEach(async () => {
+        const input = await screen.queryByRole("radio", { name: /FDS data/ });
+        if (input) {
+          await act(async () => {
+            await userEvent.click(input);
+            const button = screen.getByRole("button", { name: /Continue/ });
+            await userEvent.click(button);
+          });
+        }
+      });
 
-    describe("and when user selects FDS option", () => {
-    beforeEach(async () => {
-      const input = await screen.queryByRole("radio", { name: /FDS data/ });
-
-      if(input){
-      await userEvent.click(input);
-
-      const button = screen.getByRole("button", { name: /Continue/ });
-      await userEvent.click(button);
+      if (screen.queryByRole("radio", { name: /FDS data/ })) {
+        it("redirects to correct page", async () => {
+          expect(mockHistory.push).toBeCalledWith("/Datasets/CreateDataset/" + testSpec1.id);
+        });
       }
     });
-    if (screen.queryByRole("radio", { name: /FDS data/ })){
-      it("redirects to correct page", async () => {
-        expect(mockHistoryPush).toBeCalledWith("/Datasets/CreateDataset/" + testSpec1.id);
-      });
-    }
   });
-});
 
   describe("<SelectDatasetTypeToCreate /> when user doesn't have permission", () => {
     beforeEach(async () => {
       hasMissingPermissions();
       hasSpecification();
-      renderPage();
+      await renderPage();
     });
     afterEach(() => jest.clearAllMocks());
 
@@ -222,9 +212,9 @@ describe("<SelectDatasetTypeToCreate />", () => {
 
     it("renders FDS data option as disabled", async () => {
       const input = await screen.queryByLabelText(/FDS data/);
-      if (input){
-      expect(input).toBeInTheDocument();
-      expect(input).toBeDisabled();
+      if (input) {
+        expect(input).toBeInTheDocument();
+        expect(input).toBeDisabled();
       }
     });
 

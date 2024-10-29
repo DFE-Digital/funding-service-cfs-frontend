@@ -4,7 +4,6 @@ import { useMutation, useQuery } from "react-query";
 import { useDispatch } from "react-redux";
 import { RouteComponentProps, useHistory } from "react-router";
 import { Link } from "react-router-dom";
-
 import * as actions from "../../../actions/FundingSearchSelectionActions";
 import { Breadcrumb, Breadcrumbs } from "../../../components/Breadcrumbs";
 import { FundingSelectionBreadcrumb } from "../../../components/Funding/FundingSelectionBreadcrumb";
@@ -23,6 +22,7 @@ import { BatchUploadResponse } from "../../../types/PublishedProvider/BatchUploa
 import { BatchValidationRequest } from "../../../types/PublishedProvider/BatchValidationRequest";
 import { FundingActionType } from "../../../types/PublishedProvider/PublishedProviderFundingCount";
 import { Section } from "../../../types/Sections";
+const SafeLink = Link as any;
 
 export interface UploadBatchRouteProps {
   fundingStreamId: string;
@@ -293,13 +293,13 @@ export function UploadProvidersForFundingApproval({ match }: RouteComponentProps
             >
               Approve funding
             </button>
-            <Link
+            <SafeLink
               className="govuk-button govuk-button--secondary"
               data-module="govuk-button"
               to={"/FundingManagement/Approve/Selection"}
             >
               Cancel
-            </Link>
+            </SafeLink>
           </div>
         </div>
       )}

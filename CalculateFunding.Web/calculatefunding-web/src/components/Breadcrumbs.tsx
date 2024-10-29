@@ -2,6 +2,8 @@ import * as React from "react";
 import { useHistory } from "react-router";
 import { Link } from "react-router-dom";
 
+const SafeLink = Link as any;
+
 export interface BreadcrumbProps {
   name: string;
   url?: string;
@@ -11,7 +13,7 @@ export interface BreadcrumbProps {
 
 export function Breadcrumbs(props: { children: any }) {
   return (
-    <nav id="breadcrumbs" aria-label="Breadcrumbs" className="govuk-breadcrumbs govuk-!-margin-bottom-5">
+    <nav aria-label="Breadcrumbs" className="govuk-breadcrumbs govuk-!-margin-bottom-5">
       <ol className="govuk-breadcrumbs__list" aria-label="breadcrumb-list">{props.children}</ol>
     </nav>
   );
@@ -46,9 +48,9 @@ export function Breadcrumb(props: BreadcrumbProps) {
   } else {
     return (
       <li className="govuk-breadcrumbs__list-item" data-testid="breadcrumb">
-        <Link to={props.url} className="govuk-breadcrumbs__link">
+        <SafeLink to={props.url} className="govuk-breadcrumbs__link">
           {props.name}
-        </Link>
+        </SafeLink>
       </li>
     );
   }

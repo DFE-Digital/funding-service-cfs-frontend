@@ -22,6 +22,7 @@ import { useLocation } from "react-router";
 
 export interface ViewSpecificationRoute {
   specificationId: string;
+  [key: string]: any;
 }
 
 export function ViewSpecification({ match }: RouteComponentProps<ViewSpecificationRoute>): JSX.Element {

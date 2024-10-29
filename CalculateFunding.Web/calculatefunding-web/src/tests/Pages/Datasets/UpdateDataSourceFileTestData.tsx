@@ -312,7 +312,7 @@ export function UpdateDataSourceFileTestData() {
 
   const renderPage = async () => {
     const { UpdateDataSourceFile } = require("../../../pages/Datasets/UpdateDataSourceFile");
-    const page = render(
+    render(
       <MemoryRouter initialEntries={["/Datasets/UpdateDataSourceFile/DSG/DATASET123"]}>
         <Switch>
           <Route
@@ -327,7 +327,7 @@ export function UpdateDataSourceFileTestData() {
       expect(screen.queryByText(/Loading.../)).not.toBeInTheDocument();
     });
 
-    return page;
+    return;
   };
 
   return {

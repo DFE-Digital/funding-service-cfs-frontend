@@ -1,10 +1,10 @@
 import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-
 import { searchCalculationProviders } from "../../services/calculationService";
 import { CalculationProviderSearchResponse } from "../../types/CalculationProviderResult";
 import { SearchMode } from "../../types/SearchMode";
 import { LoadingFieldStatus } from "../LoadingFieldStatus";
+const SafeLink = Link as any;
 
 export function CalculationResultsLink(props: { calculationId: string }) {
   const [calculationProvidersResult, setCalculationProvidersResult] =
@@ -60,13 +60,13 @@ export function CalculationResultsLink(props: { calculationId: string }) {
   return (
     <>
       <LoadingFieldStatus title={"Checking for calculation results"} hidden={!isLoading} />
-      <Link
+      <SafeLink
         to={`/ViewCalculationResults/${props.calculationId}`}
         className="govuk-body"
         hidden={isLoading || calculationProvidersResult.totalResults < 1}
       >
         View calculation results
-      </Link>
+      </SafeLink>
       <div hidden={isLoading || calculationProvidersResult.totalResults !== 0}>
         <span className="govuk-error-message">There are currently no calculation results available</span>
       </div>

@@ -1,7 +1,8 @@
-﻿import "@testing-library/jest-dom/extend-expect";
+﻿import '@testing-library/jest-dom';
 import "@testing-library/jest-dom";
 
-import { render, screen, within } from "@testing-library/react";
+import { screen, within, render } from "@testing-library/react";
+
 import React from "react";
 
 import { SelectionField, SelectionFieldOption, SelectionFieldProps } from "../../components/SelectionField";

@@ -4,7 +4,6 @@ import { useMutation, useQuery } from "react-query";
 import { useDispatch } from "react-redux";
 import { RouteComponentProps, useHistory } from "react-router";
 import { Link } from "react-router-dom";
-
 import * as actions from "../../../actions/FundingSearchSelectionActions";
 import { Breadcrumb, Breadcrumbs } from "../../../components/Breadcrumbs";
 import { FundingSelectionBreadcrumb } from "../../../components/Funding/FundingSelectionBreadcrumb";
@@ -27,6 +26,7 @@ import { Section } from "../../../types/Sections";
 import { PermissionStatus } from "../../../components/PermissionStatus";
 import { Permission } from "../../../types/Permission";
 import { useSpecificationPermissions } from "../../../hooks/Permissions/useSpecificationPermissions";
+const SafeLink = Link as any;
 
 export interface UploadBatchRouteProps {
   fundingStreamId: string;
@@ -402,13 +402,13 @@ export function UploadProvidersForRelease({ match }: RouteComponentProps<UploadB
             >
               Continue
             </button>
-            <Link
+            <SafeLink
               className="govuk-button govuk-button--secondary"
               data-module="govuk-button"
               to={"/FundingManagement/Release/Select"}
             >
               Cancel
-            </Link>
+            </SafeLink>
           </div>
         </div>
       )}

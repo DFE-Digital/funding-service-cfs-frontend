@@ -1,6 +1,5 @@
-import { mount } from "enzyme";
+import { render, screen, fireEvent } from "@testing-library/react";
 import React from "react";
-
 import { TimeInput } from "../../components/TimeInput";
 
 function mockCallback() {
@@ -8,32 +7,36 @@ function mockCallback() {
 }
 
 describe("Rendering the <TimeInput> component", () => {
-  const wrapper = mount(<TimeInput time={"00:00"} callback={mockCallback} inputName={"TimeInputTest"} />);
+  beforeEach(() => {
+    render(<TimeInput time={"00:00"} callback={mockCallback} inputName={"TimeInputTest"} />);
+  });
 
   it(" with the correct heading label", () => {
-    expect(wrapper.find("label").at(0).text()).toEqual("Time");
+    expect(screen.getByText(/time/i)).toBeInTheDocument();
   });
 
   it(" with the correct hour box label", () => {
-    expect(wrapper.find("label").at(1).text()).toEqual("Hour");
+    expect(screen.getByLabelText("Hour")).toBeInTheDocument();
   });
 
   it(" with the correct minute label", () => {
-    expect(wrapper.find("label").at(2).text()).toEqual("Minute");
+    expect(screen.getByText(":00")).toBeInTheDocument();
   });
 
   it(" with the correct input", () => {
-    expect(wrapper.find("input#TimeInputTest")).toHaveLength(1);
+    expect(screen.getByRole("textbox", { name: /hour/i })).toBeInTheDocument();
   });
 });
+
 describe("Inputting into the <TimeInput> component", () => {
-  const wrapper = mount(<TimeInput time={"00:00"} callback={mockCallback} inputName={"TimeInputTest"} />);
+  beforeEach(() => {
+    render(<TimeInput time={"00:00"} callback={mockCallback} inputName={"TimeInputTest"} />);
+  });
 
-  it(" does not show an error with the value is time valid", () => {
-    const timeInput = wrapper.find("#TimeInputTest");
-    timeInput.simulate("click");
-    timeInput.simulate("change", { target: { value: "2" } });
-
-    expect(wrapper.find(".govuk-form-group--error").length).toBe(0);
+  it(" does not show an error when the value is time valid", () => {
+    const timeInput = screen.getByRole("textbox", { name: /hour/i });
+    fireEvent.click(timeInput);
+    fireEvent.change(timeInput, { target: { value: "2" } });
+    expect(screen.queryByText("govuk-form-group--error")).not.toBeInTheDocument();
   });
 });

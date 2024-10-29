@@ -1,10 +1,10 @@
 ﻿import React from "react";
 import { useSelector } from "react-redux";
 import { Link } from "react-router-dom";
-
 import { IStoreState } from "../reducers/rootReducer";
 import { FeatureFlagsState } from "../states/FeatureFlagsState";
 import { Section } from "../types/Sections";
+const SafeLink = Link as any;
 
 export const TopHeader = React.memo(function (props: { location: Section }) {
   const featureFlagsState: FeatureFlagsState = useSelector<IStoreState, FeatureFlagsState>(
@@ -34,7 +34,7 @@ export const TopHeader = React.memo(function (props: { location: Section }) {
     <header className="govuk-header " role="banner" data-module="govuk-header">
       <div className="govuk-header__container govuk-width-container">
         <div className="govuk-header__logo">
-          <Link to="/" className="govuk-header__link govuk-header__link--homepage">
+          <SafeLink to="/" className="govuk-header__link govuk-header__link--homepage">
             <span className="govuk-header__logotype">
               <svg
                 aria-hidden="true"
@@ -53,7 +53,7 @@ export const TopHeader = React.memo(function (props: { location: Section }) {
               </svg>
               <span className="govuk-header__logotype-text govuk-!-margin-left-1">GOV.UK</span>
             </span>
-          </Link>
+          </SafeLink>
         </div>
         <div className="govuk-header__content">
           <span className="govuk-header__product-name">Calculate funding service {environment}</span>
@@ -73,9 +73,9 @@ export const TopHeader = React.memo(function (props: { location: Section }) {
                   (props.location === Section.Home ? " govuk-header__navigation-item--active" : "")
                 }
               >
-                <Link className="govuk-header__link" to="/">
+                <SafeLink className="govuk-header__link" to="/">
                   Home
-                </Link>
+                </SafeLink>
               </li>
               <li
                 className={
@@ -83,9 +83,9 @@ export const TopHeader = React.memo(function (props: { location: Section }) {
                   (props.location === Section.Specifications ? " govuk-header__navigation-item--active" : "")
                 }
               >
-                <Link className="govuk-header__link" to="/SpecificationsList">
+                <SafeLink className="govuk-header__link" to="/SpecificationsList">
                   Specifications
-                </Link>
+                </SafeLink>
               </li>
               <li
                 className={
@@ -93,9 +93,9 @@ export const TopHeader = React.memo(function (props: { location: Section }) {
                   (props.location === Section.Datasets ? " govuk-header__navigation-item--active" : "")
                 }
               >
-                <Link className="govuk-header__link" to="/Datasets/ManageData">
+                <SafeLink className="govuk-header__link" to="/Datasets/ManageData">
                   Manage data
-                </Link>
+                </SafeLink>
               </li>
               <li
                 className={
@@ -103,9 +103,9 @@ export const TopHeader = React.memo(function (props: { location: Section }) {
                   (props.location === Section.Results ? " govuk-header__navigation-item--active" : "")
                 }
               >
-                <Link className="govuk-header__link" to="/results">
+                <SafeLink className="govuk-header__link" to="/results">
                   View results
-                </Link>
+                </SafeLink>
               </li>
               <li
                 className={
@@ -116,13 +116,13 @@ export const TopHeader = React.memo(function (props: { location: Section }) {
                 }
               >
                 {featureFlagsState.enableNewFundingManagement ? (
-                  <Link className="govuk-header__link" to="/FundingManagement">
+                  <SafeLink className="govuk-header__link" to="/FundingManagement">
                     Funding management
-                  </Link>
+                  </SafeLink>
                 ) : (
-                  <Link className="govuk-header__link" to="/Approvals/Select">
+                  <SafeLink className="govuk-header__link" to="/Approvals/Select">
                     Funding approvals
-                  </Link>
+                  </SafeLink>
                 )}
               </li>
               <li
@@ -131,9 +131,9 @@ export const TopHeader = React.memo(function (props: { location: Section }) {
                   (props.location === Section.Templates ? " govuk-header__navigation-item--active" : "")
                 }
               >
-                <Link className="govuk-header__link" to="/Templates/List">
+                <SafeLink className="govuk-header__link" to="/Templates/List">
                   Templates
-                </Link>
+                </SafeLink>
               </li>
             </ul>
           </nav>

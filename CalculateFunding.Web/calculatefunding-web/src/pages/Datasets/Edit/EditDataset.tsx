@@ -18,6 +18,7 @@ import { AffectedCalcsTable } from "components/Datasets/AffectedCalcsTable";
 import { RemovedFieldsTable } from "components/Datasets/RemovedFieldsTable";
 import { DataSchemaVersionDetailsTable } from "components/Datasets/DataSchemaVersionDetailsTable";
 import { AffectedCalculationResponse } from "types/Datasets/AffectedCalculationResponse";
+const SafeLink = Link as any;
 
 export interface EditDatasetRouteProps {
   specificationId: string;
@@ -232,13 +233,13 @@ async function refreshDataset (){
                 Refresh
               </button>
             }
-            <Link
+            <SafeLink
               to={`/ViewSpecification/${specificationId}?showDatasets=true`}
               className="govuk-button govuk-button--secondary govuk-!-margin-left-1"
               data-module="govuk-button"
             >
               Cancel
-            </Link>
+            </SafeLink>
           </div>
         </div>
       )}

@@ -1,7 +1,7 @@
-import "@testing-library/jest-dom/extend-expect";
+import '@testing-library/jest-dom';
 import "@testing-library/jest-dom";
 
-import { fireEvent, getByText, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, getByText, screen, waitFor, render } from "@testing-library/react";
 import React from "react";
 
 import SortableButton from "../../components/SortableButton";
@@ -19,12 +19,12 @@ describe("<SortableButton />", () => {
   });
 
   it("changes aria-sortable on click", () => {
-    const { container } = render(
+     render(
       <SortableButton callback={callbackFunction} sortName={"name"} title={"First name"} />
     );
 
     fireEvent(
-      getByText(container, "First name"),
+      screen.getByText("First name"),
       new MouseEvent("click", {
         bubbles: true,
         cancelable: false,
@@ -37,12 +37,12 @@ describe("<SortableButton />", () => {
   });
 
   it("triggers a callback on click", () => {
-    const { container } = render(
+    render(
       <SortableButton callback={callbackFunction} sortName={"name"} title={"First name"} />
     );
 
     fireEvent(
-      getByText(container, "First name"),
+      screen.getByText("First name"),
       new MouseEvent("click", {
         bubbles: true,
         cancelable: false,

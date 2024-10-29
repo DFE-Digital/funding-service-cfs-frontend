@@ -1,5 +1,4 @@
 import * as React from "react";
-import * as ReactDOM from "react-dom";
 import { Provider } from "react-redux";
 import { applyMiddleware, createStore, Store } from "redux";
 import { composeWithDevTools } from "redux-devtools-extension";
@@ -10,12 +9,17 @@ import AppContainer from "./containers/AppContainer";
 import * as Mirage from "./mirage";
 import { IStoreState, rootReducer } from "./reducers/rootReducer";
 import { initialiseAxios } from "./services/axiosInterceptor";
+import { createRoot } from 'react-dom/client';
+
+const TypeFixAppContainer = AppContainer as any;
+const container : any = document.getElementById("main-content")
+const root : any = createRoot(container!);
 
 Mirage.interceptBrowserRequests();
 
 initialiseAxios();
 
-let middleware = [thunk as ThunkMiddleware<IStoreState>];
+let middleware : any = [thunk as ThunkMiddleware<IStoreState>];
 
 if (process.env.NODE_ENV === "development") {
   middleware = [...middleware, logger];
@@ -26,9 +30,8 @@ const store: Store<IStoreState> = createStore(
   composeWithDevTools(applyMiddleware(...middleware))
 );
 
-ReactDOM.render(
+root.render(
   <Provider store={store}>
-    <AppContainer />
+    <TypeFixAppContainer />
   </Provider>,
-  document.getElementById("main-content") as HTMLElement
 );

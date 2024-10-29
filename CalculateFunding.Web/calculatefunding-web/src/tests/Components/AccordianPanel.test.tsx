@@ -5,7 +5,7 @@ import { AccordionPanel } from "../../components/AccordionPanel";
 
 describe("<AccordianPanel />", () => {
   it(" renders a panel", () => {
-    const { container } = render(
+    render(
       <AccordionPanel
         autoExpand={true}
         id="testPanel"
@@ -16,11 +16,11 @@ describe("<AccordianPanel />", () => {
       >{null}</AccordionPanel>
     );
 
-    expect(container.querySelector(".govuk-accordion__section")).toBeInTheDocument();
+    expect(document.querySelector(".govuk-accordion__section")).toBeInTheDocument();
   });
 
   it(" has an auto expanded panel", () => {
-    const { container } = render(
+    render(
       <AccordionPanel
         autoExpand={true}
         id="testPanel"
@@ -31,11 +31,11 @@ describe("<AccordianPanel />", () => {
       >{null}</AccordionPanel>
     );
 
-    expect(container.querySelector(".govuk-accordion__section--expanded")).toBeInTheDocument();
+    expect(document.querySelector(".govuk-accordion__section--expanded")).toBeInTheDocument();
   });
 
   it(" has a manually expanded panel", () => {
-    const { container } = render(
+    render(
       <AccordionPanel
         autoExpand={false}
         id="testPanel"
@@ -46,7 +46,7 @@ describe("<AccordianPanel />", () => {
       >{null}</AccordionPanel>
     );
 
-    expect(container.querySelector(".govuk-accordion__section--expanded")).toBeInTheDocument();
+    expect(document.querySelector(".govuk-accordion__section--expanded")).toBeInTheDocument();
   });
 
   it(" has the correct title", () => {

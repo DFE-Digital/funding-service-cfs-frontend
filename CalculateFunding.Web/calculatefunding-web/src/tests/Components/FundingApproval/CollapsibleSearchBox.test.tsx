@@ -1,14 +1,13 @@
-﻿import "@testing-library/jest-dom/extend-expect";
-
+﻿import '@testing-library/jest-dom';
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import React from "react";
-
 import { CollapsibleSearchBox } from "../../../components/CollapsibleSearchBox";
 
 const renderComponent = (searchTerm = "") => {
-  const callback: (searchField: string, searchTerm: string) => void = jest.fn();
-  return { ...render(<CollapsibleSearchBox searchTerm={searchTerm} callback={callback} />), callback };
+  const callback = jest.fn();
+  const { container } = render(<CollapsibleSearchBox searchTerm={searchTerm} callback={callback} />);
+  return { callback, container };
 };
 
 describe("<CollapsibleSearchBox />", () => {

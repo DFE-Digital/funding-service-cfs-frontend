@@ -28,31 +28,31 @@ function renderMergeSummary(
 
 describe("<MergeSummary />", () => {
   it(" displays the correct additional rows", async () => {
-    const { container } = renderMergeSummary(1, 1, "Test DataSchema Name", 1, "Test Data Source Name", false);
-    await waitFor(() => expect(container.querySelector("#additional-rows-created")?.textContent).toBe("1"));
+    renderMergeSummary(1, 1, "Test DataSchema Name", 1, "Test Data Source Name", false);
+    await waitFor(() => expect(document.querySelector("#additional-rows-created")?.textContent).toBe("1"));
   });
 
   it(" displays the correct existing rows amended", async () => {
-    const { container } = renderMergeSummary(1, 1, "Test DataSchema Name", 1, "Test Data Source Name", false);
-    await waitFor(() => expect(container.querySelector("#existing-rows-amended")?.textContent).toBe("1"));
+    renderMergeSummary(1, 1, "Test DataSchema Name", 1, "Test Data Source Name", false);
+    await waitFor(() => expect(document.querySelector("#existing-rows-amended")?.textContent).toBe("1"));
   });
 
   it(" displays the correct data schema name", async () => {
-    const { container } = renderMergeSummary(1, 1, "Test DataSchema Name", 1, "Test Data Source Name", false);
+    renderMergeSummary(1, 1, "Test DataSchema Name", 1, "Test Data Source Name", false);
     await waitFor(() =>
-      expect(container.querySelector("#data-schema")?.textContent).toBe("Test DataSchema Name")
+      expect(document.querySelector("#data-schema")?.textContent).toBe("Test DataSchema Name")
     );
   });
 
   it(" displays the correct data source version", async () => {
-    const { container } = renderMergeSummary(1, 1, "Test DataSchema Name", 1, "Test Data Source Name", false);
-    await waitFor(() => expect(container.querySelector("#data-source-version")?.textContent).toBe("1"));
+    renderMergeSummary(1, 1, "Test DataSchema Name", 1, "Test Data Source Name", false);
+    await waitFor(() => expect(document.querySelector("#data-source-version")?.textContent).toBe("1"));
   });
 
   it(" displays the correct data source name", async () => {
-    const { container } = renderMergeSummary(1, 1, "Test DataSchema Name", 1, "Test Data Source Name", false);
+    renderMergeSummary(1, 1, "Test DataSchema Name", 1, "Test Data Source Name", false);
     await waitFor(() =>
-      expect(container.querySelector("#data-source")?.textContent).toBe("Test Data Source Name")
+      expect(document.querySelector("#data-source")?.textContent).toBe("Test Data Source Name")
     );
   });
 });

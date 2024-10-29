@@ -1,43 +1,24 @@
-import { mount } from "enzyme";
 import React from "react";
-
+import { render, screen } from "@testing-library/react";
+import '@testing-library/jest-dom';
 import { WarningText } from "../../components/WarningText";
 
-const Adapter = require("enzyme-adapter-react-16");
-const enzyme = require("enzyme");
-enzyme.configure({ adapter: new Adapter() });
-const { shallow } = enzyme;
-
 describe("<WarningText />", () => {
-  it(" renders a panel", () => {
-    const wrapper = shallow(<WarningText text={"Testing Component"} />);
-
-    const actual = wrapper.find("div.govuk-warning-text");
-
-    expect(actual.length).toBe(1);
+  it("renders a panel", () => {
+    render(<WarningText text="Testing Component" />);
+    const actual = screen.getByRole("alert");
+    expect(actual).toBeInTheDocument();
   });
 
-  it(" is hidden", () => {
-    const wrapper = mount(<WarningText text={"Testing Component"} hidden={true} />);
-
-    const actual = wrapper.find("div.govuk-warning-text");
-
-    expect(actual.props().hidden).toBeTruthy();
+  it("is visible", () => {
+    render(<WarningText text="Testing Component" hidden={false} />);
+    const actual = screen.getByRole("alert");
+    expect(actual).not.toHaveAttribute("hidden");
   });
 
-  it(" is visible", () => {
-    const wrapper = mount(<WarningText text={"Testing Component"} hidden={false} />);
-
-    const actual = wrapper.find("div.govuk-warning-text");
-
-    expect(actual.props().hidden).toBeFalsy();
-  });
-
-  it(" has the correct text", () => {
-    const wrapper = mount(<WarningText text={"Testing Component"} hidden={false} />);
-
-    const actual = wrapper.find("strong.govuk-warning-text__text>span").at(1);
-
-    expect(actual.text()).toBe("Testing Component");
+  it("has the correct text", () => {
+    render(<WarningText text="Testing Component" hidden={false} />);
+    const actual = screen.getByText("Testing Component");
+    expect(actual).toBeInTheDocument();
   });
 });

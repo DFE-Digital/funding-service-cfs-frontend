@@ -1,4 +1,4 @@
-﻿import { fireEvent, render, waitFor, within } from "@testing-library/react";
+﻿import { fireEvent, render, waitFor, within, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import React from "react";
 import { MemoryRouter } from "react-router";
@@ -6,7 +6,6 @@ import { MemoryRouter } from "react-router";
 import { SpecificationsSearchFilters } from "../../../components/Specifications/SpecificationsSearchFilters";
 import { FacetValue } from "../../../types/Facet";
 import { SpecificationSearchRequestViewModel } from "../../../types/SpecificationSearchRequestViewModel";
-
 
 describe("<SpecificationsSearchFilters />", () => {
   describe("when initially loading with defaults", () => {
@@ -19,7 +18,7 @@ describe("<SpecificationsSearchFilters />", () => {
         page: 1,
         pageSize: 50
       };
-      const result = render(
+      render(
         <MemoryRouter>
           <SpecificationsSearchFilters
             searchCriteria={searchCriteria}
@@ -42,13 +41,13 @@ describe("<SpecificationsSearchFilters />", () => {
         </MemoryRouter>
       );
 
-      expect(result.container.querySelector(".search-filters")).toBeInTheDocument();
-      expect(result.getByRole("textbox", { name: /Search/ })).toBeVisible();
-      expect(result.getByRole("heading", { name: /Selected filters/ })).toBeVisible();
-      expect(within(result.getByRole("heading", { name: /Selected filters/ }).parentElement as HTMLElement)
+      expect(document.querySelector(".search-filters")).toBeInTheDocument();
+      expect(screen.getByRole("textbox", { name: /Search/ })).toBeVisible();
+      expect(screen.getByRole("heading", { name: /Selected filters/ })).toBeVisible();
+      expect(within(screen.getByRole("heading", { name: /Selected filters/ }).parentElement as HTMLElement)
         .getByText(/No filters selected/))
         .toBeVisible();
-      expect(result.queryByText(/Hide/)).not.toBeInTheDocument();
+      expect(screen.queryByText(/Hide/)).not.toBeInTheDocument();
     });
   });
 
@@ -56,7 +55,7 @@ describe("<SpecificationsSearchFilters />", () => {
     it("updates search criteria", () => {
       const mockFilterBySearchTerm = jest.fn();
 
-      const result = render(
+      render(
         <MemoryRouter>
           <SpecificationsSearchFilters
             searchCriteria={initSearchCriteria}
@@ -79,7 +78,7 @@ describe("<SpecificationsSearchFilters />", () => {
         </MemoryRouter>
       );
 
-      const searchBox = result.getByRole("textbox", { name: /Search/ });
+      const searchBox = screen.getByRole("textbox", { name: /Search/ });
       fireEvent.change(searchBox, {
         target: { innerText: "Academy" },
       });
@@ -95,7 +94,7 @@ describe("<SpecificationsSearchFilters />", () => {
       const mockAddFundingStreamFilter = jest.fn();
       const fundingStreams: FacetValue[] = [{ name: "Sorcery", count: 111 }, { name: "Magic Potions", count: 222 }];
 
-      const result = render(
+      render(
         <MemoryRouter>
           <SpecificationsSearchFilters
             searchCriteria={{ ...initSearchCriteria, fundingStreams: ["Sorcery"] }}
@@ -118,19 +117,19 @@ describe("<SpecificationsSearchFilters />", () => {
         </MemoryRouter>
       );
 
-      const showHideAll = result.getByText(/Show all sections/ );
+      const showHideAll = screen.getByText(/Show all sections/ );
       expect(showHideAll).toBeInTheDocument();
-      expect(result.queryByText(/Hide/)).not.toBeInTheDocument();
-      expect(result.getAllByText(/Show/)).toHaveLength(4);
+      expect(screen.queryByText(/Hide/)).not.toBeInTheDocument();
+      expect(screen.getAllByText(/Show/)).toHaveLength(4);
 
       userEvent.click(showHideAll);
 
-      expect(result.getByText(/Hide all sections/)).toBeVisible();
-      expect(result.queryByText(/Show/)).not.toBeInTheDocument();
-      expect(result.getAllByText(/Hide/)).toHaveLength(4);
+      expect(screen.getByText(/Hide all sections/)).toBeVisible();
+      expect(screen.queryByText(/Show/)).not.toBeInTheDocument();
+      expect(screen.getAllByText(/Hide/)).toHaveLength(4);
 
-      expect(result.getByRole("checkbox", { name: /Sorcery/ })).toBeChecked();
-      expect(result.getByRole("checkbox", { name: /Magic Potions/ })).not.toBeChecked();
+      expect(screen.getByRole("checkbox", { name: /Sorcery/ })).toBeChecked();
+      expect(screen.getByRole("checkbox", { name: /Magic Potions/ })).not.toBeChecked();
     });
   });
 
@@ -140,7 +139,7 @@ describe("<SpecificationsSearchFilters />", () => {
       const mockAddFundingStreamFilter = jest.fn();
       const fundingStreams: FacetValue[] = [{ name: "Sorcery", count: 111 }, { name: "Magic Potions", count: 222 }];
 
-      const result = render(
+      render(
         <MemoryRouter>
           <SpecificationsSearchFilters
             searchCriteria={{ ...initSearchCriteria, fundingStreams: ["Sorcery"] }}
@@ -163,21 +162,21 @@ describe("<SpecificationsSearchFilters />", () => {
         </MemoryRouter>
       );
 
-      const fundingStreamsSection = result.getByTestId("funding-streams-filters");
+      const fundingStreamsSection = screen.getByTestId("funding-streams-filters");
       const showFundingStreamsLabel = within(fundingStreamsSection).getByText(/Funding streams/);
       expect(showFundingStreamsLabel).toBeInTheDocument();
-      expect(result.queryByText(/Hide/)).not.toBeInTheDocument();
-      expect(result.getByRole("heading", { name: /Selected filters/ })).toBeInTheDocument();
-      const fundingStreamSummary = result.getByRole("heading", { name: /Funding streams/, level: 3 });
+      expect(screen.queryByText(/Hide/)).not.toBeInTheDocument();
+      expect(screen.getByRole("heading", { name: /Selected filters/ })).toBeInTheDocument();
+      const fundingStreamSummary = screen.getByRole("heading", { name: /Funding streams/, level: 3 });
       expect(fundingStreamSummary).toBeInTheDocument();
       expect(within(fundingStreamSummary.parentElement as HTMLElement).getByText(/Sorcery/)).toBeInTheDocument();
 
       userEvent.click(showFundingStreamsLabel);
 
-      expect(result.getByText(/Hide/)).toBeVisible();
-      expect(result.getByRole("checkbox", { name: /Sorcery/ })).toBeChecked();
-      expect(result.getByRole("checkbox", { name: /Magic Potions/ })).not.toBeChecked();
-      expect(result.queryByText(/No filters selected/)).not.toBeInTheDocument();
+      expect(screen.getByText(/Hide/)).toBeVisible();
+      expect(screen.getByRole("checkbox", { name: /Sorcery/ })).toBeChecked();
+      expect(screen.getByRole("checkbox", { name: /Magic Potions/ })).not.toBeChecked();
+      expect(screen.queryByText(/No filters selected/)).not.toBeInTheDocument();
     });
   });
 
@@ -192,7 +191,7 @@ describe("<SpecificationsSearchFilters />", () => {
       const mockRemoveFundingStreamFilter = jest.fn();
       const fundingStreams: FacetValue[] = [{ name: "Sorcery", count: 111 }, { name: "Magic Potions", count: 222 }];
 
-      const result = render(
+      render(
         <MemoryRouter>
           <SpecificationsSearchFilters
             searchCriteria={{ ...initSearchCriteria, fundingStreams: ["Sorcery"] }}
@@ -216,12 +215,12 @@ describe("<SpecificationsSearchFilters />", () => {
       );
 
       // first, click to show filter options
-      const fundingStreamsSection = result.getByTestId("funding-streams-filters");
+      const fundingStreamsSection = screen.getByTestId("funding-streams-filters");
       const showFundingStreamsLabel = within(fundingStreamsSection).getByText(/Funding streams/);
       userEvent.click(showFundingStreamsLabel);
 
       // select option
-      const secondFilter = result.getByRole("checkbox", { name: /Magic Potions/ });
+      const secondFilter = screen.getByRole("checkbox", { name: /Magic Potions/ });
       expect(secondFilter).toBeInTheDocument();
       expect(secondFilter).not.toBeChecked();
       userEvent.click(secondFilter);

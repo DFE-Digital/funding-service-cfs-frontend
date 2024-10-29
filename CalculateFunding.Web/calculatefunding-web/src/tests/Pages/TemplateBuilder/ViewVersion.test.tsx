@@ -1,4 +1,4 @@
-﻿import { cleanup, render, waitFor } from "@testing-library/react";
+﻿import { cleanup, render, waitFor, screen } from "@testing-library/react";
 import React from "react";
 import * as redux from "react-redux";
 import { MemoryRouter, Route, Switch } from "react-router";
@@ -136,8 +136,8 @@ describe("Template Builder when I request previous version", () => {
   });
 
   it("does not render a permission status warning", async () => {
-    const { queryByTestId } = renderTemplateVersionPage();
-    await waitFor(() => expect(queryByTestId("permission-alert-message")).not.toBeInTheDocument());
+    renderTemplateVersionPage();
+    await waitFor(() => expect(screen.queryByTestId("permission-alert-message")).not.toBeInTheDocument());
   });
 
   it("fetches template data getTemplateVersion", async () => {
@@ -147,27 +147,27 @@ describe("Template Builder when I request previous version", () => {
   });
 
   it("does not render a publish button", async () => {
-    const { queryByTestId } = renderTemplateVersionPage();
-    await waitFor(() => expect(queryByTestId("publish-button")).not.toBeInTheDocument());
+    renderTemplateVersionPage();
+    await waitFor(() => expect(screen.queryByTestId("publish-button")).not.toBeInTheDocument());
   });
 
   it("does not render the add or edit description link", async () => {
-    const { container } = renderTemplateVersionPage();
+    renderTemplateVersionPage();
     await waitFor(() => {
-      expect(container.querySelector("#add-description-link")).not.toBeInTheDocument();
-      expect(container.querySelector("#edit-description-link")).not.toBeInTheDocument();
+      expect(document.querySelector("#add-description-link")).not.toBeInTheDocument();
+      expect(document.querySelector("#edit-description-link")).not.toBeInTheDocument();
     });
   });
 
   it("does not render a save button", async () => {
-    const { queryByTestId } = renderTemplateVersionPage();
+    renderTemplateVersionPage();
 
-    await waitFor(() => expect(queryByTestId("save-button")).not.toBeInTheDocument());
+    await waitFor(() => expect(screen.queryByTestId("save-button")).not.toBeInTheDocument());
   });
 
   it("does render a restore button", async () => {
-    const { getByTestId } = renderTemplateVersionPage();
-    await waitFor(() => expect(getByTestId("restore-button")).toBeEnabled());
+    renderTemplateVersionPage();
+    await waitFor(() => expect(screen.getByTestId("restore-button")).toBeEnabled());
   });
 });
 
@@ -178,8 +178,8 @@ describe("Template Builder when I request previous version and have no permissio
   });
 
   it("renders a permission status warning", async () => {
-    const { getByTestId } = renderTemplateVersionPage();
-    await waitFor(() => expect(getByTestId("permission-alert-message")).toBeInTheDocument());
+    renderTemplateVersionPage();
+    await waitFor(() => expect(screen.getByTestId("permission-alert-message")).toBeInTheDocument());
   });
 
   it("fetches template data getTemplateVersion", async () => {
@@ -189,25 +189,25 @@ describe("Template Builder when I request previous version and have no permissio
   });
 
   it("does not render a restore button", async () => {
-    const { queryByTestId } = renderTemplateVersionPage();
-    await waitFor(() => expect(queryByTestId("restore-button")).not.toBeInTheDocument());
+    renderTemplateVersionPage();
+    await waitFor(() => expect(screen.queryByTestId("restore-button")).not.toBeInTheDocument());
   });
 
   it("does not render a publish button", async () => {
-    const { queryByTestId } = renderTemplateVersionPage();
-    await waitFor(() => expect(queryByTestId("publish-button")).not.toBeInTheDocument());
+    renderTemplateVersionPage();
+    await waitFor(() => expect(screen.queryByTestId("publish-button")).not.toBeInTheDocument());
   });
 
   it("does not render the add or edit description link", async () => {
-    const { container } = renderTemplateVersionPage();
+    renderTemplateVersionPage();
     await waitFor(() => {
-      expect(container.querySelector("#add-description-link")).not.toBeInTheDocument();
-      expect(container.querySelector("#edit-description-link")).not.toBeInTheDocument();
+      expect(document.querySelector("#add-description-link")).not.toBeInTheDocument();
+      expect(document.querySelector("#edit-description-link")).not.toBeInTheDocument();
     });
   });
 
   it("does not render a save button", async () => {
-    const { queryByTestId } = renderTemplateVersionPage();
-    await waitFor(() => expect(queryByTestId("save-button")).not.toBeInTheDocument());
+    renderTemplateVersionPage();
+    await waitFor(() => expect(screen.queryByTestId("save-button")).not.toBeInTheDocument());
   });
 });

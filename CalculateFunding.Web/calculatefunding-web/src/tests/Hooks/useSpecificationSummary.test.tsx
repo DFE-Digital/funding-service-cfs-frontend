@@ -1,7 +1,6 @@
-﻿import { renderHook } from "@testing-library/react-hooks";
-import axios from "axios";
+﻿import axios from "axios";
 import MockAdapter from "axios-mock-adapter";
-import { act } from "react-test-renderer";
+import { renderHook, act, waitFor } from "@testing-library/react";
 
 import { useSpecificationSummary } from "../../hooks/useSpecificationSummary";
 import { ProviderDataTrackingMode } from "../../types/Specifications/ProviderDataTrackingMode";
@@ -37,19 +36,21 @@ describe("useSpecificationSummary loads specification", () => {
   beforeAll(() => {
     mock.onGet(`/api/specs/specification-summary-by-id/${specificationId}`).reply(200, testSpec);
   });
+
   afterAll(() => {
     mock.reset();
     jest.clearAllMocks();
   });
 
   it("returns specification correctly", async () => {
-    const { result, waitForValueToChange } = renderHook(
-      () => useSpecificationSummary(specificationId, (err) => {}),
-      { wrapper: QueryClientProviderTestWrapper }
-    );
-    await act(async () => {
-      await waitForValueToChange(() => result.current.isLoadingSpecification);
+    const { result } = renderHook(() => useSpecificationSummary(specificationId, (err) => {}), {
+      wrapper: QueryClientProviderTestWrapper,
     });
+
+    // Wait until the loading has completed
+    await waitFor(() => expect(result.current.isLoadingSpecification).toBe(false));
+
+    // Assert that the specification matches the expected test data
     expect(result.current.specification).toEqual(testSpec);
     expect(result.current.isLoadingSpecification).toBe(false);
     expect(result.current.haveErrorCheckingForSpecification).toBe(false);

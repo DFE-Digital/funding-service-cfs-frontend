@@ -1,11 +1,6 @@
-﻿import { render } from "@testing-library/react";
-import { renderHook } from "@testing-library/react-hooks";
+﻿import { renderHook, waitFor } from "@testing-library/react";
 import axios from "axios";
 import MockAdapter from "axios-mock-adapter";
-import React from "react";
-import { QueryClient, QueryClientProvider } from "react-query";
-import { act } from "react-test-renderer";
-
 import { useOptionsForSpecificationsSelectedForFunding } from "../../hooks/FundingApproval/useOptionsForSpecificationsSelectedForFunding";
 import { FundingStreamWithSpecificationSelectedForFunding } from "../../types/SpecificationSelectedForFunding";
 import { QueryClientProviderTestWrapper } from "./QueryClientProviderTestWrapper";
@@ -37,21 +32,21 @@ describe("useOptionsForSpecificationsSelectedForFunding loads data correctly", (
   beforeAll(() => {
     mock.onGet("/api/specs/funding-selections").reply(200, mockData);
   });
+
   afterAll(() => {
     mock.reset();
     jest.clearAllMocks();
   });
 
   it("returns data correctly", async () => {
-    const { result, waitForValueToChange } = renderHook(
+    const { result } = renderHook(
       () => useOptionsForSpecificationsSelectedForFunding({}),
       { wrapper: QueryClientProviderTestWrapper }
     );
-    await act(async () => {
-      await waitForValueToChange(() => result.current.isLoadingOptions);
-    });
+
+    await waitFor(() => expect(result.current.isLoadingOptions).toBe(false));
+
     expect(result.current.fundingStreams).toEqual(mockData);
-    expect(result.current.isLoadingOptions).toBe(false);
     expect(result.current.isErrorCheckingForOptions).toBe(false);
     expect(result.current.errorCheckingForOptions).toBe("");
   });

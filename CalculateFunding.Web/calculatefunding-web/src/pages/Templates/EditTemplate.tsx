@@ -70,7 +70,7 @@ import {
   TemplateStatus,
 } from "../../types/TemplateBuilderDefinitions";
 import { TemplateVersionRoute } from "./CloneTemplate";
-
+const SafeLink = Link as any;
 enum Mode {
   View = "view",
   Edit = "edit",
@@ -731,14 +731,14 @@ export function EditTemplate() {
             )}
             {template && (
               <div className="govuk-body">
-                <Link
+                <SafeLink
                   id="versions-link"
                   to={`/Templates/${templateId}/Versions`}
                   data-testid="template-versions-link"
                   className="govuk-link--no-visited-state"
                 >
                   View all versions
-                </Link>
+                </SafeLink>
               </div>
             )}
           </div>

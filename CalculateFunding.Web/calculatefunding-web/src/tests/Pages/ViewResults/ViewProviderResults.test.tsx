@@ -1,4 +1,4 @@
-import { act, render, screen, waitFor } from "@testing-library/react";
+import { render, screen, waitFor, act } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import React from "react";
 import { MemoryRouter, Route, Switch } from "react-router";
@@ -7,7 +7,7 @@ import { ErrorContextWrapper } from "../../../context/ErrorContext";
 import { ProviderVersionQueryResult } from "../../../hooks/Providers/useProviderVersion";
 import * as providerVersionHook from "../../../hooks/Providers/useProviderVersion";
 import { fakery } from "../../fakes/fakery";
-import { showDebugMain } from "../../testing-utils";
+
 
 describe("<ViewProviderResults />", () => {
   beforeEach(async () => {

@@ -11,7 +11,6 @@ import { buildPermissions } from "../../fakes/testFactories";
 import { waitForLoadingToFinish } from "../../testing-utils";
 import { useTemplateSearchUtils } from "../../testing-utils/useTemplateSearchUtils";
 
-
 describe("List Templates tests", () => {
 
   describe("List Templates when I don't have permissions to create templates", () => {
@@ -107,56 +106,56 @@ describe("List Templates tests", () => {
     });
 
     it("renders the two template results", async () => {
-      const { getByTestId, container } = await renderListTemplatesPage();
+      await renderListTemplatesPage();
       await waitFor(() => expect(spy).toBeCalled());
       await waitForLoadingToFinish();
 
       expect(await screen.findByTestId("template-results")).toBeInTheDocument();
       expect(screen.queryByText(/Template #1/)).toBeInTheDocument();
       expect(screen.queryByText(/Template #2/)).toBeInTheDocument();
-      expect(container.querySelectorAll("[data-testid^='template-result-']")).toHaveLength(2);
-      expect(getByTestId(`template-result-${mockTemplate1.id}`)).toBeInTheDocument();
-      expect(getByTestId(`template-result-${mockTemplate2.id}`)).toBeInTheDocument();
+      expect(document.querySelectorAll("[data-testid^='template-result-']")).toHaveLength(2);
+      expect(screen.getByTestId(`template-result-${mockTemplate1.id}`)).toBeInTheDocument();
+      expect(screen.getByTestId(`template-result-${mockTemplate2.id}`)).toBeInTheDocument();
     });
 
     it("renders the template status as 'In Progress' when Draft and current", async () => {
-      const { container } = await renderListTemplatesPage();
+      await renderListTemplatesPage();
       await waitFor(() => expect(spy).toBeCalled());
       await waitForLoadingToFinish();
 
       expect(await screen.findByTestId("template-results")).toBeInTheDocument();
-      expect(container.querySelectorAll("[data-testid^='template-result-']")[0]).toHaveTextContent(
+      expect(document.querySelectorAll("[data-testid^='template-result-']")[0]).toHaveTextContent(
         "In Progress"
       );
     });
 
     it("renders link to edit template", async () => {
-      const { getByTestId } = await renderListTemplatesPage();
+      await renderListTemplatesPage();
       await waitFor(() => expect(spy).toBeCalled());
       await waitForLoadingToFinish();
 
       expect(await screen.findByTestId("template-results")).toBeInTheDocument();
-      expect(getByTestId(`template-link-${mockTemplate1.id}`)).toHaveAttribute(
+      expect(screen.getByTestId(`template-link-${mockTemplate1.id}`)).toHaveAttribute(
         "href",
         `/Templates/${mockTemplate1.id}/Edit`
       );
-      expect(getByTestId(`template-link-${mockTemplate2.id}`)).toHaveAttribute(
+      expect(screen.getByTestId(`template-link-${mockTemplate2.id}`)).toHaveAttribute(
         "href",
         `/Templates/${mockTemplate2.id}/Edit`
       );
     });
 
     it("renders link to template versions", async () => {
-      const { getByTestId } = await renderListTemplatesPage();
+      await renderListTemplatesPage();
       await waitFor(() => expect(spy).toBeCalled());
       await waitForLoadingToFinish();
 
       expect(await screen.findByTestId("template-results")).toBeInTheDocument();
-      expect(getByTestId(`versions-link-${mockTemplate1.id}`)).toHaveAttribute(
+      expect(screen.getByTestId(`versions-link-${mockTemplate1.id}`)).toHaveAttribute(
         "href",
         `/Templates/${mockTemplate1.id}/Versions`
       );
-      expect(getByTestId(`versions-link-${mockTemplate2.id}`)).toHaveAttribute(
+      expect(screen.getByTestId(`versions-link-${mockTemplate2.id}`)).toHaveAttribute(
         "href",
         `/Templates/${mockTemplate2.id}/Versions`
       );

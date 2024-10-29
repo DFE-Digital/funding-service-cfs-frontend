@@ -4,7 +4,6 @@ import React, { useEffect, useMemo, useState } from "react";
 import { QueryClient, useMutation } from "react-query";
 import { RouteComponentProps } from "react-router";
 import { Link } from "react-router-dom";
-
 import { Breadcrumb, Breadcrumbs } from "../../components/Breadcrumbs";
 import { CalculationResultsLink } from "../../components/Calculations/CalculationResultsLink";
 import {
@@ -39,6 +38,7 @@ import { Permission } from "../../types/Permission";
 import { PublishStatus, PublishStatusModel } from "../../types/PublishStatusModel";
 import { Section } from "../../types/Sections";
 import { ValueType } from "../../types/ValueType";
+const SafeLink = Link as any;
 
 export interface EditorProps {
   excludeMonacoEditor?: boolean;
@@ -393,13 +393,13 @@ export function EditCalculation({
               Approve
             </button>
 
-            <Link
+            <SafeLink
               to={`/ViewSpecification/${specificationId}`}
               className="govuk-button govuk-button--secondary"
               data-module="govuk-button"
             >
               Cancel
-            </Link>
+            </SafeLink>
           </div>
         </div>
 
@@ -410,9 +410,9 @@ export function EditCalculation({
         )}
 
         <div className={"govuk-form-group"}>
-          <Link className="govuk-body" to={`/Calculations/CalculationVersionHistory/${calculationId}`}>
+          <SafeLink className="govuk-body" to={`/Calculations/CalculationVersionHistory/${calculationId}`}>
             View calculation history
-          </Link>
+          </SafeLink>
         </div>
       </fieldset>
     </Main>

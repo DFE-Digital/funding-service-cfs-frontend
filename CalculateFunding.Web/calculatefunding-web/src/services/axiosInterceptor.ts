@@ -19,7 +19,7 @@ export const initialiseAxios = () => {
     axios.interceptors.response.use(
       (response) => response,
       (error) => {
-        if (isAlreadyOnAuthPage() || isLocalDevEnv) {
+        if (isAlreadyOnAuthPage() || isLocalDevEnv()) {
           return Promise.reject(error);
         }
 

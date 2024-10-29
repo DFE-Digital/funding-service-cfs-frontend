@@ -19,7 +19,7 @@ import { Section } from "../../types/Sections";
 import { FundingStream } from "../../types/viewFundingTypes";
 import { getProvidersByFundingStreamServiceUsingProviderVersionId } from "../../services/providerService";
 import { PagedProviderVersionSearchResults, ProviderVersionSearchModel } from "types/Provider/ProviderVersionSearchResults";
-
+const SafeLink = Link as any;
 export interface ViewProvidersByFundingStreamRouteProps {
   fundingStreamId: string;
   fundingPeriodId: string;
@@ -277,14 +277,14 @@ export function ViewProvidersByFundingStream({
             providerVersionSearchResults.items.map((providerVersionSearchResult) => (
               <div key={`provider-${providerVersionSearchResult.id}`} className="providerResults-details">
                 <h3 className="govuk-heading-m">
-                  <Link
+                  <SafeLink
                     className="govuk-link govuk-link--no-visited-state" 
                     to={{
                       pathname: '/ViewResults/ViewProviderResults/' + providerVersionSearchResult.ukprn +'/' + match.params.fundingStreamId,
                       search: 'specificationId=' + match.params.specificationId,
                    }}>
                     {providerVersionSearchResult.name}
-                  </Link>
+                  </SafeLink>
                 </h3>
                 <p className="govuk-body-s govuk-!-margin-bottom-3govuk-!-margin-top-2">
                   <span>

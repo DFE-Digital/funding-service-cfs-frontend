@@ -33,7 +33,7 @@ import {
   TemplateResponse,
 } from "../../types/TemplateBuilderDefinitions";
 import { TemplateRoute } from "./ListVersions";
-
+const SafeLink = Link as any;
 export const PublishTemplate = () => {
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [isPublishing, setIsPublishing] = useState<boolean>(false);
@@ -315,24 +315,24 @@ export const PublishTemplate = () => {
               )}
               &nbsp;
               {template && template.status !== "Published" && (
-                <Link
+                <SafeLink
                   id="cancel"
                   to="/Templates/List"
                   className="govuk-button govuk-button--secondary"
                   data-module="govuk-button"
                 >
                   Cancel
-                </Link>
+                </SafeLink>
               )}
               {template && template.status === "Published" && (
-                <Link
+                <SafeLink
                   id="continue"
                   to="/Templates/List"
                   className="govuk-button govuk-button--primary"
                   data-module="govuk-button"
                 >
                   Continue
-                </Link>
+                </SafeLink>
               )}
               <Sidebar
                 sidebar={

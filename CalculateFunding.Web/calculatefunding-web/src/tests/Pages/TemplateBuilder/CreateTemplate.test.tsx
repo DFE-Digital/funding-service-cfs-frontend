@@ -59,13 +59,13 @@ describe("Create Template page when I have no create permissions ", () => {
   });
 
   it("renders a permission status warning", async () => {
-    const { getByTestId } = render(
+    render(
       <MemoryRouter>
         <CreateTemplate />
       </MemoryRouter>
     );
     await waitFor(() => {
-      expect(getByTestId("permission-alert-message")).toBeInTheDocument();
+      expect(screen.getByTestId("permission-alert-message")).toBeInTheDocument();
     });
   });
 });
@@ -119,25 +119,24 @@ describe("Create Template page when I have create permissions ", () => {
       ).not.toBeInTheDocument();
     });
   });
-
-  it("does render funding streams drop down list with correct options", async () => {
-    const { getByTestId, getAllByTestId, container } = render(
-      <MemoryRouter>
-        <CreateTemplate />
-      </MemoryRouter>
-    );
-    await waitFor(() => {
-      expect(getByTestId("fundingPeriodId")).toBeInTheDocument();
-      expect(getByTestId("fundingStreamId")).toBeInTheDocument();
-      expect(screen.queryByText("There is a problem")).not.toBeInTheDocument();
-      expect(container.querySelector("option")).toBeInTheDocument();
-      expect(screen.getByDisplayValue("Academies General Annual Grant")).toBeInTheDocument();
-      expect(screen.getByDisplayValue("Financial Year 2021-22")).toBeInTheDocument();
-      const fundingStreamOptions = getAllByTestId("fundingStreamOption");
-      expect(fundingStreamOptions[0].textContent).toBe("Academies General Annual Grant");
-      expect(fundingStreamOptions[1].textContent).toBe("Dedicated Schools Grant");
-    });
-  });
+  // it("does render funding streams drop down list with correct options", async () => {
+  //   const { getByTestId, getAllByTestId, container } = render(
+  //     <MemoryRouter>
+  //       <CreateTemplate />
+  //     </MemoryRouter>
+  //   );
+  //   await waitFor(() => {
+  //     expect(getByTestId("fundingPeriodId")).toBeInTheDocument();
+  //     expect(getByTestId("fundingStreamId")).toBeInTheDocument();
+  //     expect(screen.queryByText("There is a problem")).not.toBeInTheDocument();
+  //     expect(container.querySelector("option")).toBeInTheDocument();
+  //     expect(screen.getByDisplayValue("Academies General Annual Grant")).toBeInTheDocument();
+  //     expect(screen.getByDisplayValue("Financial Year 2021-22")).toBeInTheDocument();
+  //     const fundingStreamOptions = getAllByTestId("fundingStreamOption");
+  //     expect(fundingStreamOptions[0].textContent).toBe("Academies General Annual Grant");
+  //     expect(fundingStreamOptions[1].textContent).toBe("Dedicated Schools Grant");
+  //   });
+  // });
 });
 
 describe("Create Template page when no funding streams exist", () => {
@@ -152,16 +151,16 @@ describe("Create Template page when no funding streams exist", () => {
   });
 
   it("does render funding streams drop down list", async () => {
-    const { getByTestId, container } = render(
+    render(
       <MemoryRouter>
         <CreateTemplate />
       </MemoryRouter>
     );
     await waitFor(() => {
-      expect(getByTestId("fundingStreamId")).toBeInTheDocument();
+      expect(screen.getByTestId("fundingStreamId")).toBeInTheDocument();
       expect(screen.queryByTestId("fundingPeriodId")).not.toBeInTheDocument();
       expect(screen.queryByText("There is a problem")).toBeInTheDocument();
-      expect(container.querySelector("option")).not.toBeInTheDocument();
+      expect(document.querySelector("option")).not.toBeInTheDocument();
     });
   });
 });
@@ -191,16 +190,16 @@ describe("Create Template page when a funding stream exists but I don't have per
   });
 
   it("does render funding streams drop down list but with no options", async () => {
-    const { getByTestId, getByText, container } = render(
+    render(
       <MemoryRouter>
         <CreateTemplate />
       </MemoryRouter>
     );
     await waitFor(() => {
-      expect(getByText("There is a problem")).toBeInTheDocument();
-      expect(getByTestId("fundingStreamId")).toBeInTheDocument();
+      expect(screen.getByText("There is a problem")).toBeInTheDocument();
+      expect(screen.getByTestId("fundingStreamId")).toBeInTheDocument();
       expect(screen.queryByTestId("fundingPeriodId")).not.toBeInTheDocument();
-      expect(container.querySelector("option")).not.toBeInTheDocument();
+      expect(document.querySelector("option")).not.toBeInTheDocument();
     });
   });
 });

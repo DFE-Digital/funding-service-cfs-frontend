@@ -1,7 +1,6 @@
 import * as React from "react";
 import { useState } from "react";
 import { Link } from "react-router-dom";
-
 import { Breadcrumb, Breadcrumbs } from "../../components/Breadcrumbs";
 import { LoadingFieldStatus } from "../../components/LoadingFieldStatus";
 import { Main } from "../../components/Main";
@@ -11,6 +10,7 @@ import { useErrors } from "../../hooks/useErrors";
 import { useFundingPeriodsByFundingStreamId } from "../../hooks/useFundingPeriodsByFundingStreamId";
 import { useFundingStreams } from "../../hooks/useFundingStreams";
 import { Section } from "../../types/Sections";
+const SafeLink = Link as any;
 
 export function SelectConfiguration() {
   const { fundingStreams, isLoadingFundingStreams } = useFundingStreams(false);
@@ -119,7 +119,7 @@ export function SelectConfiguration() {
       </fieldset>
       <div className="govuk-grid-row">
         <div className="govuk-grid-column-full">
-          <Link
+          <SafeLink
             to={
               !selectedFundingPeriodId || selectedFundingPeriodId === ""
                 ? "#"
@@ -131,7 +131,7 @@ export function SelectConfiguration() {
             }`}
           >
             Continue
-          </Link>
+          </SafeLink>
         </div>
       </div>
     </Main>

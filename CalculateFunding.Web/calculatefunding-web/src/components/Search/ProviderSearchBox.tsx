@@ -38,7 +38,7 @@ export function ProviderSearchBox({ searchField, callback }: ProviderSearchBoxPr
   const urn = isUrnSelected ? searchTerm : "";
 
   return (
-    <div
+    <div 
       className="govuk-radios govuk-radios--small govuk-radios--conditional sidebar-overflow-visible"
       data-module="govuk-radios"
     >

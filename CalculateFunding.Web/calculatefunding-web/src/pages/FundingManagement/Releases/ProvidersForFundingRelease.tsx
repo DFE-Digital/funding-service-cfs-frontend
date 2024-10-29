@@ -37,6 +37,7 @@ export interface ProvidersForFundingReleaseProps {
   fundingStreamId: string;
   fundingPeriodId: string;
   specificationId: string;
+  [key: string]: any;
 }
 
 export const ProvidersForFundingRelease = ({

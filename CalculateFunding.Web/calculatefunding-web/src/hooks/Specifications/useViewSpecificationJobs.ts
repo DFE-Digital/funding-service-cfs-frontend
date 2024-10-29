@@ -182,7 +182,7 @@ export const useViewSpecificationJobs = ({
 
   const monitorApproveAllCalculationsJob = async (jobId: string) => {
     if (!jobId?.length) throw Error("Missing job id for monitoring approve calculations job");
-
+    
     console.log("Adding sub for approve all calcs");
     await addSub({
       monitorMode: MonitorMode.SignalR,

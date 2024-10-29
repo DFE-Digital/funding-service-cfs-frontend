@@ -1,4 +1,4 @@
-﻿import "@testing-library/jest-dom/extend-expect";
+﻿import '@testing-library/jest-dom';
 
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -8,12 +8,12 @@ import { ProviderSearchBox, SearchFieldOption } from "../../../components/Search
 
 const renderComponent = (searchField: SearchFieldOption = { isSelected: false }) => {
   const callback: (value: SearchFieldOption) => void = jest.fn();
-  return { ...render(<ProviderSearchBox searchField={searchField} callback={callback} />), callback };
+  const { container } = render(<ProviderSearchBox searchField={searchField} callback={callback} />);
+  return { callback, container };
 };
 
 describe("<ProviderSearchBox />", () => {
   beforeAll(() => jest.clearAllMocks());
-
   describe("provider name field tests", () => {
     test("renders the provider name radio button", () => {
       renderComponent();

@@ -1,4 +1,4 @@
-import "@testing-library/jest-dom/extend-expect";
+import '@testing-library/jest-dom';
 
 import { fireEvent, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -20,7 +20,7 @@ describe("<EditCalculation> tests with successful build source code but no provi
   afterEach(() => jest.clearAllMocks());
 
   it("renders no provider found message when no provider name is returned in for the given provider Id", async () => {
-    const buildButton = screen.getByRole("button", { name: /Build calculation/ });
+    const buildButton = await waitFor(() => screen.getByRole("button", { name: /Build calculation/i }));
     const textbox = screen.getByTestId("providerId");
 
     fireEvent.change(textbox, { target: { value: "123456" } });

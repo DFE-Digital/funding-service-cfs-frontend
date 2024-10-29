@@ -1,50 +1,45 @@
-import { mount } from "enzyme";
-import React from "react";
+import { render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
-
+import React from "react";
 import { DownloadDataSchema } from "../../../pages/Datasets/DownloadDataSchema";
 
 // ToDo: These tests need sorting properly so no errors occur
 jest.spyOn(global.console, "error").mockImplementation(() => jest.fn());
 
-const Adapter = require("enzyme-adapter-react-16");
-const enzyme = require("enzyme");
-enzyme.configure({ adapter: new Adapter() });
-
 describe("<DownloadDataSchema />", () => {
   it("will have the correct breadcrumbs", () => {
-    const wrapper = mount(
+    render(
       <MemoryRouter>
         <DownloadDataSchema />
       </MemoryRouter>
     );
-    expect(wrapper.find(".govuk-breadcrumbs__list").children().length).toBe(2);
+    expect(screen.getAllByRole("listitem")).toHaveLength(3);
   });
 
   it("will have the correct <H1 /> title", () => {
-    const wrapper = mount(
+    render(
       <MemoryRouter>
         <DownloadDataSchema />
       </MemoryRouter>
     );
-    expect(wrapper.find("h1.govuk-heading-xl").text()).toBe("Download data schemas");
+    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Download data schemas");
   });
 
-  it("will have the correct <Breadcrumb /> for Calculate funding", () => {
-    const wrapper = mount(
+  it("will have the correct <Breadcrumb /> for Home", () => {
+    render(
       <MemoryRouter>
         <DownloadDataSchema />
       </MemoryRouter>
     );
-    expect(wrapper.find("Breadcrumb").at(0).text()).toBe("Home");
+    expect(screen.getAllByRole("link")[1].textContent).toBe("Home")  
   });
 
   it("will have the correct <Breadcrumb /> for Manage data", () => {
-    const wrapper = mount(
+    render(
       <MemoryRouter>
         <DownloadDataSchema />
       </MemoryRouter>
     );
-    expect(wrapper.find("Breadcrumb").at(1).text()).toBe("Manage data");
+    expect(screen.getAllByRole("link")[2].textContent).toBe("Manage data");
   });
 });

@@ -2,9 +2,8 @@ import "../styles/CircularReferenceErrorSummary.scss";
 
 import React, { useState } from "react";
 import { Link } from "react-router-dom";
-
 import { CircularReferenceError } from "../types/Calculations/CircularReferenceError";
-
+const SafeLink = Link as any;
 interface CircularReferenceErrorSummaryProps {
   errors: CircularReferenceError[];
   defaultSize: number;
@@ -23,9 +22,9 @@ export const CircularReferenceErrorSummary = ({
   };
 
   const createLink = (e: CircularReferenceError) => (
-    <Link className="govuk-link" to={`/Specifications/EditCalculation/${e.node.calculationid}`}>
+    <SafeLink className="govuk-link" to={`/Specifications/EditCalculation/${e.node.calculationid}`}>
       {e.node.calculationName}
-    </Link>
+    </SafeLink>
   );
 
   return (

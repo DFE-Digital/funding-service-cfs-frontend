@@ -1,7 +1,7 @@
 ﻿import React from "react";
 import { Link } from "react-router-dom";
-
 import { ErrorMessage, ValidationErrors } from "../types/ErrorMessage";
+const SafeLink = Link as any;
 
 export const MultipleErrorSummary = React.memo(function (props: {
   errors: ErrorMessage[];
@@ -84,7 +84,7 @@ const VariationInstallerValidationError = (props: { error: string; specification
     <>
       <span>
         {variationSplitter[0]}{" "}
-        <Link to={`/ViewSpecification/${props.specificationId}`}>Variation Installment Link</Link>{" "}
+        <SafeLink to={`/ViewSpecification/${props.specificationId}`}>Variation Installment Link</SafeLink>{" "}
         {variationSplitter[1]}
       </span>
       <br />

@@ -116,7 +116,7 @@ it("renders open-close status of accordians correctly", async () => {
 
 const renderDownloadableReports = async () => {
   const { DownloadableReports } = require("../../../components/Reports/DownloadableReports");
-  const component = render(
+  render(
     <MemoryRouter initialEntries={["/DownloadableReports/ABC123/true"]}>
       <Switch>
         <Route path="/DownloadableReports/:specificationId/:isSelectedForFunding" 
@@ -131,7 +131,7 @@ const renderDownloadableReports = async () => {
     expect(screen.queryByText(/Downloadable reports/)).toBeInTheDocument();
   });
   
-  return component;
+  return;
 };
 
 const mockValidateDownloadableReports = jest.fn(() =>

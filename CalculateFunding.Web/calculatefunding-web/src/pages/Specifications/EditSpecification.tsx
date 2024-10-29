@@ -3,7 +3,6 @@ import React, { useEffect, useState } from "react";
 import { useDispatch } from "react-redux";
 import { RouteComponentProps, useHistory } from "react-router";
 import { Link } from "react-router-dom";
-
 import * as action from "../../actions/jobObserverActions";
 import { Breadcrumb, Breadcrumbs } from "../../components/Breadcrumbs";
 import { LoadingStatusNotifier } from "../../components/LoadingStatusNotifier";
@@ -28,9 +27,11 @@ import { UpdateCoreProviderVersion } from "../../types/Provider/UpdateCoreProvid
 import { Section } from "../../types/Sections";
 import { ProviderDataTrackingMode } from "../../types/Specifications/ProviderDataTrackingMode";
 import { UpdateSpecificationModel } from "../../types/Specifications/UpdateSpecificationModel";
+const SafeLink = Link as any;
 
 export interface EditSpecificationRouteProps {
   specificationId: string;
+  [key: string]: any;
 }
 
 interface NameValuePair {
@@ -679,14 +680,14 @@ export function EditSpecification({ match }: RouteComponentProps<EditSpecificati
             >
               Save and continue
             </button>
-            <Link
+            <SafeLink
               id="cancel-update-specification"
               to={`/ViewSpecification/${specificationId}`}
               className="govuk-button govuk-button--secondary"
               data-module="govuk-button"
             >
               Cancel
-            </Link>
+            </SafeLink>
           </div>
         </fieldset>
       )}

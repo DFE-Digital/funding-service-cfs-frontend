@@ -1,8 +1,7 @@
-import { render, screen } from "@testing-library/react";
+import { act, render, screen } from "@testing-library/react";
 import React from "react";
 import { Provider } from "react-redux";
 import { MemoryRouter } from "react-router";
-
 import { ErrorContextWrapper } from "../../../context/ErrorContext";
 import { ProvidersForFundingApprovalProps } from "../../../pages/FundingManagement/Approvals/ProvidersForFundingApproval";
 import { ApprovalMode } from "../../../types/ApprovalMode";
@@ -15,10 +14,14 @@ import { fakery } from "../../fakes/fakery";
 import { mockApiService } from "../../fakes/mockApiServices";
 import { hasFullSpecPermissions } from "../../fakes/testFactories";
 import { QueryClientProviderTestWrapper } from "../../Hooks/QueryClientProviderTestWrapper";
-import { jobSubscriptionTestUtils, reduxMockingUtils, waitForLoadingToFinish } from "../../testing-utils";
+import {
+  jobSubscriptionTestUtils,
+  reduxMockingUtils,
+  waitForLoadingToFinish,
+} from "../../testing-utils";
 import { useFundingConfirmationUtils } from "../../testing-utils/useFundingConfirmationUtils";
 
-jest.mock("../../../components/Funding/CsvDownloadPublishedProviders"); // mocked out because this caused rendering issues with tests
+jest.mock("../../../components/Funding/CsvDownloadPublishedProviders");
 
 describe("<ConfirmApprovalOfFunding /> tests", () => {
   const { haveNoJobNotification, setupJobSpy } = jobSubscriptionTestUtils({});
@@ -74,12 +77,16 @@ describe("<ConfirmApprovalOfFunding /> tests", () => {
     });
     expect(checkbox).toBeEnabled();
 
-    checkbox.click();
+    await act(async () => {
+      checkbox.click();
+    });
 
     const approveButton = screen.getByRole("button", { name: /Confirm approval/ });
     expect(approveButton).toBeEnabled();
 
-    approveButton.click();
+    await act(async () => {
+      approveButton.click();
+    });
 
     expect(screen.getByRole("button", { name: /Confirm approval/ })).toBeDisabled();
     expect(screen.getByText(/Updating/)).toBeVisible();
@@ -98,7 +105,9 @@ describe("<ConfirmApprovalOfFunding /> tests", () => {
     const approveButton = screen.getByRole("button", { name: /Confirm approval/ });
     expect(approveButton).toBeEnabled();
 
-    approveButton.click();
+    await act(async () => {
+      approveButton.click();
+    });
 
     expect(
       screen.getByText(
@@ -140,26 +149,28 @@ const renderPage = async () => {
   } = require("../../../pages/FundingManagement/Approvals/ConfirmApprovalOfFunding");
   reduxMockingUtils.store.dispatch = jest.fn();
 
-  render(
-    <MemoryRouter
-      initialEntries={["/FundingManagement/Approve/Confirm/PSG/AY-5/9e958b8d-793c-45da-b323-37bbe7424273"]}
-    >
-      <ErrorContextWrapper>
-        <QueryClientProviderTestWrapper>
-          <Provider store={reduxMockingUtils.store}>
-            <ConfirmApprovalOfFunding
-              location={location}
-              history={history}
-              match={fakery.makeMatch<ProvidersForFundingApprovalProps>({
-                specificationId: spec.id,
-                fundingStreamId: fundingConfig.fundingStreamId,
-                fundingPeriodId: fundingConfig.fundingPeriodId,
-              })}
-            />
-          </Provider>
-        </QueryClientProviderTestWrapper>
-      </ErrorContextWrapper>
-    </MemoryRouter>
-  );
-  await waitForLoadingToFinish();
+  await act(async () => {
+    render(
+      <MemoryRouter
+        initialEntries={["/FundingManagement/Approve/Confirm/PSG/AY-5/9e958b8d-793c-45da-b323-37bbe7424273"]}
+      >
+        <ErrorContextWrapper>
+          <QueryClientProviderTestWrapper>
+            <Provider store={reduxMockingUtils.store}>
+              <ConfirmApprovalOfFunding
+                location={location}
+                history={history}
+                match={fakery.makeMatch<ProvidersForFundingApprovalProps>({
+                  specificationId: spec.id,
+                  fundingStreamId: fundingConfig.fundingStreamId,
+                  fundingPeriodId: fundingConfig.fundingPeriodId,
+                })}
+              />
+            </Provider>
+          </QueryClientProviderTestWrapper>
+        </ErrorContextWrapper>
+      </MemoryRouter>
+    );
+    await waitForLoadingToFinish();
+  });
 };

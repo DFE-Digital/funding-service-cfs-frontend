@@ -10,9 +10,9 @@ describe("<TableResultsSummary /> ", () => {
   });
 
   it("has the correct styling rule", () => {
-    const { container } = render(
+    render(
       <TableResultsSummary totalResults={100} startItemNumber={1} endItemNumber={10} />
     );
-    expect(container.querySelector(".hods-pagination__summary")).toBeInTheDocument();
+    expect(document.querySelector(".hods-pagination__summary")).toBeInTheDocument();
   });
 });

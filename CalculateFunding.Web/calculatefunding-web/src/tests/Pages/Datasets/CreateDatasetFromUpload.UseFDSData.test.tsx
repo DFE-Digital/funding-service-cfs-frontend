@@ -1,14 +1,11 @@
-import { screen } from "@testing-library/react";
-
+import { screen, waitFor } from "@testing-library/react";
 import { createDatasetTestSetup } from "./CreateDatasetTestData";
 
-
-  
 describe("<CreateDatasetFromUpload />", () => {
   describe("when page loads for CFS provider source", () => {
     const mockHelper = createDatasetTestSetup();
 
-    beforeEach(() => {
+    beforeEach(async () => {
       jest.clearAllMocks();
 
       mockHelper.mockSpecificationHook();
@@ -18,8 +15,9 @@ describe("<CreateDatasetFromUpload />", () => {
 
       jest.mock("../../../services/datasetService", () => mockHelper.mockDatasetApi());
 
-
-      mockHelper.renderCreateDatasetPage();
+      await waitFor(() => {
+        mockHelper.renderCreateDatasetPage();
+      });
     });
 
     it("renders Specification name in breadcrumbs", async () => {

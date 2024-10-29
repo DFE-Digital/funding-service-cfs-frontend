@@ -50,7 +50,7 @@ describe("<ViewCalculationResults />", () => {
 
   afterEach(() => jest.clearAllMocks());
 
-  describe("<ViewCalculationResults /> service call checks ", () => {
+  describe("<ViewCalculationResults /> service call checks", () => {
     it("it calls the api", async () => {
       renderViewCalculationResultsPage();
 
@@ -58,45 +58,46 @@ describe("<ViewCalculationResults />", () => {
     });
   });
 
-  describe("<ViewCalculationResults /> page render checks ", () => {
+  describe("<ViewCalculationResults /> page render checks", () => {
     it("renders the calculation name in heading", async () => {
       renderViewCalculationResultsPage();
-      expect(await screen.findByRole("heading", { name: testCalc1.name }));
+      expect(await screen.findByRole("heading", { name: testCalc1.name })).toBeInTheDocument();
     });
 
     it("renders the view calculation button link correctly", async () => {
       renderViewCalculationResultsPage();
 
-      const button = (await screen.findByRole("button", { name: /View calculation/ })) as HTMLInputElement;
+      const button = await screen.findByRole("button", { name: /View calculation/ });
       expect(button).toBeInTheDocument();
-      expect(button.getAttribute("href")).toBe("/Specifications/EditCalculation/" + testCalc1.id);
+      expect(button.closest('a')).toHaveAttribute("href", `/Specifications/EditCalculation/${testCalc1.id}`);
     });
 
     it("the calculation results are populated", async () => {
-      const { container } = renderViewCalculationResultsPage();
+      renderViewCalculationResultsPage();
 
       expect(
         await screen.findByRole("link", {
           name: /View provider calculations/,
         })
       ).toBeInTheDocument();
-      await waitFor(() => expect(container.querySelectorAll(".govuk-accordion__section")).toHaveLength(1));
+      await waitFor(() => expect(document.querySelectorAll(".govuk-accordion__section")).toHaveLength(1));
     });
 
     it("search filters exist", async () => {
-      const { container } = renderViewCalculationResultsPage();
+      renderViewCalculationResultsPage();
       await waitFor(() => {
-        expect(container.querySelector("#search-options-providers")).toBeInTheDocument();
-        expect(container.querySelector("#search-options-UKPRN")).toBeInTheDocument();
-        expect(container.querySelector("#search-options-UPIN")).toBeInTheDocument();
-        expect(container.querySelector("#search-options-URN")).toBeInTheDocument();
+        expect(document.querySelector("#search-options-providers")).toBeInTheDocument();
+        expect(document.querySelector("#search-options-UKPRN")).toBeInTheDocument();
+        expect(document.querySelector("#search-options-UPIN")).toBeInTheDocument();
+        expect(document.querySelector("#search-options-URN")).toBeInTheDocument();
       });
     });
   });
 
   describe("<ViewCalculationResults /> search filters checks", () => {
-  it("search value changes when searching for providerName", async () => {
-      const { container } = renderViewCalculationResultsPage();
+    it("search value changes when searching for providerName", async () => {
+      renderViewCalculationResultsPage();
+
       // (first call is with default search which will be ignored by the hook internally)
       await waitFor(() => expect(useCalcProviderSearchUtils.spy).toBeCalledTimes(3));
       const secondCall: CalculationProviderSearchRequest = useCalcProviderSearchUtils.spy.mock.calls[2][0];
@@ -104,7 +105,7 @@ describe("<ViewCalculationResults />", () => {
       expect(secondCall.calculationValueType).toBe(testCalc1.valueType);
       useCalcProviderSearchUtils.spy.mockClear();
 
-      fireEvent.change(container.querySelector("#providerName") as HTMLInputElement, {
+      fireEvent.change(document.querySelector("#providerName") as HTMLInputElement, {
         target: { value: "provider-search-text" },
       });
 
@@ -118,13 +119,13 @@ describe("<ViewCalculationResults />", () => {
     });
 
     it("search value changes when searching for urn", async () => {
-      const { container } = renderViewCalculationResultsPage();
+      renderViewCalculationResultsPage();
 
       useCalcProviderSearchUtils.spy.mockClear();
 
-      userEvent.click(container.querySelector("#search-options-URN") as HTMLInputElement);
+      userEvent.click(document.querySelector("#search-options-URN") as HTMLInputElement);
 
-      const urnSearchBox = container.querySelector("#urn") as HTMLInputElement;
+      const urnSearchBox = document.querySelector("#urn") as HTMLInputElement;
       expect(urnSearchBox).toBeInTheDocument();
 
       fireEvent.change(urnSearchBox, {
@@ -138,13 +139,13 @@ describe("<ViewCalculationResults />", () => {
       expect(request.calculationValueType).toBe(testCalc1.valueType);
       expect(request.searchTerm).toBe("");
       expect(request.searchFields).toHaveLength(0);
-    //expect(request.searchFields).toContain([]);
     });
 
     it("finds the Indicative flag", async () => {
-      const { container } = renderViewCalculationResultsPage();
-      await waitFor(() => expect(container.querySelectorAll(".govuk-accordion__section")).toHaveLength(1));
-      expect(container.querySelectorAll(".govuk-tag--grey")).toHaveLength(1);
+      renderViewCalculationResultsPage();
+
+      await waitFor(() => expect(document.querySelectorAll(".govuk-accordion__section")).toHaveLength(1));
+      expect(document.querySelectorAll(".govuk-tag--grey")).toHaveLength(1);
     });
   });
 });

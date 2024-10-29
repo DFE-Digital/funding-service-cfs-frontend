@@ -1,53 +1,13 @@
-import { waitFor } from "@testing-library/react";
-import { mount } from "enzyme";
+import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import React from "react";
-
 import { EditDescriptionModal } from "../../../components/TemplateBuilder/EditDescriptionModal";
 
-it("is visible when showModal is true", () => {
+test("hides itself when showModal is false", () => {
   const originalDescription = "This is a description";
   const toggleModalMock = jest.fn();
   const saveDescriptionMock = jest.fn();
 
-  const wrapper = mount(
-    <EditDescriptionModal
-      originalDescription={originalDescription}
-      showModal={true}
-      toggleModal={toggleModalMock}
-      saveDescription={saveDescriptionMock}
-    />
-  );
-
-  const actual = wrapper.find("#edit-desc-modal");
-
-  expect(actual.prop("style")).toHaveProperty("display", "block");
-});
-
-it("renders renders original description", () => {
-  const originalDescription = "This is a description";
-  const toggleModalMock = jest.fn();
-  const saveDescriptionMock = jest.fn();
-
-  const wrapper = mount(
-    <EditDescriptionModal
-      originalDescription={originalDescription}
-      showModal={true}
-      toggleModal={toggleModalMock}
-      saveDescription={saveDescriptionMock}
-    />
-  );
-
-  const actual = wrapper.find("#original-description");
-
-  expect(actual.text()).toBe(originalDescription);
-});
-
-it("hides itself when showModal is false", () => {
-  const originalDescription = "This is a description";
-  const toggleModalMock = jest.fn();
-  const saveDescriptionMock = jest.fn();
-
-  const wrapper = mount(
+  const { container } = render(
     <EditDescriptionModal
       originalDescription={originalDescription}
       showModal={false}
@@ -55,18 +15,20 @@ it("hides itself when showModal is false", () => {
       saveDescription={saveDescriptionMock}
     />
   );
+  const modalElement = container.querySelector("#edit-desc-modal");
+  if (!modalElement) {
+    throw new Error("Modal element not found");
+  }
+  const style = window.getComputedStyle(modalElement);
+  expect(style.display).toBe("none");
 
-  const actual = wrapper.find("#edit-desc-modal");
-
-  expect(actual.prop("style")).toHaveProperty("display", "none");
 });
 
-it("toggles modal visibility when closed button called", () => {
+it("renders original description", () => {
   const originalDescription = "This is a description";
   const toggleModalMock = jest.fn();
   const saveDescriptionMock = jest.fn();
-
-  const wrapper = mount(
+  render(
     <EditDescriptionModal
       originalDescription={originalDescription}
       showModal={true}
@@ -74,18 +36,52 @@ it("toggles modal visibility when closed button called", () => {
       saveDescription={saveDescriptionMock}
     />
   );
+  const description = screen.getByLabelText("Edit description");
+  expect(description).toHaveValue(originalDescription);
+});
 
-  const actual = wrapper.find("#close").simulate("click");
+test("hides itself when showModal is false", () => {
+  const originalDescription = "This is a description";
+  const toggleModalMock = jest.fn();
+  const saveDescriptionMock = jest.fn();
+  const { container } = render(
+    <EditDescriptionModal
+      originalDescription={originalDescription}
+      showModal={false}
+      toggleModal={toggleModalMock}
+      saveDescription={saveDescriptionMock}
+    />
+  );
+  const modalElement = container.querySelector("#edit-desc-modal");
+  if (!modalElement) {
+    throw new Error("Modal element not found");
+  }
+  const style = window.getComputedStyle(modalElement);
+  expect(style.display).toBe("none");
+});
 
+it("toggles modal visibility when close button is clicked", () => {
+  const originalDescription = "This is a description";
+  const toggleModalMock = jest.fn();
+  const saveDescriptionMock = jest.fn();
+  render(
+    <EditDescriptionModal
+      originalDescription={originalDescription}
+      showModal={true}
+      toggleModal={toggleModalMock}
+      saveDescription={saveDescriptionMock}
+    />
+  );
+  const closeButton = screen.getByRole("button", { name: /×/ });
+  fireEvent.click(closeButton);
   expect(toggleModalMock).toHaveBeenCalledTimes(1);
 });
 
-it("toggles modal visibility when save button called", async () => {
+it("toggles modal visibility when save button is clicked", async () => {
   const originalDescription = "This is a description";
   const toggleModalMock = jest.fn();
   const saveDescriptionMock = jest.fn().mockResolvedValue(Promise.resolve(true));
-
-  const wrapper = mount(
+  render(
     <EditDescriptionModal
       originalDescription={originalDescription}
       showModal={true}
@@ -93,9 +89,8 @@ it("toggles modal visibility when save button called", async () => {
       saveDescription={saveDescriptionMock}
     />
   );
-
-  wrapper.find("#save").simulate("click");
-
+  const saveButton = screen.getByRole("button", { name: /save/i });
+  fireEvent.click(saveButton);
   await waitFor(() => {
     expect(saveDescriptionMock).toHaveBeenCalledTimes(1);
     expect(toggleModalMock).toHaveBeenCalledTimes(1);

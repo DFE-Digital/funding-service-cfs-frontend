@@ -3,7 +3,6 @@ import React, { useEffect, useState } from "react";
 import { useQuery } from "react-query";
 import { useHistory } from "react-router";
 import { Link } from "react-router-dom";
-
 import { Breadcrumb, Breadcrumbs } from "../../components/Breadcrumbs";
 import { LoadingFieldStatus } from "../../components/LoadingFieldStatus";
 import { LoadingStatusNotifier } from "../../components/LoadingStatusNotifier";
@@ -29,6 +28,7 @@ import { CreateSpecificationModel } from "../../types/Specifications/CreateSpeci
 import { ProviderDataTrackingMode } from "../../types/Specifications/ProviderDataTrackingMode";
 import { PublishedFundingTemplate } from "../../types/TemplateBuilderDefinitions";
 import { UserPermission } from "../../types/UserPermission";
+const SafeLink = Link as any;
 
 export function CreateSpecification(): JSX.Element {
   const { fundingStreams, isLoadingFundingStreams } = useFundingStreams(true);
@@ -672,14 +672,14 @@ export function CreateSpecification(): JSX.Element {
           >
             Save and continue
           </button>
-          <Link
+          <SafeLink
             id="cancel-create-specification"
             to="/SpecificationsList"
             className="govuk-button govuk-button--secondary"
             data-module="govuk-button"
           >
             Cancel
-          </Link>
+          </SafeLink>
         </div>
       </fieldset>
     </Main>

@@ -3,11 +3,12 @@ import "../styles/CollapsibleSteps.scss";
 import * as React from "react";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-
 import { convertCamelCaseToSpaceDelimited } from "../helpers/stringHelper";
 import { FundingStructureItemViewModel } from "../types/FundingStructureItem";
 import { PublishStatus } from "../types/PublishStatusModel";
 import { DateTimeFormatter } from "./DateTimeFormatter";
+
+const SafeLink = Link as any;
 
 interface ICollapsibleStepsProps {
   uniqueKey: string;
@@ -82,9 +83,9 @@ export function CollapsibleSteps(props: React.PropsWithChildren<ICollapsibleStep
                             ${hasError ? "govuk-form-group--error" : ""}`}
             >
               {props.link !== "" ? (
-                <Link to={props.link} className="govuk-link">
+                <SafeLink to={props.link} className="govuk-link">
                   {props.description}
-                </Link>
+                </SafeLink>
               ) : (
                 <span>{props.description}</span>
               )}

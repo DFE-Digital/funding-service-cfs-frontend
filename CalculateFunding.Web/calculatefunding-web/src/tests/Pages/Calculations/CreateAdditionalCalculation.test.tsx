@@ -1,4 +1,4 @@
-import { act, cleanup, render, screen, within } from "@testing-library/react";
+import { cleanup, render, screen, within, act } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { createLocation } from "history";
 import React from "react";
@@ -19,6 +19,7 @@ import {
 import { Permission } from "../../../types/Permission";
 import { SpecificationSummary } from "../../../types/SpecificationSummary";
 import { FundingPeriod, FundingStream } from "../../../types/viewFundingTypes";
+
 
 function renderPage() {
   const { CreateAdditionalCalculation } = require("../../../pages/Calculations/CreateAdditionalCalculation");

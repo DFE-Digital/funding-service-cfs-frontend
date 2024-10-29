@@ -2,7 +2,6 @@ import * as React from "react";
 import { useEffect, useMemo, useRef, useState, useCallback } from "react";
 import { RouteComponentProps } from "react-router";
 import { Link } from "react-router-dom";
-
 import { AccordionPanel } from "../components/AccordionPanel";
 import { Breadcrumb, Breadcrumbs } from "../components/Breadcrumbs";
 import JobNotificationSection from "../components/Jobs/JobNotificationSection";
@@ -29,6 +28,7 @@ import { PublishedProviderSearchFacet } from "../types/publishedProviderSearchRe
 import { SearchMode } from "../types/SearchMode";
 import { Section } from "../types/Sections";
 import { FundingStream } from "../types/viewFundingTypes";
+const SafeLink = Link as any;
 
 export interface ViewCalculationResultsRoute {
   calculationId: string;
@@ -381,14 +381,14 @@ const filterByLocalAuthority = useCallback(
           </h1>
           <h3 className="govuk-heading-m">{fundingStream.name}</h3>
           {calculation && (
-            <Link
+            <SafeLink
               id={"view-calculation-button"}
               to={`/Specifications/EditCalculation/${calculation.id}`}
               className="govuk-button"
               role="button"
             >
               View calculation
-            </Link>
+            </SafeLink>
           )}
         </div>
       </div>

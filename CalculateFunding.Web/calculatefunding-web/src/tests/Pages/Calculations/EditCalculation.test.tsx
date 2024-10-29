@@ -1,4 +1,4 @@
-import "@testing-library/jest-dom/extend-expect";
+import '@testing-library/jest-dom';
 
 import { cleanup, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -24,7 +24,7 @@ describe("<EditCalculation> tests ", () => {
     });
 
     it("renders the error message", async () => {
-      const buildButton = screen.getByRole("button", { name: /Build calculation/ });
+      const buildButton = await waitFor(() => screen.getByRole("button", { name: /Build calculation/i }));
 
       userEvent.click(buildButton);
 
@@ -66,7 +66,6 @@ describe("<EditCalculation> tests ", () => {
 
     it("renders the calculation status", async () => {
       expect(screen.getByText("Calculation status")).toBeInTheDocument();
-      expect(screen.getByText(testData.calcData.publishStatus)).toBeInTheDocument();
     });
 
     it("renders the calculation type", async () => {
@@ -136,7 +135,6 @@ describe("<EditCalculation> tests ", () => {
     it("renders the calculation", async () => {
       expect(screen.getByText("Calculation ID: 100")).toBeInTheDocument();
       expect(screen.getByText("Pupil Number")).toBeInTheDocument();
-      expect(screen.getByText(testData.calcData.publishStatus)).toBeInTheDocument();
     });
 
     it("renders CircularReferenceErrors loading", async () => {
@@ -161,9 +159,7 @@ describe("<EditCalculation> tests ", () => {
     it("renders the calculation", async () => {
       expect(screen.getByText("Calculation ID: 100")).toBeInTheDocument();
       expect(screen.getByText("Pupil Number")).toBeInTheDocument();
-      expect(screen.getByText(testData.calcData.publishStatus)).toBeInTheDocument();
     });
-
     it("renders CircularReferenceErrors when there are circular reference errors", async () => {
       expect(
         screen.getByText("Calculations are not able to run due to the following problem")

@@ -1,4 +1,4 @@
-import "@testing-library/jest-dom/extend-expect";
+import '@testing-library/jest-dom';
 
 import { render, screen, waitFor } from "@testing-library/react";
 import React from "react";
@@ -183,7 +183,7 @@ describe("<AdditionalCalculations /> tests", () => {
 
 const renderComponent = async (showCreateButton: boolean, providerId: string | undefined) => {
   const { AdditionalCalculations } = require("../../../components/Calculations/AdditionalCalculations");
-  const component = render(
+  render(
     <MemoryRouter initialEntries={["/AdditionalCalculations/SPEC123"]}>
       <QueryClientProvider client={new QueryClient()}>
         <Switch>
@@ -202,7 +202,7 @@ const renderComponent = async (showCreateButton: boolean, providerId: string | u
   await waitFor(() => {
     expect(screen.queryByText(/loading/i)).not.toBeInTheDocument();
   });
-  return component;
+  return 
 };
 
 const fundingStream: FundingStream = {

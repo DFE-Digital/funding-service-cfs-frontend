@@ -3,7 +3,6 @@ import React, { useState } from "react";
 import { useMutation, useQuery } from "react-query";
 import { RouteComponentProps, useHistory } from "react-router";
 import { Link } from "react-router-dom";
-
 import { Breadcrumb, Breadcrumbs } from "../../../components/Breadcrumbs";
 import { ConfirmationPanel } from "../../../components/ConfirmationPanel";
 import Form from "../../../components/Form";
@@ -23,6 +22,7 @@ import { ProviderSource } from "../../../types/CoreProviderSummary";
 import { AssignDatasetSchemaRequest } from "../../../types/Datasets/AssignDatasetSchemaRequest";
 import { DataschemaDetailsViewModel } from "../../../types/Datasets/DataschemaDetailsViewModel";
 import { Section } from "../../../types/Sections";
+const SafeLink = Link as any;
 
 export interface CreateDatasetFromUploadRouteProps {
   specificationId: string;
@@ -344,13 +344,13 @@ export function CreateDatasetFromUpload({
             >
               Save and add another
             </button>
-            <Link
+            <SafeLink
               to={`/ViewSpecification/${specificationId}?showDatasets=true`}
               className="govuk-button govuk-button--warning govuk-!-margin-left-1"
               data-module="govuk-button"
             >
               Cancel
-            </Link>
+            </SafeLink>
           </div>
         </div>
       )}

@@ -37,7 +37,7 @@ export function CreateSpecificationTestData() {
 
   const renderCreateSpecificationPage = async () => {
     const { CreateSpecification } = require("../../../pages/Specifications/CreateSpecification");
-    const component = render(
+    render(
       <MemoryRouter initialEntries={["/Specifications/CreateSpecification"]}>
         <QueryClientProviderTestWrapper>
           <Provider store={store}>
@@ -52,7 +52,7 @@ export function CreateSpecificationTestData() {
     await waitFor(() => {
       expect(screen.queryByText(/Loading.../)).not.toBeInTheDocument();
     });
-    return component;
+    return;
   };
 
   const renderEditSpecificationPage = async (mockSpecId: string) => {
@@ -75,7 +75,7 @@ export function CreateSpecificationTestData() {
 
   const renderLoadedEditSpecificationPage = async (mockSpecId: string) => {
     const { EditSpecification } = require("../../../pages/Specifications/EditSpecification");
-    const component = render(
+    render(
       <MemoryRouter initialEntries={[`/Specifications/EditSpecification/${mockSpecId}`]}>
         <QueryClientProviderTestWrapper>
           <Provider store={store}>
@@ -93,7 +93,7 @@ export function CreateSpecificationTestData() {
     await waitFor(() => {
       expect(screen.queryByTestId("loader")).not.toBeInTheDocument();
     });
-    return component;
+    return;
   };
 
   const mockFundingStream: FundingStream = {

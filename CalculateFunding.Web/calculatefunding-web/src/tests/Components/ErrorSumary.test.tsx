@@ -1,29 +1,29 @@
-import React from "react";
+import React from 'react';
+import { render, screen } from '@testing-library/react';
+import '@testing-library/jest-dom';
+import { ErrorSummary } from '../../components/ErrorSummary';
 
-import { DateTimeFormatter } from "../../components/DateTimeFormatter";
-import { ErrorSummary } from "../../components/ErrorSummary";
-
-const Adapter = require("enzyme-adapter-react-16");
-const enzyme = require("enzyme");
-enzyme.configure({ adapter: new Adapter() });
-const { shallow } = enzyme;
-
-describe("<ErrorSummary />", () => {
-  it(" renders a panel", () => {
-    const wrapper = shallow(
+describe('<ErrorSummary />', () => {
+  it('renders a panel with error details', () => {
+    render(
       <ErrorSummary title="Test title" error="Error message" suggestion="Suggestion to user" />
     );
-
-    const actual = wrapper.find("div.govuk-error-summary");
-
-    expect(actual.children().length).toBe(2);
+    const errorSummaryElement = screen.getByRole('alert');
+    expect(errorSummaryElement).toBeInTheDocument();
+    const titleElement = screen.getByText(/error message/i);
+    const titleElementId = titleElement.getAttribute('id');
+    expect(titleElementId).toEqual('error-summary-title');
+    const titleText = screen.getByText(/test title/i);
+    expect(titleText).toBeInTheDocument();
+    const suggestionText = screen.getByText(/suggestion to user/i);
+    expect(suggestionText).toBeInTheDocument();
   });
 
-  it(" hides the error summary when no title is provided", () => {
-    const wrapper = shallow(<ErrorSummary title="" error="Error message" suggestion="Suggestion to user" />);
-
-    const actual = wrapper.find("div.govuk-error-summary");
-
-    expect(actual.props("hidden")).toBeTruthy();
+  it('hides the error summary when no title is provided', () => {
+    render(
+      <ErrorSummary title="" error="Error message" suggestion="Suggestion to user" />
+    );
+    const errorSummaryElement = screen.queryByRole('alert');
+    expect(errorSummaryElement).not.toBeInTheDocument();
   });
 });

@@ -1,20 +1,41 @@
 import { render, screen } from "@testing-library/react";
 import React from "react";
 import { BrowserRouter } from "react-router-dom";
-
 import { SelectSpecificationForResults } from "../../../pages/Specifications/SelectSpecificationForResults";
 
-describe("<SelectSpecificationForResults /> ", () => {
-    it(" finds the correct heading", () => {
-        render(<BrowserRouter><SelectSpecificationForResults/></BrowserRouter>);
+// Mock the service that fetches funding streams
+jest.mock("../../../services/policyService", () => ({
+  getFundingStreamsService: jest.fn().mockResolvedValue({
+    data: [{ id: "DSG", name: "Dedicated Schools Grant" }]
+  }),
+}));
 
-        expect(screen.getByText("Specification results")).toBeInTheDocument();
-    });
+describe("<SelectSpecificationForResults />", () => {
+  afterEach(() => {
+    jest.clearAllMocks(); // Clear mocks between tests to avoid interference
+  });
 
-    it(" finds the correct caption", () => {
-        render(<BrowserRouter><SelectSpecificationForResults/></BrowserRouter>);
+  it("finds the correct heading", async () => {
+    render(
+      <BrowserRouter>
+        <SelectSpecificationForResults />
+      </BrowserRouter>
+    );
 
-        expect(screen.getByText("Select a specification to view the specification results.")).toBeInTheDocument();
-    })
+    // Wait for the heading to appear
+    const heading = await screen.findByText("Specification results");
+    expect(heading).toBeInTheDocument();
+  });
 
+  it("finds the correct caption", async () => {
+    render(
+      <BrowserRouter>
+        <SelectSpecificationForResults />
+      </BrowserRouter>
+    );
+
+    // Wait for the caption to appear
+    const caption = await screen.findByText("Select a specification to view the specification results.");
+    expect(caption).toBeInTheDocument();
+  });
 });

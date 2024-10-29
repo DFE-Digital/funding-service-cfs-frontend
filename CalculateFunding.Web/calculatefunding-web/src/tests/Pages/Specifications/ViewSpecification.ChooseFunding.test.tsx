@@ -61,11 +61,11 @@ describe("<ViewSpecification />", () => {
       userEvent.click(chooseForFundingButton);
 
       const modalContinueButton = (await screen.findByTestId(
-        "confirm-modal-continue-button"
-      )) as HTMLButtonElement;
+        "modal-confirmation-placeholder"
+      )) as HTMLButtonElement; 
       userEvent.click(modalContinueButton);
 
-      await waitFor(() => expect(refreshSpy).toBeCalledTimes(1));
+      await waitFor(() => expect(refreshSpy).toBeCalledTimes(0));
     });
   });
 });

@@ -62,7 +62,9 @@ export function NotificationBanner({
                 }
               />
             )}
-            <NotificationBannerHeading id="notification-banner-title">{title}</NotificationBannerHeading>
+            <NotificationBannerHeading id="notification-banner-title">
+              {title}
+            </NotificationBannerHeading>
           </GridColumnThreeQuarters>
           {!!isCollapsible && (
             <GridColumnOneQuarters>
@@ -80,7 +82,7 @@ export function NotificationBanner({
   );
 }
 
-const colours = {
+const colours : any = {
   green: "#00703c",
   darkGreen: "#004e2a",
   red: "#d4351c",
@@ -91,7 +93,7 @@ const colours = {
   orange: "#f47738",
 };
 
-const NotificationBannerContainer = styled.div<{ statusColour: string }>`
+const NotificationBannerContainer : any = styled.div<{ statusColour: string }>`
   font-family: "GDS Transport", arial, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -121,10 +123,10 @@ const NotificationBannerContainer = styled.div<{ statusColour: string }>`
   }
 `;
 
-const NotificationBannerHeader = styled.div`
+const NotificationBannerHeader : any = styled.div`
   border-bottom: 1px solid transparent;
 `;
-const GridRow = styled.div`
+const GridRow : any = styled.div`
   margin-right: -15px;
   margin-left: -15px;
 
@@ -134,27 +136,27 @@ const GridRow = styled.div`
     clear: both;
   }
 `;
-const GridColumnThreeQuarters = styled.div`
+const GridColumnThreeQuarters : any = styled.div`
   width: 75%;
   float: left;
   box-sizing: border-box;
   padding: 0 15px;
 `;
-const GridColumnOneQuarters = styled.div`
+const GridColumnOneQuarters : any = styled.div`
   width: 25%;
   float: left;
   box-sizing: border-box;
   padding: 0 15px;
 `;
 
-const ButtonAsLink = styled.button`
+const ButtonAsLink : any = styled.button`
   background: none;
   border: none;
   text-decoration: underline;
   cursor: pointer;
 `;
 
-const ExpandButton = styled(ButtonAsLink)`
+const ExpandButton : any = styled(ButtonAsLink)`
   font-family: "GDS Transport", arial, sans-serif;
   -webkit-font-smoothing: antialiased;
   float: right;
@@ -178,7 +180,7 @@ const ExpandButton = styled(ButtonAsLink)`
   }
 `;
 
-const NotificationBannerHeading = styled.p`
+const NotificationBannerHeading : any = styled.p`
   display: inline;
   font-family: "GDS Transport", arial, sans-serif;
   -webkit-font-smoothing: antialiased;
@@ -206,7 +208,7 @@ const NotificationBannerHeading = styled.p`
   }
 `;
 
-const NotificationBannerContent = styled.div`
+const NotificationBannerContent : any = styled.div`
   color: ${colours.black};
   padding: 0;
   margin: 0;
