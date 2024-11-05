@@ -52,7 +52,8 @@ namespace CalculateFunding.Frontend.Core.Middleware
                     {
                         Expires = DateTime.Now.AddDays(1),
                         Secure = true,
-                        HttpOnly = true
+                        HttpOnly = true,
+                        SameSite = SameSiteMode.Strict
                     };
                     context.Response.Cookies.Append(UserConstants.SkillsConfirmationCookieName, "true", option);
                 }

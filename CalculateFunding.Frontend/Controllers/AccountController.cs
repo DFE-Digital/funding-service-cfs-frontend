@@ -74,7 +74,8 @@ namespace CalculateFunding.Frontend.Controllers
                 {
                     Expires = DateTime.Now.AddDays(1),
                     Secure = true,
-                    HttpOnly = true
+                    HttpOnly = true,
+                    SameSite = SameSiteMode.Strict
                 };
                 Response.Cookies.Append(UserConstants.SkillsConfirmationCookieName, "true", option);
                 return Ok();

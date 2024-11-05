@@ -113,6 +113,7 @@
             {
                 options.Cookie.HttpOnly = true;
                 options.Cookie.SecurePolicy = CookieSecurePolicy.SameAsRequest;
+                options.Cookie.SameSite = SameSiteMode.Strict;
             });
 
             services.AddModule<ApiModule>(Configuration, hostingEnvironment);
