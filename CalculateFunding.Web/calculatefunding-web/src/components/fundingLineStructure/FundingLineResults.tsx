@@ -138,16 +138,20 @@ export function FundingLineResults({
     }
   }
 
-  function renderValue(value: number, calculationType: ValueFormatType, templateCalculationType: string): string {
+  function renderValue(
+    value: number,
+    calculationType: ValueFormatType,
+    templateCalculationType: string
+  ): string {
     switch (calculationType) {
       case ValueFormatType.Currency:
         return formatNumber(value, NumberType.FormattedMoney, 2, true);
       case ValueFormatType.Percentage:
         return formatNumber(value, NumberType.FormattedPercentage, 0, true);
       case ValueFormatType.Number:
-        return ((templateCalculationType == TemplateCalculationType.Weighting) 
-            ? formatNumber(value, NumberType.WeightedNumber, 5, true)
-            : formatNumber(value, NumberType.FormattedValue, 5, true));
+        return templateCalculationType == TemplateCalculationType.Weighting
+          ? formatNumber(value, NumberType.WeightedNumber, 5, true)
+          : formatNumber(value, NumberType.FormattedValue, 5, true);
     }
     return `${value}`;
   }
@@ -188,7 +192,11 @@ export function FundingLineResults({
           );
           node.value =
             templateCalculationResult.value !== null
-              ? renderValue(templateCalculationResult.value, templateCalculationResult.valueFormat, templateCalculationResult.templateCalculationType)
+              ? renderValue(
+                  templateCalculationResult.value,
+                  templateCalculationResult.valueFormat,
+                  templateCalculationResult.templateCalculationType
+                )
               : providerId
               ? "Excluded"
               : "";
@@ -272,7 +280,7 @@ export function FundingLineResults({
     }
 
     return () => removeAllSubs();
-  }, []);
+  }, [specification.id]);
 
   useEffect(() => {
     if (!refreshFundingLinesRef.current && refreshFundingLines) {
