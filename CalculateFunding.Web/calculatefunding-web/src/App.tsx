@@ -2,7 +2,7 @@ import "./App.scss";
 
 import axios, { AxiosError, AxiosResponse } from "axios";
 import { ProfileHistory } from "pages/FundingManagement/ProfileHistory";
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import { QueryClient, QueryClientProvider } from "react-query";
 import { ReactQueryDevtools } from "react-query/devtools";
 import { useDispatch, useSelector } from "react-redux";
@@ -65,6 +65,7 @@ import { SelectSpecificationForFundingRelease } from "./pages/FundingManagement/
 import { UploadProvidersForRelease } from "./pages/FundingManagement/Releases/UploadProvidersForRelease";
 import { ViewEditFundingLineProfile } from "./pages/FundingManagement/ViewEditFundingLineProfile";
 import { Home } from "./pages/Home";
+import { Cookies } from "./pages/Cookies";
 import { Admin } from "./pages/Permissions/Admin";
 import { FundingStreamPermissionsAdmin } from "./pages/Permissions/FundingStreamPermissionsAdmin";
 import { IndividualPermissionsAdmin } from "./pages/Permissions/IndividualPermissionsAdmin";
@@ -92,6 +93,9 @@ import { initialiseAppInsights, setAppInsightsAuthenticatedUser } from "./servic
 import { FeatureFlagsState } from "./states/FeatureFlagsState";
 import { Section } from "./types/Sections";
 import { DataSchemaDetails } from "pages/Datasets/DataSchemaDetails";
+import CookiesDeclaration  from "./components/Cookies/CookiesDeclaration";
+import Clarity from "./components/Cookies/Clarity";
+import CookieDeclerationResponse from "./components/Cookies/CookieDeclerationResponse";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -111,6 +115,22 @@ const App: React.FunctionComponent = () => {
   );
 
   const username: string = useSelector((state: IStoreState) => state.userState && state.userState.userName);
+  const [cookieConsent, setCookieConsent] = useState<boolean | null>(null);
+  const [isHidden, setIsHidden] = useState<boolean>(false);
+
+  useEffect(() => {
+    const storedConsent = localStorage.getItem("cookie-consent");
+    if (storedConsent) {
+      setCookieConsent(storedConsent === "accepted" ? true : false);
+    }
+  }, []);
+
+  useEffect(() => {
+    const hiddenMessage = localStorage.getItem("cookieMessageHidden");
+    if (hiddenMessage) {
+      setIsHidden(hiddenMessage === "true" ? true : false);
+    }
+  }, []);
 
   const dispatch = useDispatch();
 
@@ -134,23 +154,23 @@ const App: React.FunctionComponent = () => {
     }
   }, [hasConfirmedSkills]);
 
-  axios.interceptors.response.use(
-    (response: AxiosResponse) => {
-      return response;
-    },
-    (rejection: AxiosError) => {
-      if (rejection.response?.status == 403) {
-        return <Redirect to={"/AccessDenied"} />;
+    axios.interceptors.response.use(
+      (response: AxiosResponse) => {
+        return response;
+      },
+      (rejection: AxiosError) => {
+        if (rejection.response?.status == 403) {
+          return <Redirect to={"/AccessDenied"} />;
+        }
+  
+        if (rejection.response?.status == 401 && !window.location.href.includes("localhost"))
+        {        
+          return window.location.replace(window.location.origin.toString());
+        }
+  
+        return Promise.reject(rejection);
       }
-
-      if (rejection.response?.status == 401 && !window.location.href.includes("localhost"))
-      {        
-        return window.location.replace(window.location.origin.toString());
-      }
-
-      return Promise.reject(rejection);
-    }
-  );
+    );
 
   if (hasConfirmedSkills === undefined) {
     return (
@@ -185,6 +205,20 @@ const App: React.FunctionComponent = () => {
       <QueryClientProvider client={queryClient}>
         <AppContextWrapper>
           <ErrorContextWrapper>
+
+          <Clarity cookieConsent={cookieConsent} />
+          
+          {cookieConsent === null && ( 
+            <CookiesDeclaration
+              cookieConsent={cookieConsent} 
+              setCookieConsent={setCookieConsent}
+            />
+            )}
+
+            {cookieConsent !== null && !isHidden && 
+              <CookieDeclerationResponse cookieConsent={cookieConsent} setIsHidden={setIsHidden} />
+            }
+
             <Switch>
               <Route exact path="/">
                 <Home featureFlags={featureFlagsState} />
@@ -195,6 +229,9 @@ const App: React.FunctionComponent = () => {
               <Route path="/Results" component={ViewResults} />
               {resultsRoutes}
               <Route path="/accessibility" component={Accessibility} />
+              <Route path="/Cookies" render={(props) => (
+                <Cookies {...props} cookieConsent={cookieConsent} setCookieConsent={setCookieConsent} />                 
+              )}/>
 
               <Route path="/SelectSpecification" component={SelectSpecificationForResults} />
               <Route path="/SpecificationsList" component={SpecificationsList} />

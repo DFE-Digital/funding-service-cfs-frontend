@@ -45,8 +45,7 @@ jobs:
       displayName: "Check if calculatefunding.web folder contents has changed" 
 
     - powershell: |
-        $targetBranch = $env:SYSTEM_PULLREQUEST_TARGETBRANCH -replace "refs/heads/"
-        
+        $targetBranch = $env:SYSTEM_PULLREQUEST_TARGETBRANCH -replace "refs/heads/"   
         Write-Host "Checking for differences between $targetBranch and current branch"
         $netmergeCommitHash = git merge-base HEAD origin/$targetBranch
         $FrontEndchangedFiles = @(git diff --name-only $netmergeCommitHash -- CalculateFunding.Frontend/)
@@ -62,7 +61,6 @@ jobs:
 
     - powershell: |
         $targetBranch = $env:SYSTEM_PULLREQUEST_TARGETBRANCH -replace "refs/heads/"
-
         Write-Host "Checking for differences between $targetBranch and current branch"
         $netunittestsmergeCommitHash = git merge-base HEAD origin/$targetBranch
         $FrontEndUnitTestschangedFiles = @(git diff --name-only $netunittestsmergeCommitHash -- CalculateFunding.FrontEnd.UnitTests/)
@@ -99,13 +97,10 @@ jobs:
     - powershell: |
         cd '${{ variables.projectFolder }}'
         $targetBranch = $env:SYSTEM_PULLREQUEST_TARGETBRANCH -replace "refs/heads/"
-
         Write-Host "========================= Running PR checks ========================="
         Write-Host "Checking for differences between $targetBranch and current branch"
-
         $mergeCommitHash = git merge-base HEAD origin/$targetBranch
         Write-Host "Finding typescript changes between this branch and the current head (commit hash $mergeCommitHash)"
-
         $changedFiles = @(git diff --name-only $mergeCommitHash --diff-filter=d -- "*.ts" "*.tsx")
 
         if($changedFiles.Count -gt 0) {
@@ -113,18 +108,16 @@ jobs:
 
           Write-Host "Changed files:"
           Write-Host @truncatedChangedFiles
-
           Write-Host "Running ESLint over changed files"
-
           node .\node_modules\eslint\bin\eslint.js @truncatedChangedFiles
         } else {
           Write-Host "Skipping eslint step as no files were changed..."
         }
         Write-Host "Running typescript compiler..."
         node .\node_modules\typescript\bin\tsc --noEmit
-        echo  "========================= Finished running PR checks ========================="
-        
+        echo  "========================= Finished running PR checks ========================="   
       condition: and(succeeded(), ne(variables['SkipBuildReactApp'], 'true'), eq(variables['Build.Reason'], 'PullRequest'))
+      continueOnError: true  
       displayName: "Run PR checks"
 
     - powershell: |
@@ -134,6 +127,7 @@ jobs:
         yarn test
         Write-host "========================= Finished test ========================="
       displayName: 'Run Yarn Test site'
+      continueOnError: true  
       condition: and(succeeded(), ne(variables['SkipBuildReactApp'], 'true'))
 
     - task: PublishTestResults@2

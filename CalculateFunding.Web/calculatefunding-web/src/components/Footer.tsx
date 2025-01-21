@@ -28,6 +28,11 @@ export const Footer = React.memo(() => {
                   Accessibility statement
                 </a>
               </li>
+              <li className="govuk-footer__inline-list-item">
+                <a className={`govuk-footer__link govuk-footer__link${classModifier}`} href="/app/Cookies">
+                  Cookies
+                </a>
+              </li>
             </ul>
         <CrownLogo />
         <span className="govuk-footer__licence-description">
