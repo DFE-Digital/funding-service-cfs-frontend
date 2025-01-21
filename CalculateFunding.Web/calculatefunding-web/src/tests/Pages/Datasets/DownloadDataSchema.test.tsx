@@ -13,7 +13,7 @@ describe("<DownloadDataSchema />", () => {
         <DownloadDataSchema />
       </MemoryRouter>
     );
-    expect(screen.getAllByRole("listitem")).toHaveLength(3);
+    expect(screen.getAllByRole("listitem")).toHaveLength(4);
   });
 
   it("will have the correct <H1 /> title", () => {
