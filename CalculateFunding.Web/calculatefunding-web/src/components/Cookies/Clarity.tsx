@@ -19,8 +19,10 @@ const Clarity: React.FC<ClarityProps> = ({ cookieConsent }) => {
 
       if (windowLocation.includes("dv.")) {
         clarityKey = "p42ztr5yg3";
+      } else if (windowLocation.includes("te.")) {
+        clarityKey = "pz0np9dduz";
       } else if (windowLocation.includes("sb.")) {
-        clarityKey = "otv4qx6ae2";
+        clarityKey = "otv4qx6ae2"; 
       } else if (windowLocation.includes("localhost:3000")) {
         clarityKey = "p42ztr5yg3";
       } else {
