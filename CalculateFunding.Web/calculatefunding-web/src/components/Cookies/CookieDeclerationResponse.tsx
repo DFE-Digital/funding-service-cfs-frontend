@@ -29,10 +29,11 @@ const CookieDeclerationResponse: React.FC<CookieDeclerationResponseProps> = ({ c
             <div className="govuk-grid-row govuk-phase-banner govuk-!-padding-top-4">
                 <div className="govuk-grid-column-full left-align">
                     <p className="govuk-body">
-                        You&apos;ve {responseMessage} analytics cookies.{" "}
+                        You&apos;ve {responseMessage} analytics cookies. You can{" "}
                         <a className="govuk-link" href="/app/Cookies">
-                            You can change your cookie settings at any time.
-                        </a>
+                             change your cookie settings
+                        </a> 
+                        {" "}at any time.
                     </p>
 
                     <div className="govuk-button-group">
