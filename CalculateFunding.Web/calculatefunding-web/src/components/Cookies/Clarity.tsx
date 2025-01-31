@@ -11,6 +11,8 @@ interface ClarityWindow extends Window {
   };
 }
 
+const STATIC_NONCE = "abc123"; // Predefined CSP nonce for testing 
+
 const Clarity: React.FC<ClarityProps> = ({ cookieConsent }) => {
   useEffect(() => {
     if (cookieConsent === true) {
@@ -30,7 +32,7 @@ const Clarity: React.FC<ClarityProps> = ({ cookieConsent }) => {
         return;
       }
 
-      // Injecting Clarity script
+      // Injecting Clarity script with predifined nonce
       (function (
         c: ClarityWindow,
         l: Document,
@@ -51,6 +53,7 @@ const Clarity: React.FC<ClarityProps> = ({ cookieConsent }) => {
         const t: HTMLScriptElement = l.createElement(r) as HTMLScriptElement;
         t.async = true;
         t.src = `https://www.clarity.ms/tag/${i}`;
+        t.setAttribute("nonce", STATIC_NONCE); // Apply the predefined nonce
 
         const scripts = l.getElementsByTagName(r);
         const y = scripts.length > 0 ? (scripts[0] as HTMLScriptElement) : null;
@@ -62,7 +65,7 @@ const Clarity: React.FC<ClarityProps> = ({ cookieConsent }) => {
         }
       })(window as ClarityWindow, document, "clarity", "script", clarityKey);
 
-      console.log("Clarity consent set to true - Clarity script loaded.");
+      console.log("Clarity script loaded with predefined nonce:", STATIC_NONCE);
     } else if (cookieConsent === false) {
       if (window.clarity) {
         window.clarity("consent", false); 
