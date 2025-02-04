@@ -11,8 +11,6 @@ interface ClarityWindow extends Window {
   };
 }
 
-const STATIC_NONCE = "abc123"; // Predefined CSP nonce for testing 
-
 const Clarity: React.FC<ClarityProps> = ({ cookieConsent }) => {
   useEffect(() => {
     if (cookieConsent === true) {
@@ -32,7 +30,7 @@ const Clarity: React.FC<ClarityProps> = ({ cookieConsent }) => {
         return;
       }
 
-      // Injecting Clarity script with predifined nonce
+      // Injecting Clarity script
       (function (
         c: ClarityWindow,
         l: Document,
@@ -53,7 +51,8 @@ const Clarity: React.FC<ClarityProps> = ({ cookieConsent }) => {
         const t: HTMLScriptElement = l.createElement(r) as HTMLScriptElement;
         t.async = true;
         t.src = `https://www.clarity.ms/tag/${i}`;
-        t.setAttribute("nonce", STATIC_NONCE); // Apply the predefined nonce
+        t.integrity = "sha256-X2J3vIasP1X5kpH2pQ7xWmT7boQJPR+7YJ6yUg7tLsk="; // Add predefined hash
+        t.crossOrigin = "anonymous"; // Ensures integrity check works
 
         const scripts = l.getElementsByTagName(r);
         const y = scripts.length > 0 ? (scripts[0] as HTMLScriptElement) : null;
@@ -65,11 +64,11 @@ const Clarity: React.FC<ClarityProps> = ({ cookieConsent }) => {
         }
       })(window as ClarityWindow, document, "clarity", "script", clarityKey);
 
-      console.log("Clarity script loaded with predefined nonce:", STATIC_NONCE);
+      console.log("Clarity script loaded with predefined SHA-256 hash.");
     } else if (cookieConsent === false) {
       if (window.clarity) {
-        window.clarity("consent", false); 
-        window.clarity("stop"); 
+        window.clarity("consent", false);
+        window.clarity("stop");
         console.log("Clarity consent set to false - Clarity Tracking stopped.");
       } else {
         console.warn("Clarity object not available. Did you reject cookies before the script was loaded?");
