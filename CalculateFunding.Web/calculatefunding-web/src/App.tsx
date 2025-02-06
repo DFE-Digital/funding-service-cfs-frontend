@@ -94,7 +94,7 @@ import { FeatureFlagsState } from "./states/FeatureFlagsState";
 import { Section } from "./types/Sections";
 import { DataSchemaDetails } from "pages/Datasets/DataSchemaDetails";
 import CookiesDeclaration  from "./components/Cookies/CookiesDeclaration";
-import Clarity from "./components/Cookies/Clarity";
+import ClarityInjection from "./components/Cookies/ClarityInjection";
 import CookieDeclerationResponse from "./components/Cookies/CookieDeclerationResponse";
 
 const queryClient = new QueryClient({
@@ -206,7 +206,7 @@ const App: React.FunctionComponent = () => {
         <AppContextWrapper>
           <ErrorContextWrapper>
 
-          <Clarity cookieConsent={cookieConsent} />
+          <ClarityInjection cookieConsent={cookieConsent} />
           
           {cookieConsent === null && ( 
             <CookiesDeclaration
