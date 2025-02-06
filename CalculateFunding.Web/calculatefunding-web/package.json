@@ -61,6 +61,7 @@
   },
   "dependencies": {
     "@dabeng/react-orgchart": "^1.0.0",
+    "@microsoft/clarity": "^1.0.0",
     "@microsoft/applicationinsights-web": "^2.6.5",
     "@microsoft/signalr": "6.0.3",
     "@types/axios": "^0.14.0",
