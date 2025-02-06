@@ -30,7 +30,7 @@ export const Cookies: React.FC<CookiesProps> = ({ setCookieConsent, cookieConsen
 
     const SuccessMassage = () => {
         return (          
-          <div className="govuk-notification-banner govuk-notification-banner--success" role="alert"
+          <div className="govuk-notification-banner govuk-notification-banner--success govuk-!-margin-top-6" role="alert"
             aria-labelledby="govuk-notification-banner-title"
             data-module="govuk-notification-banner">
             <div className="govuk-notification-banner__header">
@@ -39,7 +39,7 @@ export const Cookies: React.FC<CookiesProps> = ({ setCookieConsent, cookieConsen
               </h2>
             </div>  
             <div className="govuk-notification-banner__content">
-              <h2 className="govuk-heading-s">
+              <h2 className="govuk-heading-m">
                 You&apos;ve set your cookie preferences. {" "}
                 <a href="#" onClick={backToPreviousPage} style={{ color: "green", textDecoration: "underline" }} className="data-link success">
                     Go back to the page you were looking at.
@@ -54,9 +54,9 @@ return (
       <BackLink />
 
       {showSuccessMessage && <SuccessMassage/>}
-      <div className="govuk-grid-row govuk-!-width-two-thirds">
+      <div className="govuk-grid-row govuk-!-width-two-thirds govuk-!-margin-top-6">
         <div className="govuk-grid-column-full govuk-!-margin-bottom-4">
-            <h1 className="govuk-heading-xl govuk-!-margin-bottom-4">Cookies</h1>
+            <h1 className="govuk-heading-l govuk-!-margin-bottom-6">Cookies</h1>
             <p className="govuk-body">Cookies are small files saved on your phone, tablet or computer when you visit a website. At DfE, we use cookies to ensure our website and digital services operate seamlessly. They help to gather valuable insights into how you engage with our services.</p>
         </div>
 
@@ -187,47 +187,49 @@ return (
             <p className="govuk-body govuk-!-margin-bottom-6">If you choose to enable optional cookies, data collected is anonymised and handled with the stringent security and care to GOV.UK standards and best practices.</p>
         </div>
 
-        <div className="govuk-radios govuk-radios--inline">
-            <label className="govuk-label govuk-!-margin-bottom-2" htmlFor="file-upload-1">
-                <strong>Do you want to accept analytics cookies?</strong>
-            </label>
-            <div className="govuk-radios__item">
-            <input
-                className="govuk-radios__input"
-                id="yesUpload"
-                name="cookieConsent"
-                aria-label="Approve analytics cookies"        
-                onChange={() => setLocalConsent(true)}
-                checked={localConsent === true}        
-                type="radio"
-            />
-            <label className="govuk-label govuk-radios__label" htmlFor="yesUpload">
-                Yes
-            </label>
-            </div>
-            <div className="govuk-radios__item govuk-!-margin-bottom-7">
-            <input
-                className="govuk-radios__input"
-                id="noUpload"
-                name="cookieConsent"
-                aria-label="Reject analytics cookies"
-                onChange={() => setLocalConsent(false)}
-                checked={localConsent === false}
-                type="radio"
-            />
-            <label className="govuk-label govuk-radios__label" htmlFor="noUpload">
-                No
-            </label>
-            </div>
-        </div>
-        <button
-            data-prevent-double-click="true"
-            className="govuk-button govuk-!-margin-right-1"
-            data-module="govuk-button"
-            onClick={handleSaveSettings}
-            >
-            Save cookie settings
-        </button>
+        <div className="govuk-grid-column-full">
+          <div className="govuk-radios govuk-radios--inline">
+              <label className="govuk-label govuk-!-margin-bottom-2" htmlFor="file-upload-1">
+                  <strong>Do you want to accept analytics cookies?</strong>
+              </label>
+              <div className="govuk-radios__item">
+              <input
+                  className="govuk-radios__input"
+                  id="yesUpload"
+                  name="cookieConsent"
+                  aria-label="Approve analytics cookies"        
+                  onChange={() => setLocalConsent(true)}
+                  checked={localConsent === true}        
+                  type="radio"
+              />
+              <label className="govuk-label govuk-radios__label" htmlFor="yesUpload">
+                  Yes
+              </label>
+              </div>
+              <div className="govuk-radios__item govuk-!-margin-bottom-7">
+              <input
+                  className="govuk-radios__input"
+                  id="noUpload"
+                  name="cookieConsent"
+                  aria-label="Reject analytics cookies"
+                  onChange={() => setLocalConsent(false)}
+                  checked={localConsent === false}
+                  type="radio"
+              />
+              <label className="govuk-label govuk-radios__label" htmlFor="noUpload">
+                  No
+              </label>
+              </div>
+          </div>
+            <button
+                data-prevent-double-click="true"
+                className="govuk-button govuk-!-margin-right-1"
+                data-module="govuk-button"
+                onClick={handleSaveSettings}
+                >
+                Save cookie settings
+            </button>
+          </div>
         </div>
     </Main>
   );

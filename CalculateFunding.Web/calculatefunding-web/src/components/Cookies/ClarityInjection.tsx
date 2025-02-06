@@ -26,12 +26,15 @@ const ClarityInjection: React.FC<ClarityProps> = ({ cookieConsent }) => {
 
       // Initialize Clarity tracking
       Clarity.init(clarityKey);
-      console.log("Clarity tracking started with key:", clarityKey);
-    } else if (cookieConsent === false && window.clarity) {
-        window.clarity("consent", false);
-        window.clarity("stop");
-      console.log("Clarity consent set to false - Clarity Tracking stopped.");
-    }
+      if (window.clarity){
+          window.clarity("consent");
+          console.log("Clarity tracking started with key:", clarityKey);
+        }
+      } else if (cookieConsent === false && window.clarity) {
+          window.clarity("consent", false);
+          window.clarity("stop");
+        console.log("Clarity consent set to false - Clarity Tracking stopped.");
+      }
   }, [cookieConsent]);
 
   return null;
