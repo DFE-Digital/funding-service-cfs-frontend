@@ -30,7 +30,7 @@ export const Cookies: React.FC<CookiesProps> = ({ setCookieConsent, cookieConsen
 
     const SuccessMassage = () => {
         return (          
-          <div className="govuk-notification-banner govuk-notification-banner--success govuk-!-margin-top-6" role="alert"
+          <div className="govuk-notification-banner govuk-notification-banner--success govuk-!-width-two-thirds govuk-!-margin-top-6" role="alert"
             aria-labelledby="govuk-notification-banner-title"
             data-module="govuk-notification-banner">
             <div className="govuk-notification-banner__header">
