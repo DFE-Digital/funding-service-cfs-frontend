@@ -83,7 +83,7 @@ jobs:
     - powershell: |
         cd '${{ variables.projectFolder }}'
         Write-host "========================= Installing Yarn Packages  ========================="
-        yarn install --silent
+        yarn install --silent --network-timeout 1000000000
       displayName: "Run yarn install"
       condition: and(succeeded(), ne(variables['SkipBuildReactApp'], 'true'))
 

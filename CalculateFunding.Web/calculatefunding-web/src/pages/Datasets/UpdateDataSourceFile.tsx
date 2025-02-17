@@ -182,7 +182,7 @@ export function UpdateDataSourceFile({
   useEffectOnce(() => {
     setIsLoading(true);
     datasetService
-      .searchDatasetVersions(match.params.datasetId, 1, 1)
+      .searchDatasetVersions(match.params.datasetId, undefined, 1, 1)
       .then((result) => {
         const response = result.data as DatasetVersionSearchResponse;
         setDataset(response.results[0]);
