@@ -5,6 +5,7 @@ import * as datasetService from "../../services/datasetService";
 import { DatasetVersionSearchResponse } from "../../types/Datasets/DatasetVersionSearchResponse";
 
 export interface DataSetVersionSearchQuery {
+  datasetType : string | undefined
   relationshipId: string | undefined;
   dataSetId: string | undefined;
   pageNumber: number;
@@ -20,6 +21,7 @@ export interface DataSetVersionSearchQueryResult {
 
 export const useDataSetVersionSearch = ({
   relationshipId,
+  datasetType,
   dataSetId,
   pageNumber,
   pageSize,
@@ -30,13 +32,14 @@ export const useDataSetVersionSearch = ({
     [
       "data-set-versions",
       {
+        datasetType : datasetType,
         relationshipId: relationshipId,
         dataSetId: dataSetId,
         pageNumber: pageNumber,
         pageSize: pageSize,
       },
     ],
-    async () => (await datasetService.searchDatasetVersions(dataSetId as string, pageNumber, pageSize)).data,
+    async () => (await datasetService.searchDatasetVersions(dataSetId as string, datasetType as string, pageNumber, pageSize)).data,
     {
       onError: onError,
       enabled: enabled && !!dataSetId && !!relationshipId,

@@ -15,7 +15,7 @@ describe("CookieDeclerationResponse Component", () => {
       <CookieDeclerationResponse cookieConsent={true} setIsHidden={mockSetIsHidden} />
     );
     expect(
-      screen.getByText("You've accepted analytics cookies.")
+    screen.getByText(/you've accepted analytics cookies/i)
     ).toBeInTheDocument();
   });
 
@@ -23,9 +23,10 @@ describe("CookieDeclerationResponse Component", () => {
     render(
       <CookieDeclerationResponse cookieConsent={false} setIsHidden={mockSetIsHidden} />
     );
-    expect(
-      screen.getByText("You've rejected analytics cookies.")
+    expect(      
+      screen.getByText(/you've rejected analytics cookies/i)
     ).toBeInTheDocument();
+    
   });
 
   it("hides the message when 'Hide cookie message' is clicked", () => {

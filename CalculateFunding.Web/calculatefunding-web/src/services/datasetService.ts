@@ -94,6 +94,7 @@ export async function searchDatasetDefinitionsService(request: DatasetDefinition
 
 export async function searchDatasetVersions(
   datasetId: string,
+  datasetType: string | undefined,
   pageNumber: number,
   pageSize: number
 ): Promise<AxiosResponse<DatasetVersionSearchResponse>> {
@@ -105,6 +106,7 @@ export async function searchDatasetVersions(
     params: {
       pageNumber: pageNumber,
       pageSize: pageSize,
+      datasetType: datasetType,
     },
   });
 }

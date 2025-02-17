@@ -66,12 +66,16 @@ namespace CalculateFunding.Frontend.Controllers
         public async Task<IActionResult> GetDatasetVersions(
             string datasetId,
             [FromQuery] int pageNumber,
-            [FromQuery] int pageSize)
+            [FromQuery] int pageSize,
+            [FromQuery] string datasetType)
         {
             Guard.IsNullOrWhiteSpace(datasetId, nameof(datasetId));
 
             Dictionary<string, string[]> datasetIdFilter = new Dictionary<string, string[]>
-                { { "datasetId", new[] { datasetId } } };
+            { 
+                { "datasetId", new[] { datasetId } },
+                { "datasetType", new[] { datasetType } }
+            };
 
             SearchRequestViewModel searchRequest = new SearchRequestViewModel
             {

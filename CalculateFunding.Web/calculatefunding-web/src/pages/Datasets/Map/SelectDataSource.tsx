@@ -69,6 +69,7 @@ export const SelectDataSource: React.FunctionComponent<RouteComponentProps<Selec
     useSpecificationPermissions(specificationId, [Permission.CanMapDatasets]);
 
   const { datasetVersionSearchResponse, isSearchingForDataSetVersions } = useDataSetVersionSearch({
+    datasetType : relationshipData?.relationshipType,
     relationshipId: datasetRelationshipId,
     dataSetId: selection.dataset?.id,
     pageNumber: versionsPage,

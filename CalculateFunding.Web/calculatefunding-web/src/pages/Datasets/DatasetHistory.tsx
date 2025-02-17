@@ -29,7 +29,7 @@ export function DatasetHistory({ match }: RouteComponentProps<DatasetHistoryRout
   const { errors, addError } = useErrors();
 
   useEffect(() => {
-    searchDatasetVersions(match.params.datasetId, pageNumber, 50)
+    searchDatasetVersions(match.params.datasetId, undefined, pageNumber, 50)
       .then((response) => {
         const result = response.data as DatasetVersionSearchResponse;
         setDatasetHistory(result);
