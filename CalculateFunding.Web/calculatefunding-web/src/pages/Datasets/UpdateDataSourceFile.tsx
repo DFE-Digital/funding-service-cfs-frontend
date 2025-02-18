@@ -34,7 +34,7 @@ import { PermissionStatus } from "../../components/PermissionStatus";
 import { usePermittedFundingStreams } from "hooks/Permissions/usePermittedFundingStreams";
 
 const SafeLink = Link as any;
-
+const CFSDatasetType = "Uploaded";
 export interface UpdateDataSourceFileRouteProps {
   fundingStreamId: string;
   datasetId: string;
@@ -182,7 +182,7 @@ export function UpdateDataSourceFile({
   useEffectOnce(() => {
     setIsLoading(true);
     datasetService
-      .searchDatasetVersions(match.params.datasetId, undefined, 1, 1)
+      .searchDatasetVersions(match.params.datasetId, CFSDatasetType, 1, 1)
       .then((result) => {
         const response = result.data as DatasetVersionSearchResponse;
         setDataset(response.results[0]);

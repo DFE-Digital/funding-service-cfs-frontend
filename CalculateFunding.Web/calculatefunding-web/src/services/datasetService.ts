@@ -94,7 +94,7 @@ export async function searchDatasetDefinitionsService(request: DatasetDefinition
 
 export async function searchDatasetVersions(
   datasetId: string,
-  datasetType: string | undefined,
+  datasetType: string,
   pageNumber: number,
   pageSize: number
 ): Promise<AxiosResponse<DatasetVersionSearchResponse>> {
