@@ -18,6 +18,7 @@ import {
 import { Section } from "../../types/Sections";
 import { BackToTop } from "components/BackToTop";
 
+const CFSDatasetType = "Uploaded";
 export interface DatasetHistoryRouteProps {
   datasetId: string;
 }
@@ -29,7 +30,7 @@ export function DatasetHistory({ match }: RouteComponentProps<DatasetHistoryRout
   const { errors, addError } = useErrors();
 
   useEffect(() => {
-    searchDatasetVersions(match.params.datasetId, undefined, pageNumber, 50)
+    searchDatasetVersions(match.params.datasetId, CFSDatasetType, pageNumber, 50)
       .then((response) => {
         const result = response.data as DatasetVersionSearchResponse;
         setDatasetHistory(result);
