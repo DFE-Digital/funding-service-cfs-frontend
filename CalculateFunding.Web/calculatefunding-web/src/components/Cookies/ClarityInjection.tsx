@@ -1,29 +1,26 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import Clarity from "@microsoft/clarity";
+import axios from "axios";
 
 interface ClarityProps {
   cookieConsent: boolean | null;
 }
-
 const ClarityInjection: React.FC<ClarityProps> = ({ cookieConsent }) => {
+  const [clarityKey, setClarityKey] = useState("");
+
   useEffect(() => {
     if (cookieConsent === true) {
-      const windowLocation = window.location.href;
-      let clarityKey = "";
-
-      if (windowLocation.includes("dv.")) {
-        clarityKey = "p42ztr5yg3";
-      } else if (windowLocation.includes("te.")) {
-        clarityKey = "pz0np9dduz";
-      } else if (windowLocation.includes("sb.")) {
-        clarityKey = "otv4qx6ae2";
-      } else if (windowLocation.includes("localhost:3000")) {
-        clarityKey = "p42ztr5yg3";
-      } else {
-        console.warn("Clarity key not set: no matching hostname pattern.");
-        return;
-      }
-
+      const fetchClarityKeys = async () => {
+        try {
+          const response = await axios.get("/api/clarity/get-clarity-key");
+          setClarityKey(response.data.clarityKey); 
+        } catch (error) {
+          console.error("Error fetching Clarity Keys:", error);
+        }
+      };
+      
+      fetchClarityKeys();
+      
       // Initialize Clarity tracking
       Clarity.init(clarityKey);
       if (window.clarity){
