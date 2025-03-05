@@ -6,21 +6,22 @@ interface ClarityProps {
   cookieConsent: boolean | null;
 }
 const ClarityInjection: React.FC<ClarityProps> = ({ cookieConsent }) => {
-  const [clarityKey, setClarityKey] = useState("");
+   const [clarityKey, setClarityKey] = useState<string | null>(null);
 
   useEffect(() => {
-    if (cookieConsent === true) {
       const fetchClarityKeys = async () => {
         try {
           const response = await axios.get("/api/clarity/get-clarity-key");
-          setClarityKey(response.data.clarityKey); 
+          setClarityKey(response.data.clarityKey);
         } catch (error) {
-          console.error("Error fetching Clarity Keys:", error);
+          console.error("Error fetching Clarity Key:", error);
         }
       };
-      
       fetchClarityKeys();
-      
+  }, [clarityKey]);
+
+  useEffect(() => {
+    if (cookieConsent === true && clarityKey) {
       // Initialize Clarity tracking
       Clarity.init(clarityKey);
       if (window.clarity){
@@ -32,7 +33,7 @@ const ClarityInjection: React.FC<ClarityProps> = ({ cookieConsent }) => {
           window.clarity("stop");
         console.log("Clarity consent set to false - Clarity Tracking stopped.");
       }
-  }, [cookieConsent]);
+  }, [cookieConsent, clarityKey]);
 
   return null;
 };

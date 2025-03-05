@@ -18,14 +18,14 @@ namespace CalculateFunding.Frontend.Controllers
         [Route("api/clarity/get-clarity-key")]
         public async Task<IActionResult> GetClarityKey()
         {
-            string clarityKey = _configuration["ClarityKey"];
+            string clarityKey = _configuration["clarityKey"];
 
             if (string.IsNullOrEmpty(clarityKey))
             {
                 return NotFound("ClarityKey is not properly set.");
             }
 
-            return Ok(new { ClarityKey = clarityKey });
+            return Ok(new { clarityKey = clarityKey });
         }
     }
 }
