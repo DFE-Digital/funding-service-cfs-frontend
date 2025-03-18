@@ -36,7 +36,7 @@ export const DataSetVersionSelector: React.FunctionComponent<DatasetVersionSelec
     return <NoData excludeSearchTips={true} />;
   }
 
-  const isSelectedDataSet = !!selection.dataset && dataset.id === selection?.dataset?.id;
+  const isSelectedDataSet = dataset.id === selection?.dataset?.id || !selection.dataset;
 
   function onExpandAllVersions() {
     onExpand(dataset.id);
