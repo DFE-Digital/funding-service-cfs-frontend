@@ -1,4 +1,4 @@
-﻿import React from "react";
+﻿import React, { useEffect, useState } from "react";
 
 import { DatasetVersionSearchResponse } from "../../types/Datasets/DatasetVersionSearchResponse";
 import { DatasetWithVersions } from "../../types/Datasets/DataSourceRelationshipResponseViewModel";
@@ -32,6 +32,16 @@ export const DataSetVersionSelector: React.FunctionComponent<DatasetVersionSelec
   onExpand,
   onVersionSelected,
 }) => {
+  // ✅ Always call hooks at the top level
+  const [selectedVersion, setSelectedVersion] = useState<number | null>(null);
+
+  useEffect(() => {
+    if (selection?.version) {
+      setSelectedVersion(selection.version);
+    }
+  }, [selection]);
+
+  // ✅ Move conditional returns **below** the hooks
   if (dataset && !dataset.versions.length) {
     return <NoData excludeSearchTips={true} />;
   }
@@ -52,37 +62,21 @@ export const DataSetVersionSelector: React.FunctionComponent<DatasetVersionSelec
             <LoadingFieldStatus title="Loading versions..." />
           ) : (
             <div className="govuk-radios govuk-radios--small">
-              {isViewingAllVersions && versionSearchResult
-                ? versionSearchResult.results
-                    .slice(0, maxItems)
-                    .map((dataSetVersion, index) => (
-                      <DatasetVersionOption
-                        key={index}
-                        version={dataSetVersion.version}
-                        versionNotes={dataSetVersion.changeNote}
-                        versionDate={dataSetVersion.lastUpdatedDate}
-                        versionBy={dataSetVersion.lastUpdatedByName}
-                        dataSetId={dataset.id}
-                        dataSetName={dataset.name}
-                        isSelected={isSelectedDataSet && dataSetVersion.version === selection?.version}
-                        onSelected={onVersionSelected}
-                      />
-                    ))
-                : dataset.versions
-                    .slice(0, maxItems)
-                    .map((dataSetVersion, index) => (
-                      <DatasetVersionOption
-                        key={index}
-                        version={dataSetVersion.version}
-                        versionNotes={dataSetVersion.comment}
-                        versionDate={dataSetVersion.date}
-                        versionBy={dataSetVersion.author?.name || "Unknown"}
-                        dataSetId={dataset.id}
-                        dataSetName={dataset.name}
-                        isSelected={isSelectedDataSet && dataSetVersion.version === selection?.version}
-                        onSelected={onVersionSelected}
-                      />
-                    ))}
+              {(isViewingAllVersions && versionSearchResult ? versionSearchResult.results : dataset.versions)
+                .slice(0, maxItems)
+                .map((dataSetVersion, index) => (
+                  <DatasetVersionOption
+                    key={index}
+                    version={dataSetVersion.version}
+                    versionNotes={"changeNote" in dataSetVersion ? dataSetVersion.changeNote : dataSetVersion.comment}
+                    versionDate={"lastUpdatedDate" in dataSetVersion ? dataSetVersion.lastUpdatedDate : dataSetVersion.date}
+                    versionBy={"lastUpdatedByName" in dataSetVersion ? dataSetVersion.lastUpdatedByName : dataSetVersion.author?.name || "Unknown"}
+                    dataSetId={dataset.id}
+                    dataSetName={dataset.name}
+                    isSelected={isSelectedDataSet && dataSetVersion.version === selection?.version}
+                    onSelected={onVersionSelected}
+                  />
+                ))}
             </div>
           )}
         </InlineFieldset>
@@ -147,13 +141,13 @@ const DatasetVersionOption = ({
         name={`datasource-${dataSetId}`}
         type="radio"
         value={version}
-        defaultChecked={isSelected}
+        checked={isSelected}
         onChange={onChange}
       />
       <label className="govuk-label govuk-radios__label" htmlFor={`datasource-${version}`}>
         {dataSetName} (version {version})
         <div className="govuk-!-margin-top-1">
-          <details className="govuk-details  summary-margin-removal" data-module="govuk-details">
+          <details className="govuk-details summary-margin-removal" data-module="govuk-details">
             <div className="govuk-details__text summary-margin-removal">
               <p className="govuk-body-s">
                 <strong>Version notes:</strong> {versionNotes}
