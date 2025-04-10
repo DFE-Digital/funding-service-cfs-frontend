@@ -157,9 +157,9 @@ jobs:
       condition: and(succeeded(), ne(variables['SkipBuildReactApp'], 'true'))
 
     - task: UseDotNet@2
-      displayName: 'Use .NET Core sdk $(DotnetCoreSdkVersionNet6)'
+      displayName: 'Use .NET Core sdk $(DotnetCoreSdkVersionNet8)'
       inputs:
-        version: '$(DotnetCoreSdkVersionNet6)'
+        version: '$(DotnetCoreSdkVersionNet8)'
       condition: and(succeeded(), or(ne(variables['Skipdotnettasks'], 'true'), ne(variables['SkipdotnetUTtasks'], 'true'))) 
 
     - task: DotNetCoreCLI@2
