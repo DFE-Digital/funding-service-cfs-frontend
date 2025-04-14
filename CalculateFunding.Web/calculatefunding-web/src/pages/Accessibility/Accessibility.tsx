@@ -57,13 +57,13 @@ return (
         <div className="govuk-grid-column-full govuk-!-margin-bottom-4">
 
           <h2 className="govuk-heading-l govuk-!-margin-bottom-2 govuk-!-margin-bottom-4">Feedback and contact information</h2>
-            <p className="govuk-body govuk-!-margin-bottom-6">If you need information on this service in a different format like an accessible PDF, large print, easy read, audio recording or braille, email <a className="govuk-link govuk-link--no-visited-state" href="mailto:esfa.govuk-enquiries@education.gov.uk">esfa.govuk-enquiries@education.gov.uk</a>. 
+            <p className="govuk-body govuk-!-margin-bottom-6">If you need information on this service in a different format like an accessible PDF, large print, easy read, audio recording or braille, email <a className="govuk-link govuk-link--no-visited-state" href="mailto:fundingservice.requests@education.gov.uk">fundingservice.requests@education.gov.uk</a>. 
             </p>
         </div>
         <div className="govuk-grid-column-full govuk-!-margin-bottom-4">
   
           <h2 className="govuk-heading-l govuk-!-margin-bottom-2 govuk-!-margin-bottom-4">Reporting accessibility problems with this service</h2>
-           <p className="govuk-body govuk-!-margin-bottom-6">We're always looking to improve the accessibility of this website. If you find any problems not listed on this page or think we're not meeting accessibility requirements, email <a className="govuk-link govuk-link--no-visited-state" href="mailto:esfa.govuk-enquiries@education.gov.uk">esfa.govuk-enquiries@education.gov.uk</a>.
+           <p className="govuk-body govuk-!-margin-bottom-6">We're always looking to improve the accessibility of this website. If you find any problems not listed on this page or think we're not meeting accessibility requirements, email <a className="govuk-link govuk-link--no-visited-state" href="mailto:fundingservice.requests@education.gov.uk">fundingservice.requests@education.gov.uk</a>.
            </p>
         </div>
         <div className="govuk-grid-column-full govuk-!-margin-bottom-4">
