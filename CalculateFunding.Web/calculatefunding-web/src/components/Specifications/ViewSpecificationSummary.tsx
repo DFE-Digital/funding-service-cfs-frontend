@@ -252,9 +252,13 @@ export const ViewSpecificationSummary = ({
             )}
           {specification.approvalStatus !== "Approved" && (
             <li>
-              <SafeLink to="#" onClick={onApproveSpecification}>
-                Approve specification
-              </SafeLink>
+               <button
+                  type="button"
+                  className="govuk-link"
+                  onClick={onApproveSpecification}
+                >
+                  Approve specification
+                </button>
             </li>
           )}
           {isLoadingSelectedForFunding && <LoadingFieldStatus title={"checking funding status..."} />}
