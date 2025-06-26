@@ -1,5 +1,5 @@
 ﻿using System;
-using CalculateFunding.Frontend.Helpers;
+using CalculateFunding.Common.Helpers;
 
 namespace CalculateFunding.Frontend.ViewModels.Calculations
 {

@@ -1,4 +1,5 @@
-﻿using CalculateFunding.Frontend.Helpers;
+﻿using CalculateFunding.Common.Helpers;
+using CalculateFunding.Frontend.Helpers;
 using CalculateFunding.Frontend.ViewModels.Calculations;
 using System;
 

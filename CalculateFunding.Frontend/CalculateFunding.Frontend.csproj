@@ -26,6 +26,7 @@
     <PackageReference Include="Autofac" Version="5.2.0" />
     <PackageReference Include="Autofac.Extensions.DependencyInjection" Version="6.0.0" />
     <PackageReference Include="AutoMapper" Version="14.0.0" />
+    <PackageReference Include="CalculateFunding.Common" Version="4.0.1" />
     <PackageReference Include="CalculateFunding.Common.ApiClient.Calcs" Version="10.0.0" />
     <PackageReference Include="CalculateFunding.Common.ApiClient.Datasets" Version="9.0.0" />
     <PackageReference Include="CalculateFunding.Common.ApiClient.FDS" Version="2.0.0" />

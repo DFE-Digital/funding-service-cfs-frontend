@@ -1,7 +1,7 @@
 ﻿namespace CalculateFunding.Frontend.ViewModels.Datasets
 {
     using System;
-    using CalculateFunding.Frontend.Helpers;
+    using CalculateFunding.Common.Helpers;
     using CalculateFunding.Frontend.ViewModels.Common;
 
     public class DatasetDefinitionSearchResultItemViewModel : ReferenceViewModel
