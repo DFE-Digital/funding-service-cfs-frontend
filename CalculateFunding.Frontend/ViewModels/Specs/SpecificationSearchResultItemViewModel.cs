@@ -1,6 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
-using CalculateFunding.Frontend.Helpers;
+using CalculateFunding.Common.Helpers;
 using CalculateFunding.Frontend.ViewModels.Common;
 
 namespace CalculateFunding.Frontend.ViewModels.Specs

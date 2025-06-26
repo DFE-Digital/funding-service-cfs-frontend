@@ -1,4 +1,4 @@
-﻿using CalculateFunding.Frontend.Helpers;
+﻿using CalculateFunding.Common.Helpers;
 
 namespace CalculateFunding.Frontend.ViewModels.Results
 {
