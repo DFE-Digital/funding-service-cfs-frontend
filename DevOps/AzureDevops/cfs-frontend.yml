@@ -75,9 +75,9 @@ jobs:
       displayName: "Check if Frontend Unit Tests contents has changed" 
 
     - task: NodeTool@0
-      displayName: 'Use Node 18.x'
+      displayName: 'Use Node 20.x'
       inputs:
-        versionSpec: 18.x
+        versionSpec: 20.x
       condition: and(succeeded(), ne(variables['SkipBuildReactApp'], 'true'))   
 
     - powershell: |
