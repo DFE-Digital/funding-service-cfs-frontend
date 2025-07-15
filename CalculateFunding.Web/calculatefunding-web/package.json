@@ -83,7 +83,7 @@
     "dexie": "3.0.3",
     "eslint": "6.8.0",
     "eslint-plugin-simple-import-sort": "^7.0.0",
-    "govuk-frontend": "^3.12.0",
+    "govuk-frontend": "4.10.0",
     "govuk-react": "^0.7.2",
     "http-proxy-middleware": "^0.20.0",
     "husky": "^7.0.4",
