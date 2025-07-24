@@ -33,7 +33,7 @@
     <PackageReference Include="CalculateFunding.Common.ApiClient.FundingDataZone" Version="4.0.0" />
     <PackageReference Include="CalculateFunding.Common.ApiClient.Graph" Version="6.0.0" />
     <PackageReference Include="CalculateFunding.Common.ApiClient.Jobs" Version="7.0.0" />
-    <PackageReference Include="CalculateFunding.Common.ApiClient.Policies" Version="9.0.1" />
+    <PackageReference Include="CalculateFunding.Common.ApiClient.Policies" Version="9.0.2" />
     <PackageReference Include="CalculateFunding.Common.ApiClient.Profiling" Version="6.0.1" />
     <PackageReference Include="CalculateFunding.Common.ApiClient.Providers" Version="6.0.0" />
     <PackageReference Include="CalculateFunding.Common.ApiClient.Results" Version="8.0.0" />
