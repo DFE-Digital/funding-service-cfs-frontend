@@ -181,12 +181,11 @@ export const CreateTemplate = () => {
         description={"Please wait whilst the options are loading"}
         hidden={!isLoading}
       />
-      <Title title="Create a new template" titleCaption="Build a new funding policy template" />
-
       {canCreateTemplate && (
         <form id="createTemplate">
           {!isLoading && (
             <>
+              <Title title="Create a new template" titleCaption="Build a new funding policy template" />
               <FundingStreamAndPeriodSelection
                 hideFundingStreamSelection={false}
                 fundingStreams={fundingStreams}
