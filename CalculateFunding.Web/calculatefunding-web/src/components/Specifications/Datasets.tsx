@@ -165,14 +165,17 @@ const SuccessMassage = () => {
               <tr className="govuk-table__row">
                 <th scope="col" className="govuk-table__header govuk-!-width-one-quarter">
                   Dataset
-                </th>            
+                </th>
+                <th scope="col" className="govuk-table__header ">
+                  Funding period
+                </th>  
                 <th scope="col" className="govuk-table__header govuk-!-width-one-quarter">
                   Data schema
                 </th>
                 <th scope="col" className="govuk-table__header govuk-!-width-one-quarter">
                   Version
                 </th>
-                <th scope="col" className="govuk-table__header govuk-!-width-one-quarter">
+                <th scope="col" className="govuk-table__header govuk-!-width-one-sixth">
                   Action
                 </th>
               </tr>
@@ -193,7 +196,10 @@ const SuccessMassage = () => {
                         </details>
                       </div>
                     </td>
-                    <td className="govuk-table__cell">{ds.definition?.name || ds.name}</td>                  
+                    <td scope="row" className="govuk-table__cell">
+                       
+                    </td>
+                    <td className="govuk-table__cell">{ds.definition?.name || ds.name}</td> 
                     {ds.definition.version ? <td className="govuk-table__cell">V{ds.definition.version}&nbsp;                      
                       {!ds.definition.isLatestVersion && <strong className="govuk-tag govuk-tag--blue">NEW VERSION AVAILABLE</strong>}
                     <div className="govuk-!-margin-top-2">

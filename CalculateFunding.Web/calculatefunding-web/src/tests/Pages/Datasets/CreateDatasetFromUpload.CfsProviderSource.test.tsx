@@ -14,6 +14,7 @@ describe("<CreateDatasetFromUpload />", () => {
       );
 
       jest.mock("../../../services/datasetService", () => mockHelper.mockDatasetApi());
+      jest.mock("../../../services/specificationService", () => mockHelper.mockSpecificationApi());
 
       await waitFor(() => {
         mockHelper.renderCreateDatasetPage();

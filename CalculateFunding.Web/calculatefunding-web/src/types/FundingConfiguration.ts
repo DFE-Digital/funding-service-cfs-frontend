@@ -21,6 +21,7 @@ export interface FundingConfiguration {
   enableCarryForward: boolean;
   useFDSData: boolean;
   reprofilingOnDemandEnabled: boolean;
+  displayFundingPeriod?: boolean;
 }
 
 export interface ReleaseChannel {
