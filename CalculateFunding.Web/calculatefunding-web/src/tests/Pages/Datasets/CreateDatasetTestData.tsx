@@ -40,6 +40,7 @@ export function createDatasetTestSetup() {
     enableCarryForward: false,
     useFDSData: false,
     reprofilingOnDemandEnabled: false,
+    displayFundingPeriod: false, 
   };
 
   const mockUseFDSDataFundingConfiguration: FundingConfiguration = {
@@ -54,7 +55,7 @@ export function createDatasetTestSetup() {
     enableCarryForward: false,
     useFDSData: true,
     reprofilingOnDemandEnabled: true,
-
+    displayFundingPeriod: true, 
   };
   const mockFdzFundingConfiguration: FundingConfiguration = {
     updateCoreProviderVersion: UpdateCoreProviderVersion.Manual,
@@ -68,6 +69,7 @@ export function createDatasetTestSetup() {
     enableCarryForward: false,
     useFDSData: false,
     reprofilingOnDemandEnabled: false,
+    displayFundingPeriod: false, 
   };
   const testSpec: SpecificationSummary = {
     coreProviderVersionUpdates: ProviderDataTrackingMode.UseLatest,
@@ -143,6 +145,19 @@ export function createDatasetTestSetup() {
       ),
     };
   };
+  const mockSpecificationApi = () => {
+  const service = jest.requireActual("../../../services/specificationService");
+  return {
+    ...service,
+    getFundingPeriodsByFundingStreamIdService: jest.fn(() =>
+      Promise.resolve({
+        data: [fundingPeriod],
+        status: 200,
+      })
+    ),
+  };
+};
+
 
   const mockHistory = { push: jest.fn() };
 
@@ -182,5 +197,6 @@ export function createDatasetTestSetup() {
     testSpec,
     renderCreateDatasetPage,
     mockUseFDSDataFundingConfiguration,
+    mockSpecificationApi,
   };
 }

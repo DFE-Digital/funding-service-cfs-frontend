@@ -1,10 +1,9 @@
 import { AxiosError } from "axios";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useMutation, useQuery } from "react-query";
 import { RouteComponentProps, useHistory } from "react-router";
 import { Link } from "react-router-dom";
 import { Breadcrumb, Breadcrumbs } from "../../../components/Breadcrumbs";
-import { ConfirmationPanel } from "../../../components/ConfirmationPanel";
 import Form from "../../../components/Form";
 import { LoadingStatus } from "../../../components/LoadingStatus";
 import { Main } from "../../../components/Main";
@@ -22,6 +21,8 @@ import { ProviderSource } from "../../../types/CoreProviderSummary";
 import { AssignDatasetSchemaRequest } from "../../../types/Datasets/AssignDatasetSchemaRequest";
 import { DataschemaDetailsViewModel } from "../../../types/Datasets/DataschemaDetailsViewModel";
 import { Section } from "../../../types/Sections";
+import { useFundingPeriodsByFundingStreamId } from "hooks/useFundingPeriodsByFundingStreamId";
+
 const SafeLink = Link as any;
 
 export interface CreateDatasetFromUploadRouteProps {
@@ -41,30 +42,97 @@ export function CreateDatasetFromUpload({
     })
   );
   const fundingPeriodId = specification && specification?.fundingPeriod?.id;
-  const fundingStreamId =
-    (specification?.fundingStreams?.length && specification?.fundingStreams[0].id) || "";
+  const fundingStreamId = specification?.fundingStreams?.[0]?.id ?? "";
+  const [dataSchemas, setDataSchemas] = useState<DataschemaDetailsViewModel[]>();
+  const [isLoadingDataSchemas, setIsLoadingDataSchemas] = useState<boolean>(false);
+  const [andAnother, setAndAnother] = useState<boolean>();
+  const [isSetAsProviderData, setIsSetAsProviderData] = useState<boolean | undefined>(false);
+  const [converterEligible, setConverterEligible] = useState<boolean>(false);
+  const [converterEnabled, setConverterEnabled] = useState<boolean | undefined>(false);
+  const [selectedDatasetName, setDatasetName] = useState<string>();
+  const [createdDatasetName, setCreatedDatasetName] = useState<string>();
+  const [datasetDescription, setDatasetDescription] = useState<string>();
+  const [selectedDataSchema, setDatasetDataSchema] = useState<string>();
+  const [selectedFundingPeriodId, setSelectedFundingPeriodId] = useState<string>();
+  
+    const { fundingPeriods, isLoadingFundingPeriods } = useFundingPeriodsByFundingStreamId(
+        fundingStreamId,
+        {
+          onError: (err) =>
+            err.response?.status !== 404 &&
+            addError({
+              error: err,
+              description: "No funding periods exist for your selection",
+              fieldName: "funding-period",
+            }),
+          onSettled: (data) =>
+            !data || data.length === 0
+              ? addError({ error: "No funding periods exist for your selection", fieldName: "funding-period" })
+              : clearErrorMessages(["funding-period"]),
+        }
+      );
+
   const { fundingConfiguration, isLoadingFundingConfiguration } = useFundingConfiguration(
     fundingStreamId,
     fundingPeriodId,
     (err) => addError({ error: err, description: "Error while loading funding configuration" })
   );
-  const { data: dataSchemas, isLoading: isLoadingDataSchemas } = useQuery<
-    DataschemaDetailsViewModel[],
-    AxiosError
-  >(
-    `data-schemas-for-stream-${fundingStreamId}`,
-    async () =>
-      (history.location?.state === "fds" ? await fdsDatasetApi.getFDSDatasetsForFundingStreamService(fundingStreamId ? fundingStreamId : "", fundingPeriodId ? fundingPeriodId : ""):
-      await datasetApi.getDatasetsForFundingStreamService(fundingStreamId ? fundingStreamId : "")).data,
-    {
-      enabled: fundingStreamId !== "",
-      onError: (err) =>
-        addError({
-          error: err as AxiosError,
-          description: "Error while loading available data schemas",
-        }),
+
+  useEffect(() => {
+  const fetchDataSchemas = async () => {
+    try {
+      setIsLoadingDataSchemas(true);
+
+      if (history.location?.state === "fds") {
+        if (fundingConfiguration?.displayFundingPeriod) {
+          if (!selectedFundingPeriodId) {
+            setDataSchemas([]);
+            setIsLoadingDataSchemas(false);
+            return;
+          }
+          const result = await fdsDatasetApi.getFDSDatasetsForFundingStreamService(
+            fundingStreamId,
+            selectedFundingPeriodId
+          );
+          setDataSchemas(result.data);
+          // check if data schema is availible for selected funding period
+          if(result.data.length == 0 && result.data){
+            addError({ error: "No data schema available", fieldName: "DatasetDefinitionId" });
+          } else {
+            clearErrorMessages()
+          } 
+        } else {
+          const result = await fdsDatasetApi.getFDSDatasetsForFundingStreamService(
+            fundingStreamId,
+            fundingPeriodId ?? ""
+          );
+          setDataSchemas(result.data);
+        }
+      } else {
+        const result = await datasetApi.getDatasetsForFundingStreamService(fundingStreamId);
+        setDataSchemas(result.data);
+      }
+    } catch (err) {
+      addError({
+        error: err as AxiosError,
+        description: "Error while loading available data schemas",
+      });
+    } finally {
+      setIsLoadingDataSchemas(false);
     }
-  );
+  };
+
+  if (fundingStreamId) {
+    fetchDataSchemas();
+  }
+}, [
+  fundingStreamId,
+  fundingPeriodId,
+  fundingConfiguration?.displayFundingPeriod,
+  selectedFundingPeriodId,
+  history.location?.state,
+]);
+
   const {
     mutate: assignDatasetSchema,
     isLoading: isUpdating,
@@ -88,14 +156,27 @@ export function CreateDatasetFromUpload({
       },
     }
   );
-  const [andAnother, setAndAnother] = useState<boolean>();
-  const [isSetAsProviderData, setIsSetAsProviderData] = useState<boolean | undefined>(false);
-  const [converterEligible, setConverterEligible] = useState<boolean>(false);
-  const [converterEnabled, setConverterEnabled] = useState<boolean | undefined>(false);
-  const [selectedDatasetName, setDatasetName] = useState<string>();
-  const [createdDatasetName, setCreatedDatasetName] = useState<string>();
-  const [datasetDescription, setDatasetDescription] = useState<string>();
-  const [selectedDataSchema, setDatasetDataSchema] = useState<string>();
+
+    function changeFundingPeriod(e: React.ChangeEvent<HTMLSelectElement>) {
+      const value = e.target.value;
+
+      if (validateFundingPeriod(value)) {
+        setSelectedFundingPeriodId(value);
+      } else {
+        setSelectedFundingPeriodId("");
+      }
+      setDataSchemas(undefined);        
+      setDatasetDataSchema(undefined); 
+    }
+
+
+  function validateFundingPeriod(value: string | undefined) {
+      if (!value?.length && fundingConfiguration?.displayFundingPeriod && history.location?.state === "fds") {
+        addError({ error: "Select funding period", fieldName: "funding-period" });
+        return false;
+      }
+      return true;
+    }
 
   document.title = "Create Data Set - Calculate funding";
 
@@ -184,6 +265,7 @@ export function CreateDatasetFromUpload({
 
   function checkSubmission() {
     const validations = [
+      validateFundingPeriod(selectedFundingPeriodId),
       validateDatasetName(selectedDatasetName),
       validateDataSchema(selectedDataSchema),
       validateDatasetDescription(datasetDescription),
@@ -194,6 +276,7 @@ export function CreateDatasetFromUpload({
   function clearFormData(datasetName:string) {
     clearErrorMessages();
     setDatasetDescription("");
+    setSelectedFundingPeriodId(undefined)
     setDatasetName(undefined);
     setDatasetDataSchema(undefined);
     setIsSetAsProviderData(false);
@@ -248,6 +331,20 @@ export function CreateDatasetFromUpload({
                   Check funding lines/calculations before creating data set
                 </strong>
               </div>
+              { history.location?.state === "fds" && fundingConfiguration.displayFundingPeriod &&
+                <SelectionField
+                  token="funding-period"
+                  label={"Funding period"}
+                  options={fundingPeriods?.map((fp) => ({
+                    id: fp.id,
+                    displayValue: fp.name,
+                  }))}
+                  changeSelection={changeFundingPeriod}
+                  selectedValue={selectedFundingPeriodId}
+                  errors={errors.filter((e) => e.fieldName === "funding-period")}
+                  isLoading={isLoadingFundingPeriods}
+                />
+          }
               <SelectionField
                 token="data-schema"
                 label={history.location?.state === "fds" ? "Select the FDS data schema" : "Select data schema" }
