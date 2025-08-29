@@ -159,7 +159,7 @@ export function CreateDatasetFromUpload({
 
     function changeFundingPeriod(e: React.ChangeEvent<HTMLSelectElement>) {
       const value = e.target.value;
-
+clearErrorMessages()
       if (validateFundingPeriod(value)) {
         setSelectedFundingPeriodId(value);
       } else {
