@@ -365,7 +365,8 @@ namespace CalculateFunding.Frontend.Controllers
                     IsSetAsProviderData = viewModel.IsSetAsProviderData,
                     UsedInDataAggregations = false,
                     ConverterEnabled = viewModel.ConverterEnabled,
-                    RelationshipType = viewModel.isFDSData ? DatasetRelationshipType.FDS : DatasetRelationshipType.Uploaded
+                    RelationshipType = viewModel.isFDSData ? DatasetRelationshipType.FDS : DatasetRelationshipType.Uploaded,
+                    FundingPeriodName = viewModel.FundingPeriodName,
                 };
 
             ApiResponse<DefinitionSpecificationRelationship> newAssignDatasetResponse =

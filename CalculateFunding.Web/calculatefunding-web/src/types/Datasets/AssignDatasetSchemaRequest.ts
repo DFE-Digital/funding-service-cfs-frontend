@@ -7,4 +7,5 @@
   addAnotherAfter: boolean;
   converterEnabled: boolean;
   isFDSData: boolean;
+  fundingPeriodName?: string;
 }
