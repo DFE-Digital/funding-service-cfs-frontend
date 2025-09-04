@@ -19,4 +19,5 @@ export interface DatasetRelationship {
   isProviderData: boolean;
   id: string;
   name: string;
+  fundingPeriodName: string;
 }

@@ -197,7 +197,7 @@ const SuccessMassage = () => {
                       </div>
                     </td>
                     <td scope="row" className="govuk-table__cell">
-                       
+                            {ds.fundingPeriodName}
                     </td>
                     <td className="govuk-table__cell">{ds.definition?.name || ds.name}</td> 
                     {ds.definition.version ? <td className="govuk-table__cell">V{ds.definition.version}&nbsp;                      

@@ -13,5 +13,7 @@
         public bool ConverterEnabled { get; set; }
 
         public bool isFDSData { get; set; }
+
+        public string FundingPeriodName { get; set; }
     }
 }

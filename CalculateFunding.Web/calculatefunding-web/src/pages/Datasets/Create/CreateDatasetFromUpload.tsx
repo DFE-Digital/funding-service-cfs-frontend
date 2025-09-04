@@ -54,6 +54,7 @@ export function CreateDatasetFromUpload({
   const [datasetDescription, setDatasetDescription] = useState<string>();
   const [selectedDataSchema, setDatasetDataSchema] = useState<string>();
   const [selectedFundingPeriodId, setSelectedFundingPeriodId] = useState<string>();
+  const [fundingPeriodName, setFundingPeriodName] = useState<string>();
   
     const { fundingPeriods, isLoadingFundingPeriods } = useFundingPeriodsByFundingStreamId(
         fundingStreamId,
@@ -162,11 +163,11 @@ export function CreateDatasetFromUpload({
 clearErrorMessages()
       if (validateFundingPeriod(value)) {
         setSelectedFundingPeriodId(value);
+        setFundingPeriodName(e.target.options[e.target.selectedIndex].text)
       } else {
         setSelectedFundingPeriodId("");
+        setFundingPeriodName("");
       }
-      setDataSchemas(undefined);        
-      setDatasetDataSchema(undefined); 
     }
 
 
@@ -256,6 +257,7 @@ clearErrorMessages()
         addAnotherAfter: continueAddingAfter,
         converterEnabled: !!converterEnabled,
         isFDSData: history.location?.state === "fds" ? true:false,
+        fundingPeriodName: fundingPeriodName
       };
       setAndAnother(continueAddingAfter);
 
@@ -265,7 +267,7 @@ clearErrorMessages()
 
   function checkSubmission() {
     const validations = [
-      validateFundingPeriod(selectedFundingPeriodId),
+      validateFundingPeriod(fundingPeriodName),
       validateDatasetName(selectedDatasetName),
       validateDataSchema(selectedDataSchema),
       validateDatasetDescription(datasetDescription),
