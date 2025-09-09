@@ -161,13 +161,8 @@ export function CreateDatasetFromUpload({
     function changeFundingPeriod(e: React.ChangeEvent<HTMLSelectElement>) {
       const value = e.target.value;
 clearErrorMessages()
-      if (validateFundingPeriod(value)) {
         setSelectedFundingPeriodId(value);
         setFundingPeriodName(e.target.options[e.target.selectedIndex].text)
-      } else {
-        setSelectedFundingPeriodId("");
-        setFundingPeriodName("");
-      }
     }
 
 
@@ -189,10 +184,7 @@ clearErrorMessages()
     if (selectedDefinition) {
       setConverterEligible(selectedDefinition?.converterEligible ?? false);
     }
-
-    if (validateDataSchema(value)) {
       setDatasetDataSchema(value);
-    } 
   }
 
   function validateDataSchema(value: string | undefined) {
@@ -207,11 +199,7 @@ clearErrorMessages()
   function changeDatasetName(e: React.ChangeEvent<HTMLInputElement>) {
     const value = e.target.value;
 
-    if (validateDatasetName(value)) {
       setDatasetName(value);
-    } else{
-      setDatasetName("");
-    }
   }
 
   function validateDatasetName(value: string | undefined) {
@@ -226,11 +214,7 @@ clearErrorMessages()
   function changeDatasetDescription(e: React.ChangeEvent<HTMLTextAreaElement>) {
     const value = e.target.value;
 
-    if (validateDatasetDescription(value)) {
       setDatasetDescription(value);
-    } else{
-      setDatasetDescription("")
-    }
   }
 
   function validateDatasetDescription(value: string | undefined) {
