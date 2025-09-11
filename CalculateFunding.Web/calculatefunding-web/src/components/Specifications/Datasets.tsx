@@ -17,6 +17,9 @@ import { MultipleErrorSummary } from "../MultipleErrorSummary";
 import { TextLink } from "../TextLink";
 import { BackToTop } from "components/BackToTop";
 import { DatasetRelationship } from "types/DatasetRelationship";
+import { getSpecificationSummaryService } from "services/specificationService";
+import { SpecificationSummary } from "types/SpecificationSummary";
+import { useFundingConfiguration } from "hooks/useFundingConfiguration";
 const SafeLink = Link as any;
 
 export function Datasets({
@@ -61,6 +64,7 @@ export function Datasets({
   const [fdsType, setFdsType] = useState<DatasetRelationship[]>([]);
   const [uploadedType, setUploadedType] = useState<DatasetRelationship[]>([]);
   const [releasedType, setReleasedType] = useState<DatasetRelationship[]>([]);
+  const [specSummery, setSpecSummery] = useState<SpecificationSummary>();
   
   useEffect(() => {
     if (datasets) {
@@ -75,6 +79,20 @@ export function Datasets({
   }, [datasets]);
 
   useEffect(() => {
+    const fetchData = async () => {
+      try {
+        const responce = await getSpecificationSummaryService(specificationId);
+        setSpecSummery(responce.data)
+      } catch (error) {
+        console.error("Failed to fetch spec summary:", error);
+      }
+    };
+    if (specificationId) {
+      fetchData();
+    }
+  }, [specificationId]);
+
+  useEffect(() => {
   if(location.state && location.state.isSuccess){
     setIsSuccess(location.state.isSuccess );
     setDataSchema(location.state.dataSchema); 
@@ -83,6 +101,12 @@ export function Datasets({
   } else{
     setIsSuccess(false);
   } } , [location.state])
+
+  const { fundingConfiguration, isLoadingFundingConfiguration } = useFundingConfiguration(
+      specSummery?.fundingStreams[0].id,
+      specSummery?.fundingPeriod.id,
+      (err) => addError({ error: err, description: "Error while loading funding configuration" })
+  );
 
 const SuccessMassage = () => {
     return (          
@@ -166,9 +190,10 @@ const SuccessMassage = () => {
                 <th scope="col" className="govuk-table__header govuk-!-width-one-quarter">
                   Dataset
                 </th>
-                <th scope="col" className="govuk-table__header ">
-                  Funding period
-                </th>  
+                {fundingConfiguration?.displayFundingPeriod === true && (
+                    <th scope="col" className="govuk-table__header">
+                      Funding period
+                    </th>)}
                 <th scope="col" className="govuk-table__header govuk-!-width-one-quarter">
                   Data schema
                 </th>
@@ -196,9 +221,10 @@ const SuccessMassage = () => {
                         </details>
                       </div>
                     </td>
-                    <td scope="row" className="govuk-table__cell">
-                            {ds.fundingPeriodName}
-                    </td>
+                    {fundingConfiguration?.displayFundingPeriod === true && ( 
+                        <td scope="row" className="govuk-table__cell">
+                              {ds.fundingPeriodName}
+                        </td>)}
                     <td className="govuk-table__cell">{ds.definition?.name || ds.name}</td> 
                     {ds.definition.version ? <td className="govuk-table__cell">V{ds.definition.version}&nbsp;                      
                       {!ds.definition.isLatestVersion && <strong className="govuk-tag govuk-tag--blue">NEW VERSION AVAILABLE</strong>}
