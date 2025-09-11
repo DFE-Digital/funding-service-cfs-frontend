@@ -55,6 +55,7 @@ export function CreateDatasetFromUpload({
   const [selectedDataSchema, setDatasetDataSchema] = useState<string>();
   const [selectedFundingPeriodId, setSelectedFundingPeriodId] = useState<string>();
   const [fundingPeriodName, setFundingPeriodName] = useState<string>();
+  const [stateValue, setStateValue] = useState<string | null>(null);
   
     const { fundingPeriods, isLoadingFundingPeriods } = useFundingPeriodsByFundingStreamId(
         fundingStreamId,
@@ -133,6 +134,16 @@ export function CreateDatasetFromUpload({
   selectedFundingPeriodId,
   history.location?.state,
 ]);
+
+  useEffect(() => {
+    if (history.location.state) {
+      localStorage.setItem("pageState", JSON.stringify(history.location.state));
+      setStateValue(history.location.state as string);
+    } else {
+      const stored = localStorage.getItem("pageState");
+      if (stored) setStateValue(JSON.parse(stored));
+    }
+  }, [history.location.state]);
 
   const {
     mutate: assignDatasetSchema,
@@ -317,7 +328,7 @@ clearErrorMessages()
                   Check funding lines/calculations before creating data set
                 </strong>
               </div>
-              { history.location?.state === "fds" && fundingConfiguration.displayFundingPeriod &&
+              { stateValue === "fds" && fundingConfiguration.displayFundingPeriod &&
                 <SelectionField
                   token="funding-period"
                   label={"Funding period"}
@@ -387,7 +398,7 @@ clearErrorMessages()
                   </fieldset>
                 </div>
               )}
-              {converterEligible && (
+              {converterEligible == true && (
                 <div className="govuk-form-group">
                   <fieldset className="govuk-fieldset ">
                     <legend className="govuk-fieldset__legend govuk-fieldset__legend--xl">
