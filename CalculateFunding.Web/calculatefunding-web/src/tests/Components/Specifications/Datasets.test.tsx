@@ -9,6 +9,7 @@ import { DatasetRelationship } from "../../../types/DatasetRelationship";
 import { DatasetRelationshipType } from "../../../types/Datasets/DatasetRelationshipType";
 import { QueryClientProviderTestWrapper } from "../../Hooks/QueryClientProviderTestWrapper";
 import { featureFlagsTestUtils } from "../../testing-utils";
+import * as specificationService from "../../../services/specificationService";
 
 const { setupFeatureFlags } = featureFlagsTestUtils();
 const renderDatasets = async () => {
@@ -34,6 +35,11 @@ const renderDatasets = async () => {
 
 beforeAll(() => {
   hasDatasets();
+  jest.spyOn(specificationService, "getSpecificationSummaryService").mockResolvedValue({
+    id: "SPEC123",
+    name: "Spec name",
+    description: "Some description",
+  } as any);
 });
 
 afterEach(cleanup);
