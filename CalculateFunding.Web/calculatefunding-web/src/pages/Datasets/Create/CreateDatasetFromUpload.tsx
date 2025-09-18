@@ -178,7 +178,7 @@ clearErrorMessages()
 
 
   function validateFundingPeriod(value: string | undefined) {
-      if (!value?.length && fundingConfiguration?.displayFundingPeriod && history.location?.state === "fds") {
+      if (!value?.length && fundingConfiguration?.displayFundingPeriod && history.location?.state === "fds" || value === "Please select") {
         addError({ error: "Select funding period", fieldName: "funding-period" });
         return false;
       }
@@ -199,7 +199,7 @@ clearErrorMessages()
   }
 
   function validateDataSchema(value: string | undefined) {
-    if (!value?.length) {
+    if (!value?.length === true && value != "Please select") {
       addError({ error: "Select data schema", fieldName: "DatasetDefinitionId" });
       return false;
     }
