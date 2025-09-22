@@ -109,6 +109,7 @@
   .govuk-footer__licence-logo {
     display: inline-block;
     margin-right: govuk-spacing(2);
+    margin-bottom: 0.7em;
     @include govuk-media-query($until: desktop) {
       margin-bottom: govuk-spacing(3);
     }
@@ -120,7 +121,7 @@
   }
 
   .govuk-footer__copyright-logo {
-    display: inline-block;
+    display: inline;
     min-width: $govuk-footer-crest-image-width;
     padding-top: ($govuk-footer-crest-image-height + govuk-spacing(2));
     background-image: govuk-image-url("govuk-crest.png");
@@ -148,6 +149,13 @@
     display: inline-block;
     margin-right: govuk-spacing(3);
     margin-bottom: govuk-spacing(1);
+  }
+
+  .footer_top_row{
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
   }
 
   .govuk-footer__heading {
