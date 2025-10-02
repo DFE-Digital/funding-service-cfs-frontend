@@ -18,6 +18,7 @@ import { AffectedCalcsTable } from "components/Datasets/AffectedCalcsTable";
 import { RemovedFieldsTable } from "components/Datasets/RemovedFieldsTable";
 import { DataSchemaVersionDetailsTable } from "components/Datasets/DataSchemaVersionDetailsTable";
 import { AffectedCalculationResponse } from "types/Datasets/AffectedCalculationResponse";
+import { getFundingPeriods } from "services/policyService";
 const SafeLink = Link as any;
 
 export interface EditDatasetRouteProps {
@@ -56,15 +57,36 @@ export function EditDataset({
   const [affectedCalculations, setAffectedCalculations] = useState<AffectedCalculationResponse[]>([]);   
   const [hasAffectedCalculations, setHasAffectedCalculations] = useState<any>(false);  
   const [calcsRemoved, setCalcsRemoved] = useState<any>(false);  
+  const [fundingPeriod, setFundingPeriod] = useState<string | undefined>();
+  
   const model : DatasetSchemaVerionRequestModel = {
     DatasetDefinitionName : dataset.ds.definition.name,
-    FundingPeriodCode : specification ? specification.fundingPeriod?.id : "",
+    FundingPeriodCode: fundingPeriod ? fundingPeriod : specification ? specification?.fundingPeriod?.id : "",
     FundingStreamCode : fundingStreamId,}
-  useEffect(() => {      
-    datasetService.getNewFdsDatasetSchemaVersion(model).then(response => {setNewDataSchema(response.data);
-    })    
-  }, [])  
+  
+    useEffect(() => {
+    const fetchData = async () => {
+      try {
+        const response = await getFundingPeriods();
+        setFundingPeriod(response.data.find((fp) => fp.name === dataset.ds.fundingPeriodName)?.id);
+      } catch (error: any) {
+        addError(error);
+      }
+    };
+    fetchData();
+  }, [fundingConfiguration?.displayFundingPeriod === true]);
 
+  useEffect(() => {
+    datasetService
+      .getNewFdsDatasetSchemaVersion(model)
+      .then((response) => {
+        setNewDataSchema(response.data);
+      })
+      .catch((e) => {
+        addError(e);
+      });
+  }, [fundingPeriod]);
+  
 async function submitUpdateDataset() {
   if (dataset.ds && newDataSchema 
     ) {
