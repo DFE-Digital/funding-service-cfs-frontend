@@ -50,3 +50,13 @@ export async function getFundingConfiguration(
       "x-ms-documentdb-isquery": "True"},
   });
 }
+
+export async function getFundingPeriods(): Promise<AxiosResponse<FundingStream[]>> {
+  return axios(`${baseURL}/fundingperiods`, {
+    method: "GET",
+    headers: {
+      "Content-Type": "application/query+json",
+      "x-ms-documentdb-isquery": "True",
+    },
+  });
+}
