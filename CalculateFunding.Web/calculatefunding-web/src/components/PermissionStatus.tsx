@@ -2,6 +2,8 @@ import React, { useMemo } from "react";
 import { Link } from "react-router-dom";
 import { convertToPermissions } from "../helpers/permissionsHelper";
 import { Permission } from "../types/Permission";
+import { Section } from "../types/Sections";
+import { Main } from "./Main";
 const SafeLink = Link as any;
 
 export interface PermissionStatusProps {
@@ -24,6 +26,7 @@ export function PermissionStatus(props: PermissionStatusProps) {
     return null;
   } else {
     return missingPermissions.length > 0 ? (
+      <Main location={Section.Permissions}>
       <div
         className="govuk-notification-banner govuk-!-margin-top-1"
         role="region"
@@ -50,6 +53,7 @@ export function PermissionStatus(props: PermissionStatusProps) {
           </span>
         </div>
       </div>
+      </Main>
     ) : null;
   }
 }

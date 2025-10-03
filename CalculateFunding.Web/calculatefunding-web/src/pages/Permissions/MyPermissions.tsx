@@ -74,7 +74,7 @@ export function MyPermissions(): JSX.Element {
   };
 
   return (
-    <Main location={Section.Home}>
+    <Main location={Section.Permissions}>
       <Title
         title={pageTitle}
         description="View my user permissions for a funding stream"
