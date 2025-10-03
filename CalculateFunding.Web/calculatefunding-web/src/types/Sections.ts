@@ -6,4 +6,5 @@ export enum Section {
   Results,
   FundingManagement,
   Templates,
+  Permissions,
 }

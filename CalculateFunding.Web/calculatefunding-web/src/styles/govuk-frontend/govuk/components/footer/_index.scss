@@ -1,10 +1,10 @@
 @use "sass:math";
 @include govuk-exports("govuk/component/footer") {
-  $govuk-footer-background: $govuk-canvas-background-colour;
+  $govuk-footer-background: #F4F8FB;
   $govuk-footer-border: $govuk-border-colour;
   // This variable can be removed entirely once the legacy palette goes away,
   // as it'll just be the same as $govuk-footer-border.
-  $govuk-footer-border-top: $govuk-border-colour;
+  $govuk-footer-border-top: #1D70B8;
   $govuk-footer-text: $govuk-text-colour;
   $govuk-footer-link-hover-colour: null; // Only used with the legacy palette
 
@@ -27,7 +27,7 @@
     @include govuk-responsive-padding(7, "top");
     @include govuk-responsive-padding(5, "bottom");
 
-    border-top: 1px solid $govuk-footer-border-top;
+    border-top: 10px solid $govuk-footer-border-top;
     color: $govuk-footer-text;
     background: $govuk-footer-background;
   }
@@ -109,6 +109,16 @@
   .govuk-footer__licence-logo {
     display: inline-block;
     margin-right: govuk-spacing(2);
+    margin-bottom: 0.7em;
+    @include govuk-media-query($until: desktop) {
+      margin-bottom: govuk-spacing(3);
+    }
+    vertical-align: top;
+  }
+
+  .govuk-footer__licence-logo--crest {
+    display: inline-block;
+    margin-left: govuk-spacing(3);
     margin-bottom: 0.7em;
     @include govuk-media-query($until: desktop) {
       margin-bottom: govuk-spacing(3);
