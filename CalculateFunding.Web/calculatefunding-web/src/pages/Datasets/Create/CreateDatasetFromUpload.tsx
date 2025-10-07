@@ -171,9 +171,10 @@ export function CreateDatasetFromUpload({
 
     function changeFundingPeriod(e: React.ChangeEvent<HTMLSelectElement>) {
       const value = e.target.value;
-clearErrorMessages()
-        setSelectedFundingPeriodId(value);
-        setFundingPeriodName(e.target.options[e.target.selectedIndex].text)
+      setDatasetDataSchema(undefined);
+      clearErrorMessages()
+      setSelectedFundingPeriodId(value);
+      setFundingPeriodName(e.target.options[e.target.selectedIndex].text)
     }
 
 
