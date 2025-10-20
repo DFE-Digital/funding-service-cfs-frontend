@@ -12,8 +12,8 @@ else {
 
 $correlationId = [guid]::NewGuid().ToString()
 
-# Enable TLS 1.2 for powershell
-[Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+# Enable TLS 1.3 for powershell
+[Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls13
 
 $headers = New-Object "System.Collections.Generic.Dictionary[[String],[String]]";
 $headers.Add("sfa-userid", "8e9ad33b-9011-43be-a30c-eb6c8a6b7b49");
