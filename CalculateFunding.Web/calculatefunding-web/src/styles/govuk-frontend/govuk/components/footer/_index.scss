@@ -25,7 +25,7 @@
   .govuk-footer {
     @include govuk-font($size: 16);
     @include govuk-responsive-padding(7, "top");
-    @include govuk-responsive-padding(5, "bottom");
+    @include govuk-responsive-padding(0, "bottom");
 
     border-top: 10px solid $govuk-footer-border-top;
     color: $govuk-footer-text;
