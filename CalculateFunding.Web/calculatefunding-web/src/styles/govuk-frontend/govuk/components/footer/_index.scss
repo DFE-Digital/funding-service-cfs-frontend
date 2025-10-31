@@ -25,11 +25,11 @@
   .govuk-footer {
     @include govuk-font($size: 16);
     @include govuk-responsive-padding(7, "top");
-    @include govuk-responsive-padding(0, "bottom");
+    @include govuk-responsive-padding(5, "bottom");
 
+    min-height: 40%;
     border-top: 10px solid $govuk-footer-border-top;
     color: $govuk-footer-text;
-    background: $govuk-footer-background;
   }
 
   .govuk-footer__link {
@@ -134,6 +134,10 @@
     display: inline;
     min-width: $govuk-footer-crest-image-width;
     padding-top: ($govuk-footer-crest-image-height + govuk-spacing(2));
+    background-image: govuk-image-url("govuk-crest.png");
+    @include govuk-device-pixel-ratio {
+      background-image: govuk-image-url("govuk-crest-2x.png");
+    }
     background-repeat: no-repeat;
     background-position: 50% 0%;
     background-size: $govuk-footer-crest-image-width $govuk-footer-crest-image-height;
