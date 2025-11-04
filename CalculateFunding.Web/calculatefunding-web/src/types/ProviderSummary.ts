@@ -25,8 +25,8 @@ export interface ProviderSummary {
     status: string;
     statusCode: string;
     phaseOfEducation: string;
-    reasonEstablishmentOpenedCode: string;
-    reasonEstablishmentClosedCode: string;
+    reasonEstablishmentOpened: string;
+    reasonEstablishmentClosed: string;
     phaseOfEducationCode: string;
     statutoryLowAge: string;
     statutoryHighAge: string;

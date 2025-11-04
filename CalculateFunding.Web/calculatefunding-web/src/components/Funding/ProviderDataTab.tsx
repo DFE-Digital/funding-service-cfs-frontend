@@ -25,6 +25,7 @@ export const ProviderDataTab = ({
   if (isLoadingProviderVersion || !providerDetails) {
     return <LoadingFieldStatus title="Loading..." />;
   }
+
   return (
     <section className="govuk-tabs__panel" id="provider-data">
       <h2 className="govuk-heading-l">Provider data</h2>
@@ -206,11 +207,11 @@ export const ProviderDataTab = ({
         </div>
         <div className="govuk-summary-list__row">
           <dt className="govuk-summary-list__key">Reason establishment opened</dt>
-          <dd className="govuk-summary-list__value">{providerDetails.reasonEstablishmentOpenedCode}</dd>
+          <dd className="govuk-summary-list__value">{providerDetails.reasonEstablishmentOpened}</dd>
         </div>
         <div className="govuk-summary-list__row">
           <dt className="govuk-summary-list__key">Reason establishment closed</dt>
-          <dd className="govuk-summary-list__value">{providerDetails.reasonEstablishmentClosedCode}</dd>
+          <dd className="govuk-summary-list__value">{providerDetails.reasonEstablishmentClosed}</dd>
         </div>
       </dl>
       <hr className="govuk-section-break govuk-section-break--l govuk-section-break--visible" />
