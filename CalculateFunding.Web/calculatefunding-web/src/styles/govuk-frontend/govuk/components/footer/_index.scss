@@ -27,9 +27,9 @@
     @include govuk-responsive-padding(7, "top");
     @include govuk-responsive-padding(5, "bottom");
 
-    min-height: 40%;
     border-top: 10px solid $govuk-footer-border-top;
     color: $govuk-footer-text;
+    background: $govuk-footer-background;
   }
 
   .govuk-footer__link {
