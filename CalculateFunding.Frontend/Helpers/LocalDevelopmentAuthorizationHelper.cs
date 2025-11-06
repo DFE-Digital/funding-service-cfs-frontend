@@ -29,6 +29,12 @@ namespace CalculateFunding.Frontend.Helpers
         {
         }
 
+        /// <summary>
+        /// Get User FundingStream Permissions.
+        /// </summary>
+        /// <param name="user"></param>
+        /// <param name="fundingStreamId"></param>
+        /// <returns></returns>
         public Task<FundingStreamPermission> GetUserFundingStreamPermissions(ClaimsPrincipal user, string fundingStreamId)
         {
             return Task.FromResult(new FundingStreamPermission
