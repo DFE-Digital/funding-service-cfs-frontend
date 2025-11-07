@@ -26,7 +26,6 @@ export function PermissionStatus(props: PermissionStatusProps) {
     return null;
   } else {
     return missingPermissions.length > 0 ? (
-      <Main location={Section.Permissions}>
       <div
         className="govuk-notification-banner govuk-!-margin-top-1"
         role="region"
@@ -53,7 +52,6 @@ export function PermissionStatus(props: PermissionStatusProps) {
           </span>
         </div>
       </div>
-      </Main>
     ) : null;
   }
 }
