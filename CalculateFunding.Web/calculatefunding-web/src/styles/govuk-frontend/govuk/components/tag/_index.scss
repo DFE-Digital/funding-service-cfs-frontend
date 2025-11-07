@@ -33,6 +33,30 @@
     }
   }
 
+  .govuk-tag--new-design {
+    display: inline-block;
+    outline: 2px solid transparent;
+    outline-offset: -2px;
+    color: #0C2D4A;
+    background: #BBD4EA;
+    letter-spacing: 1px;
+    text-decoration: none;
+
+    @if $govuk-use-legacy-font {
+      @include govuk-font($size: 16, $line-height: 1.25);
+      padding-top: 6px;
+      padding-right: 8px;
+      padding-bottom: 6px;
+      padding-left: 8px;
+    } @else {
+      @include govuk-font($size: 16, $line-height: 1);
+      padding-top: 6px;
+      padding-right: 8px;
+      padding-bottom: 6px;
+      padding-left: 8px;
+    }
+  }
+
   // Deprecated. We'll remove this class in a future release. Use `.govuk-tag--grey` instead.
   .govuk-tag--inactive {
     background-color: govuk-colour("dark-grey", $legacy: "grey-1");
