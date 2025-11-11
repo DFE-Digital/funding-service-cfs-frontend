@@ -43,8 +43,6 @@ export function SpecifyDatasetDetails({ match }: RouteComponentProps<CreateDatas
   }, [state, forSpecId]);
 
   const validateName = async (name: string | undefined) => {
-    clearErrorMessages(["Name"]);
-
     if (!name?.length) {
       addError({ error: "Provide a data set name", fieldName: "Name" });
       return false;
@@ -71,8 +69,6 @@ export function SpecifyDatasetDetails({ match }: RouteComponentProps<CreateDatas
   };
 
   const validateDescription = (description: string | undefined) => {
-    clearErrorMessages(["dataset-description"]);
-
     if (description?.length) {
       return true;
     }
