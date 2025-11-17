@@ -78,6 +78,7 @@ export interface FundingLine {
   name: string;
   fundingLineCode?: string;
   children?: Array<FundingLineOrCalculation>;
+  externalFundingLineName?: string;
 }
 
 export interface TemplateFundingLine {
@@ -87,6 +88,7 @@ export interface TemplateFundingLine {
   fundingLineCode?: string;
   fundingLines: Array<TemplateFundingLine>;
   calculations: Array<TemplateCalculation>;
+  externalFundingLineName?: string;
 }
 
 export interface Calculation {
@@ -256,6 +258,7 @@ export interface FundingLineUpdateModel extends UpdateModel {
   name: string;
   templateLineId: number;
   fundingLineCode?: string;
+  externalFundingLineName?: string;
 }
 
 export interface CalculationUpdateModel extends UpdateModel {

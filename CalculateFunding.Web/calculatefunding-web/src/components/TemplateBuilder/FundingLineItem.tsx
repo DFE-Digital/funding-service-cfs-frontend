@@ -29,6 +29,7 @@ export function FundingLineItem({
                                     allowDelete,
                                 }: FundingLineItemProps) {
     const [fundingLineName, setFundingLineName] = useState<string>(node.name);
+    const [externalFundingLineName, setexternalFundingLineName] = useState<string | undefined>(node.externalFundingLineName);
     const [fundingLineType, setFundingLineType] = useState<FundingLineType>(node.type);
     const [fundingLineCode, setFundingLineCode] = useState<string | undefined>(node.fundingLineCode);
     const [confirmDelete, setConfirmDelete] = useState<boolean>(false);
@@ -67,10 +68,16 @@ export function FundingLineItem({
         }
     };
 
+
     const handleNameChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const newName = e.target.value;
         validateName(newName);
         setFundingLineName(newName);
+    };
+
+     const handleExternalFundingLineNameChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const newName = e.target.value;
+        setexternalFundingLineName(newName);
     };
 
     const handleTypeChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
@@ -160,7 +167,6 @@ export function FundingLineItem({
 
         validateName(fundingLineName.trim());
         validateFundingLineId(fundingLineId.trim());
-
         if (errors.length > 0 || !updateNode || !refreshNextId) {
             return;
         }
@@ -172,6 +178,7 @@ export function FundingLineItem({
             templateLineId: parseInt(fundingLineId.trim(), 10),
             type: fundingLineType,
             fundingLineCode: fundingLineType === FundingLineType.Payment ? fundingLineCode : undefined,
+            externalFundingLineName : externalFundingLineName !== undefined ? externalFundingLineName.trim() : undefined
         };
 
         await updateNode(updatedNode);
@@ -205,13 +212,13 @@ export function FundingLineItem({
                     }`}
                 >
                     <label className="govuk-label" htmlFor="fl-name">
-                        Name
+                        Internal Funding Line Name
                     </label>
                     {isEditMode ? (
                         <>
                             {errors.filter((e) => e.fieldName === "fl-name").length === 0 ? (
                                 <span id="fl-name-hint" className="govuk-hint">
-                  The name of the funding line (e.g. 'Total Funding Line')
+                  The name of the funding line for use in calculations (e.g. 'Total Funding Line')
                 </span>
                             ) : (
                                 errors.map(
@@ -235,6 +242,45 @@ export function FundingLineItem({
                     ) : (
                         <span id="fl-name" className="govuk-hint">
               {fundingLineName}
+            </span>
+                    )}
+                </div>
+                <div
+                    className={`govuk-form-group ${
+                        errors.filter((e) => e.fieldName === "exfl-name").length > 0 ? "govuk-form-group--error" : ""
+                    }`}
+                >
+                    <label className="govuk-label" htmlFor="exfl-name">
+                        External Funding Line Name
+                    </label>
+                    {isEditMode ? (
+                        <>
+                            {errors.filter((e) => e.fieldName === "exfl-name").length === 0 ? (
+                                <span id="fl-name-hint" className="govuk-hint">
+                  Providers will see this in allocation statement
+                </span>
+                            ) : (
+                                errors.map(
+                                    (error) =>
+                                        error.fieldName === "exfl-name" && (
+                                            <span key={error.id} className="govuk-error-message govuk-!-margin-bottom-1">
+                        <span className="govuk-visually-hidden">Error:</span> {error.message}
+                      </span>
+                                        )
+                                )
+                            )}
+                            <input
+                                className="govuk-input"
+                                id="exfl-name"
+                                name="exfl-name"
+                                type="text"
+                                value={externalFundingLineName}
+                                onChange={handleExternalFundingLineNameChange}
+                            />
+                        </>
+                    ) : (
+                        <span id="exfl-name" className="govuk-hint">
+              {externalFundingLineName}
             </span>
                     )}
                 </div>
