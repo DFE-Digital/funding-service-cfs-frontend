@@ -178,7 +178,7 @@ export function FundingLineItem({
             templateLineId: parseInt(fundingLineId.trim(), 10),
             type: fundingLineType,
             fundingLineCode: fundingLineType === FundingLineType.Payment ? fundingLineCode : undefined,
-            externalFundingLineName : externalFundingLineName !== undefined ? externalFundingLineName.trim() : undefined
+            externalFundingLineName: externalFundingLineName ? externalFundingLineName.trim() : undefined
         };
 
         await updateNode(updatedNode);
