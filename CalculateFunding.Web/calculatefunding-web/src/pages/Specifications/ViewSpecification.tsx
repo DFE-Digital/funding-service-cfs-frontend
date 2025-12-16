@@ -68,6 +68,7 @@ export function ViewSpecification({ match }: RouteComponentProps<ViewSpecificati
     isRefreshJobMonitoring,
     isApproveCalcsJobMonitoring,
     lastConverterWizardReportDate,
+    isSpinnerActive,
   } = useViewSpecificationJobs({
     specificationId,
     addError,
@@ -79,6 +80,7 @@ export function ViewSpecification({ match }: RouteComponentProps<ViewSpecificati
     document.title = "Specification Results - Calculate funding";
     if (specification?.id) {
       monitorConverterWizardJob();
+      monitorAssignTemplateCalculationsJob();
     }
     clearErrorMessages();
   }, [specification?.id]);
@@ -99,8 +101,7 @@ export function ViewSpecification({ match }: RouteComponentProps<ViewSpecificati
       ApproveFundingOverviewUri(specificationId, fundingStream?.id, specification?.fundingPeriod.id)
     );
   }
-
-  const isLoadingSomething = isLoadingSpecification || isApproveCalcsJobMonitoring || isRefreshJobMonitoring;
+  const isLoadingSomething = isLoadingSpecification || isApproveCalcsJobMonitoring || isRefreshJobMonitoring || isSpinnerActive;
   const params = QueryString.parse(location.search);
 
   return (
@@ -134,6 +135,12 @@ export function ViewSpecification({ match }: RouteComponentProps<ViewSpecificati
             title: "Background job is running",
             subTitle: "Refreshing funding",
             description: "Please wait, this could take several minutes",
+          },
+          {
+            isActive: isSpinnerActive,
+            title: "Background job is running",
+            subTitle: "Assigning Template Calculations",
+            description: "Please wait while template calculations are applied",
           },
         ]}
       />
