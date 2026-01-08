@@ -31,7 +31,6 @@ export const useViewSpecificationJobs = ({
   );
   const [observedJobSubscription, setObservedJobSubscription] = useState<JobSubscription>();
   const [converterWizardJob, setConverterWizardJob] = useState<JobDetails>();
-  const [isSpinnerActive, setIsSpinnerActive] = useState<boolean>(false);
   const [lastConverterWizardReportDate, setLastConverterWizardReportDate] = useState<Date | undefined>(
     undefined
   );
@@ -66,8 +65,6 @@ export const useViewSpecificationJobs = ({
         return await handleConverterWizardJob(notification);
       case JobType.EditSpecificationJob:
         return await handleEditSpecificationJob(notification);
-      case JobType.AssignTemplateCalculationsJob:
-        return await handleAssignTemplateCalculationsJob(notification);
     }
   }
 
@@ -183,41 +180,6 @@ export const useViewSpecificationJobs = ({
     setLastConverterWizardReportDate(undefined);
   }
 
-async function handleAssignTemplateCalculationsJob(notification: JobNotification) {
-  const latestJob = notification.latestJob;
-  if (!latestJob || latestJob.jobType !== JobType.AssignTemplateCalculationsJob) return;
-  setIsSpinnerActive(latestJob.isActive);
-
-  if (latestJob.isComplete) {
-    removeSub(notification.subscription.id);
-
-    if (latestJob.isFailed) {
-      setIsSpinnerActive(false);
-      addError({
-        error: latestJob.outcome || latestJob.statusDescription,
-        description: "Failed to assign template calculations",
-      });
-    }
-  }
-}
-
-const monitorAssignTemplateCalculationsJob = async () => {
-  await addSub({
-    filterBy: {
-      specificationId,
-      jobTypes: [JobType.AssignTemplateCalculationsJob],
-    },
-    monitorMode: MonitorMode.SignalR,
-    monitorFallback: MonitorFallback.Polling,
-    onError: (err) =>
-      addError({ error: err, description: "Error while checking for background jobs" }),
-  });
-};
-
-useEffect(() => {
-  monitorAssignTemplateCalculationsJob();
-}, [specificationId]);
-
   const monitorApproveAllCalculationsJob = async (jobId: string) => {
     if (!jobId?.length) throw Error("Missing job id for monitoring approve calculations job");
     
@@ -233,6 +195,19 @@ useEffect(() => {
       },
       onError: (e) =>
         addError({ error: e, description: "Error while checking for approve all calculation job" }),
+    });
+  };
+
+  const monitorAssignTemplateCalculationsJob = async () => {
+    console.log("Adding sub for assigning calcs");
+    await addSub({
+      filterBy: {
+        specificationId: specificationId,
+        jobTypes: [JobType.AssignTemplateCalculationsJob],
+      },
+      monitorMode: MonitorMode.SignalR,
+      monitorFallback: MonitorFallback.Polling,
+      onError: (err) => addError({ error: err, description: "Error while checking for background jobs" }),
     });
   };
 
@@ -293,6 +268,5 @@ useEffect(() => {
     monitorConverterWizardJob,
     monitorRefreshFundingJob,
     monitorAssignTemplateCalculationsJob,
-    isSpinnerActive,
   };
 };
