@@ -45,6 +45,7 @@ export function CreateAdditionalCalculation({
   const { specification, isLoadingSpecification } = useSpecificationSummary(specificationId, (err) =>
     addError({ error: err, description: "Error while loading specification" })
   );
+  var fundingStreamId = specification?.fundingStreams[0].id;
   const [additionalCalculationName, setAdditionalCalculationName] = useState<string>("");
   const [additionalCalculationType, setAdditionalCalculationType] = useState<ValueType>(ValueType.Percentage);
   const [calculationState, setCalculationState] = useState<CalculationSourceCodeState | undefined>();
@@ -93,6 +94,7 @@ export function CreateAdditionalCalculation({
         calculationName: additionalCalculationName,
         calculationType: additionalCalculationType,
         sourceCode: calculationState.sourceCode,
+        fundingStreamId : fundingStreamId
       };
 
       createAdditionalCalculationService(createAdditionalCalculationViewModel, specificationId)

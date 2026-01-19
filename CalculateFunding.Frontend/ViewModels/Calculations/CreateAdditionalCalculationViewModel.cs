@@ -14,5 +14,8 @@ namespace CalculateFunding.Frontend.ViewModels.Calculations
 
 		[Required(ErrorMessage = "Calculation type is required")]
 		public CalculationValueType CalculationType { get; set; }
-	}
+
+        [Required]
+        public string FundingStreamId { get; set; }
+    }
 }
