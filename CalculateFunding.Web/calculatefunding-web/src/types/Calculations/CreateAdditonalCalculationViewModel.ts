@@ -5,6 +5,7 @@ export interface CreateAdditionalCalculationViewModel {
   sourceCode: string;
   calculationName: string;
   calculationType: ValueType;
+  fundingStreamId: string | undefined;
 }
 
 export interface UpdateCalculationViewModel {
