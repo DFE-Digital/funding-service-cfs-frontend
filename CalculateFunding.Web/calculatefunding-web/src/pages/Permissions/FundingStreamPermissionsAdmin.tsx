@@ -1,4 +1,4 @@
-﻿import React, { useMemo, useState } from "react";
+﻿import React, { useMemo, useRef, useState } from "react";
 import { useSelector } from "react-redux";
 
 import { ConfirmationPanel } from "../../components/ConfirmationPanel";
@@ -14,9 +14,10 @@ import { FundingStreamPermissions } from "../../types/FundingStreamPermissions";
 import { ReportOnUsersWithFundingStreamPermissionsModel } from "../../types/ReportOnUsersWithFundingStreamPermissionsModel";
 import { Section } from "../../types/Sections";
 import { FundingStream } from "../../types/viewFundingTypes";
+import { BackLink } from "components/BackLink";
 
 export function FundingStreamPermissionsAdmin() {
-  const pageTitle = (document.title = "Funding stream permissions");
+  const pageTitle = (document.title = "Download all user permissions for a funding stream");
   const permissions: FundingStreamPermissions[] = useSelector(
     (state: IStoreState) => state.userState.fundingStreamPermissions
   );
@@ -57,6 +58,16 @@ export function FundingStreamPermissionsAdmin() {
         setLoading(true);
         const response = await userService.getReportOnUsersByFundingStream(selectedFundingStream);
         setReport(response.data);
+              
+        // Automatically download the CSV
+        if (response.data?.url) {
+          const link = document.createElement("a");   
+          link.href = response.data.url;             
+          link.download = `report-${selectedFundingStream}.csv`; 
+          document.body.appendChild(link);          
+          link.click();                               // Trigger download
+          document.body.removeChild(link);          
+        }
       } catch (e: any) {
         addError({ error: e, description: "Unexpected server error" });
       }
@@ -67,11 +78,31 @@ export function FundingStreamPermissionsAdmin() {
   return (
     <Main location={Section.Home}>
       <MultipleErrorSummary errors={errors} />
-
+      <div className="govuk-grid-row">
+        <div className="govuk-grid-column-full">
+          <BackLink />
+        </div>
+      </div>
+        {!loading && report?.url && (
+          <div className="govuk-notification-banner govuk-notification-banner--success" role="alert"
+            aria-labelledby="govuk-notification-banner-title"
+            data-module="govuk-notification-banner">
+            <div className="govuk-notification-banner__header">
+              <h2 className="govuk-notification-banner__title" id="govuk-notification-banner-title">
+                Success
+              </h2>
+            </div>  
+            <div className="govuk-notification-banner__content">
+              <h2 className="govuk-heading-m">
+                Download successful: {selectedFundingStream}
+              </h2>             
+            </div>
+          </div>
+        )}
       <Title
         title={pageTitle}
-        description="Download all user permissions for a funding stream"
-        includeBackLink={true}
+        description="Start typing to select a funding stream you administer and download its user permissions as a CSV file"
+        includeBackLink={false}
       />
       {permissions && fundingStreams && fundingStreams.length === 0 && (
         <WarningText text="You don't have any admin permissions" className="govuk-!-margin-top-4" />
@@ -87,9 +118,6 @@ export function FundingStreamPermissionsAdmin() {
             data-validate="permissions"
           >
             <div className="govuk-form-group">
-              <label className="govuk-label" htmlFor="fundingStream">
-                Select funding stream to download
-              </label>
               <select id="fundingStream" onChange={onSelect} name="fundingStream" className="govuk-select">
                 <option> </option>
                 {fundingStreams
@@ -101,26 +129,16 @@ export function FundingStreamPermissionsAdmin() {
                   ))}
               </select>
             </div>
-
             <button
               type="submit"
-              disabled={loading || !!report}
               className="govuk-button govuk-!-margin-right-1"
             >
-              Download
+              Download CSV file
             </button>
-
             {loading && (
               <LoadingFieldStatus
                 title={"Generating report of users with permissions against this funding stream"}
               />
-            )}
-            {!loading && report?.url && (
-              <ConfirmationPanel title="Report generated successfully">
-                <a href={report.url} className="govuk-panel__link" target="_self">
-                  Download report
-                </a>
-              </ConfirmationPanel>
             )}
           </form>
         </div>

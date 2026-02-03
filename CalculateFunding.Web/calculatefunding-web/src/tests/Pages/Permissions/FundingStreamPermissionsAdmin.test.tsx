@@ -38,19 +38,19 @@ describe("<FundingStreamPermissionsAdmin />", () => {
       const title = await screen.findByTestId("page-title");
       expect(title).toBeInTheDocument();
       expect(
-        await within(title).findByRole("heading", { name: /Funding stream permissions/ })
+        await within(title).findByRole("heading", { name: /Download all user permissions for a funding stream/ })
       ).toBeInTheDocument();
       expect(
-        await within(title).findByText(/Download all user permissions for a funding stream/)
+        await within(title).findByText(/Start typing to select a funding stream you administer and download its user permissions as a CSV file/)
       ).toBeInTheDocument();
     });
 
     describe("when I select a funding stream", () => {
       beforeEach(async () => {
-        const combobox = screen.getByRole("combobox", { name: /Select funding stream to download/i });
+        const combobox = screen.getByRole("combobox");
         userEvent.selectOptions(combobox, mockFundingStream.name);
 
-        const button = screen.getByRole("button", { name: /Download/ });
+        const button = screen.getByRole("button", { name: /Download CSV file/ });
         expect(button).toBeEnabled();
 
         await waitFor(() => userEvent.click(button));

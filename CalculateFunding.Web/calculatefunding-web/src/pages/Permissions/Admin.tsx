@@ -9,6 +9,8 @@ import { useErrors } from "../../hooks/useErrors";
 import { IStoreState } from "../../reducers/rootReducer";
 import { FundingStreamPermissions } from "../../types/FundingStreamPermissions";
 import { Section } from "../../types/Sections";
+import { Title } from "components/Title";
+import { BackLink } from "components/BackLink";
 
 enum AdminSelection {
   None = "None",
@@ -62,6 +64,11 @@ export function Admin() {
 
   return (
     <Main location={Section.Home}>
+      <div className="govuk-grid-row govuk-!-margin-bottom-7">
+        <div className="govuk-grid-column-full">
+          <BackLink />
+        </div>
+      </div>
       <MultipleErrorSummary errors={errors} />
 
       {permissions && fundingStreams && fundingStreams.length === 0 && (
@@ -76,11 +83,11 @@ export function Admin() {
         >
           <fieldset className="govuk-fieldset" aria-describedby="view-permissions-heading">
             <div className="govuk-form-group">
-              <legend className="govuk-fieldset__legend govuk-fieldset__legend--l">
-                <h1 id="view-permissions-heading" className="govuk-fieldset__heading">
-                  Would you like to view user permissions for
-                </h1>
-              </legend>
+              <Title
+                title={"Manage user permissions"}
+                description="View and change a user’s permissions or download all user permissions for a funding stream you administer."
+                includeBackLink={false}
+              />
               <div className="govuk-radios">
                 <div className="govuk-radios__item">
                   <input
@@ -93,13 +100,9 @@ export function Admin() {
                     aria-describedby="individual-user-hint"
                   />
                   <label className="govuk-label govuk-radios__label" htmlFor="individual-user">
-                    An individual user
+                    View and change a user’s permissions
                   </label>
-                  <div id="individual-user-hint" className="govuk-hint govuk-radios__hint">
-                    Assign and view permissions for users of Calculate funding service.
-                  </div>
                 </div>
-                <div className="govuk-radios__divider">or</div>
                 <div className="govuk-radios__item">
                   <input
                     className="govuk-radios__input"
@@ -111,11 +114,8 @@ export function Admin() {
                     aria-describedby="funding-stream-hint"
                   />
                   <label className="govuk-label govuk-radios__label" htmlFor="funding-stream">
-                    A funding stream
+                    Download all user permissions for a funding stream as a CSV file
                   </label>
-                  <div id="funding-stream-hint" className="govuk-hint govuk-radios__hint">
-                    View all users permissions for a funding stream in CSV format.
-                  </div>
                 </div>
               </div>
             </div>

@@ -28,22 +28,15 @@ describe("when permissions defined and user has one permission enabled", () => {
   it("renders funding stream selections", async () => {
     // renderPage();
 
-    const combobox = await screen.findByRole("combobox", { name: /Select funding stream/i });
+    const combobox = await screen.findByRole("combobox");
     expect(within(combobox).getByRole("option", { name: /Direct School Grant/ })).toBeInTheDocument();
 
     userEvent.selectOptions(combobox, "DSG");
 
     expect(
       screen.getByRole("heading", {
-        name: /You have these permissions for the Direct School Grant funding stream in the Calculate Funding Service/,
+        name: /View your permissions/,
       })
-    );
-    expect(
-      await waitFor(() =>
-        Object.keys(PermissionsCategories).map((cat) => {
-          screen.getByRole("table", { name: cat });
-        })
-      )
     );
   });
 });

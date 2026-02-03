@@ -6,11 +6,21 @@ import { TextLink } from "../components/TextLink";
 import { Title } from "../components/Title";
 import { FeatureFlagsState } from "../states/FeatureFlagsState";
 import { Section } from "../types/Sections";
+import { Permission, PermissionsCategories } from "../types/Permission";
+import { FundingStreamPermissions } from "../types/FundingStreamPermissions";
+import { useSelector } from "react-redux";
+import { IStoreState } from "reducers/rootReducer";
 
 export function Home(props: { featureFlags: FeatureFlagsState }) {
   useEffect(() => {
     document.title = "Calculate funding";
   }, []);
+
+  const permissions: FundingStreamPermissions[] = useSelector(
+      (state: IStoreState) => state.userState.fundingStreamPermissions
+    );
+  const canAdminister = permissions && permissions.some((fs) => fs.canAdministerFundingStream);
+
 
   return (
     <Main location={Section.Home}>
@@ -71,6 +81,26 @@ export function Home(props: { featureFlags: FeatureFlagsState }) {
                   <p className="govuk-body">View and create funding templates.</p>
                 </div>
               )}
+              {!canAdminister && (
+              <div className="govuk-grid-column-one-third">
+                <div className="govuk-heading-m">
+                  <TextLink to="/Permissions/ViewMyPermissions">Permissions</TextLink>
+                </div>
+                <p className="govuk-body">
+                  View and manage your permissions for a funding stream.
+                </p>
+              </div>
+            )}
+            {canAdminister && (
+              <div className="govuk-grid-column-one-third">
+                <div className="govuk-heading-m">
+                  <TextLink to="/Permissions/AdminHome">Permissions</TextLink>
+                </div>
+                <p className="govuk-body">
+                  View your permissions or manage user permissions for a funding stream you administer.
+                </p>
+              </div>
+            )}
             </div>
           </section>
         </div>

@@ -105,9 +105,9 @@ describe("<EditCalculation> tests ", () => {
       expect(
         within(permissionsWarning).getByText(/You do not have permissions to perform the following actions:/)
       ).toBeInTheDocument();
-      expect(within(permissionsWarning).getByText(/Can approve calculations/)).toBeInTheDocument();
-      expect(within(permissionsWarning).getByText(/Can edit calculations/)).toBeInTheDocument();
-      expect(within(permissionsWarning).getByText(/Can approve any calculations/)).toBeInTheDocument();
+      expect(within(permissionsWarning).getByText(/Approve all calculations at once/)).toBeInTheDocument();
+      expect(within(permissionsWarning).getByText(/Edit calculations within a specification for the funding stream/)).toBeInTheDocument();
+      expect(within(permissionsWarning).getByText(/Approve any calculations at once/)).toBeInTheDocument();
 
       expect(screen.getByText(testData.specData.name)).toBeInTheDocument();
     });

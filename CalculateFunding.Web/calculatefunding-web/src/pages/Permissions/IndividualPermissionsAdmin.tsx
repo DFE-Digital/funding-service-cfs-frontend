@@ -30,7 +30,7 @@ import { UserSearchResult, UserSearchResultItem } from "../../types/Users/UserSe
 import { FundingStream } from "../../types/viewFundingTypes";
 
 export function IndividualPermissionsAdmin(): JSX.Element {
-  const pageTitle = (document.title = "Set and view user permissions");
+  const pageTitle = (document.title = "View or change a user’s permissions");
   const myPermissions: FundingStreamPermissions[] = useSelector(
     (state: IStoreState) => state.userState.fundingStreamPermissions
   );
@@ -48,6 +48,7 @@ export function IndividualPermissionsAdmin(): JSX.Element {
         ),
     [myPermissions]
   );
+
   const { errors, addError, clearErrorMessages } = useErrors();
   const { data: usersSearchResult } = useQuery<UserSearchResult, AxiosError>(
     "users",
@@ -86,7 +87,6 @@ export function IndividualPermissionsAdmin(): JSX.Element {
     useState<FundingStreamPermissions>();
   const [originalPermissions, setOriginalPermissions] = useState<Permission[]>();
   const [editedPermissions, setEditedPermissions] = useState<Permission[]>();
-  const history = useHistory();
   const parentPermissions: string[] = [Permission.CanReleaseFunding.toString()];
   const childPermissions: string[] = [Permission.CanReleaseFundingForStatement.toString(), Permission.CanReleaseFundingForPaymentOrContract.toString()];
   const parentChildPermissions = [
@@ -151,7 +151,7 @@ export function IndividualPermissionsAdmin(): JSX.Element {
       setIsLoadingUserPermissions(false);
     }
   };
-
+  
   const onChangePermission = (e: React.ChangeEvent<HTMLInputElement>) => {
     clearErrorMessages();
     setNotification(undefined);
@@ -239,6 +239,8 @@ export function IndividualPermissionsAdmin(): JSX.Element {
       selectedApplyPermission(userFundingStreamPermissions, permission, !enabledBefore);     
     }
   };
+
+ 
 
   const selectedApplyPermission = (userFundingStreamPermissions: FundingStreamPermissions, permission: Permission, checked: boolean) => {
     const updated = applyPermission(userFundingStreamPermissions, permission, checked);
@@ -343,10 +345,20 @@ export function IndividualPermissionsAdmin(): JSX.Element {
       setEditedPermissions(enabledPermissions);
       setOriginalPermissions(enabledPermissions);
       setNotification(
-        <>
-          Permissions updated for <span id="user">{user.name}</span> for {selectedFundingStream.name} funding
-          stream
-        </>
+      <div className="govuk-notification-banner govuk-notification-banner--success" role="alert"
+        aria-labelledby="govuk-notification-banner-title"
+        data-module="govuk-notification-banner">
+        <div className="govuk-notification-banner__header">
+          <h2 className="govuk-notification-banner__title" id="govuk-notification-banner-title">
+            Success
+          </h2>
+        </div>  
+        <div className="govuk-notification-banner__content">
+          <h2 className="govuk-heading-m">
+           You have saved {user.name}’s permissions for the {selectedFundingStream.name} funding stream
+          </h2>             
+        </div>
+      </div>
       );
     } catch (e: any) {
       addError({ error: e, description: "Error saving changes, try again" });
@@ -366,8 +378,11 @@ export function IndividualPermissionsAdmin(): JSX.Element {
     return (
       <div className="govuk-form-group">
         <label className="govuk-label" htmlFor="fundingStream">
-          Select funding stream
+          <h2>Select funding stream</h2>
         </label>
+        <div id="fundingStream" className="govuk-hint">
+          Start typing to select a funding stream you administer.
+        </div>
         <select
           id="fundingStream"
           onChange={props.callback}
@@ -394,11 +409,21 @@ export function IndividualPermissionsAdmin(): JSX.Element {
   }) => {
     const permissionTitle = props.permission.toString();
     const slug = convertToSlug(permissionTitle);
-    const permissionDescription = getPermissionDescription(props.permission);   
+    const words = permissionTitle.split(" ");
+
+    let boldCount = 1;
+
+    switch (props.permission) {
+      case Permission.CanUploadDataSourceFiles:
+        boldCount = 3;
+        break;
+    }
+
+    const boldWords = words.slice(0, boldCount).join(" ");
+    const restWords = words.slice(boldCount).join(" ");
       return (
         <div className="govuk-checkboxes govuk-checkboxes--small">
-          <div className={`${childPermissions.includes(permissionTitle)
-              ? "govuk-checkboxes__item ml-35" : "govuk-checkboxes__item"}`}>
+          <div className={"govuk-checkboxes__item"}>
             <input
               className="govuk-checkboxes__input"
               id={slug}
@@ -411,11 +436,8 @@ export function IndividualPermissionsAdmin(): JSX.Element {
               aria-describedby={`permissions-hint-${slug}`}
             />
             <label className="govuk-label govuk-checkboxes__label" htmlFor={`permissions-hint-${slug}`}>
-              {permissionTitle}
+                <strong>{boldWords}</strong> {restWords}
             </label>
-            <div id={`permissions-hint-${slug}`} className="govuk-hint govuk-checkboxes__hint">
-              {permissionDescription}
-            </div>
           </div>
         </div>
       );
@@ -428,7 +450,6 @@ export function IndividualPermissionsAdmin(): JSX.Element {
       {!selectedUserFundingStreamPermissions && (
         <Title
           title={pageTitle}
-          description="Assign and view permissions for users of Calculate funding service"
           includeBackLink={true}
         />
       )}
@@ -440,7 +461,7 @@ export function IndividualPermissionsAdmin(): JSX.Element {
         </div>
       )}
 
-      {notification && <NotificationBanner title="Success">{notification}</NotificationBanner>}
+      {notification && <>{notification}</>}
 
       {fundingStreamsForAdmin?.length === 0 && (
         <WarningText text="You don't have any admin permissions" className="govuk-!-margin-top-4" />
@@ -451,9 +472,12 @@ export function IndividualPermissionsAdmin(): JSX.Element {
             <form id="criteria-form" onSubmit={onSubmitCriteria}>
               <fieldset className="govuk-fieldset">
                 <div className="govuk-form-group">
-                  <label className="govuk-label" id="user-permissions" htmlFor="user-select">
-                    Find the user for whom you wish to view, assign, or change permissions
+                  <label className="govuk-label " id="user-permissions" htmlFor="user-select">
+                    <h2>Select a user</h2>
                   </label>
+                  <div id="user-select" className="govuk-hint">
+                    Start typing to select from a list of current CFS users.
+                  </div>
                   <div id="user-select" className="autocomplete-wrapper">
                     {users ? (
                       <AutoComplete suggestions={users} callback={onUserSelected} />
@@ -462,34 +486,28 @@ export function IndividualPermissionsAdmin(): JSX.Element {
                     )}
                   </div>
                 </div>
-                {user && (
+                
                   <FundingStreamSelection
                     selectedFundingStream={selectedFundingStream}
                     fundingStreams={fundingStreamsForAdmin}
                     callback={onFundingStreamSelect}
                   />
-                )}
+                
                 <button type="submit" className="govuk-button govuk-!-margin-right-1">
                   {isLoadingUserPermissions ? (
                     <>
                       <span className="loader loader-small" role="alert" aria-live="assertive" /> Loading...
                     </>
                   ) : (
-                    "Continue"
+                    "Go to permissions"
                   )}
                 </button>
-                <a
-                  className="govuk-button govuk-button--secondary"
-                  data-module="govuk-button"
-                  onClick={history.goBack}
-                >
-                  Cancel
-                </a>
               </fieldset>
             </form>
           </div>
         </section>
       )}
+      {/* this is needs a new page */}
       {selectedUserFundingStreamPermissions && (
         <section>
           <div className="govuk-grid-row govuk-!-margin-top-5">
@@ -497,12 +515,9 @@ export function IndividualPermissionsAdmin(): JSX.Element {
               <div className="govuk-form-group">
                 <fieldset className="govuk-fieldset" aria-describedby="funding-stream-permissions-hint">
                   <legend className="govuk-fieldset__legend govuk-fieldset__legend--l">
-                    <h1 className="govuk-fieldset__heading">Set and view user permissions</h1>
+                    <h1 className="govuk-fieldset__heading">{user?.name} - {selectedFundingStream?.name} funding
+                    stream</h1>
                   </legend>
-                  <div id="funding-stream-permissions-hint" className="govuk-hint govuk-!-margin-bottom-7">
-                    Assign and view permissions for {user?.name} for {selectedFundingStream?.name} funding
-                    stream.
-                  </div>
                   {Object.keys(PermissionsCategories).map((categoryName, idx) => (
                     <div key={idx} className="govuk-form-group">
                       <fieldset
@@ -542,27 +557,14 @@ export function IndividualPermissionsAdmin(): JSX.Element {
                     <span className="loader loader-small" role="alert" aria-live="assertive" /> Saving...
                   </>
                 ) : (
-                  "Apply permissions"
+                  "Save permissions"
                 )}
-              </button>
-              <button
-                onClick={(e) => onCancelEdit(e as React.MouseEvent<HTMLButtonElement>)}
-                className="govuk-button govuk-button--secondary govuk-!-margin-right-1"
-              >
-                Back
               </button>
               <button
                 onClick={onRemoveUserPermissions}
-                disabled={isSaving || isRemoving || originalPermissions?.length === 0}
-                className="govuk-button govuk-button--warning govuk-!-margin-right-1"
+                className="govuk-button govuk-button--secondary govuk-!-margin-right-1"
               >
-                {isRemoving ? (
-                  <>
-                    <span className="loader loader-small" role="alert" aria-live="assertive" /> Removing...
-                  </>
-                ) : (
-                  "Remove user permissions"
-                )}
+                Clear
               </button>
             </div>
           </div>

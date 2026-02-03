@@ -41,7 +41,7 @@ describe("<EditSpecification /> permissions tests", () => {
       expect(
         within(permissionsWarning).getByText(/You do not have permissions to perform the following action/)
       ).toBeInTheDocument();
-      expect(within(permissionsWarning).getByText(/Can edit specifications/)).toBeInTheDocument();
+      expect(within(permissionsWarning).getByText(/Edit a specification for the funding stream/)).toBeInTheDocument();
     });
   });
 });

@@ -1,4 +1,5 @@
-﻿import { Permission } from "../types/Permission";
+﻿// file no longer used will be deleted soon
+import { Permission } from "../types/Permission";
 
 export function convertToPermissions(permissions: string[]): Permission[] {
   return permissions.map((p) => (<any>Permission)[p]);
@@ -24,8 +25,6 @@ export function getPermissionDescription(permission: Permission): string {
       return "Can refresh the funding allocation values for a specification for the funding stream that has been chosen for funding";
     case Permission.CanApproveFunding:
       return "Can approve a funding allocation values for a specification for the funding stream that has been chosen for funding";
-    case Permission.CanReleaseFunding:
-      return "Can release funding allocation values to downstream services for a specification for the funding stream that has been chosen for funding";
     case Permission.CanReleaseFundingForStatement:
       return "Can release funding allocation values to the service that manages statements for providers";
     case Permission.CanReleaseFundingForPaymentOrContract:
