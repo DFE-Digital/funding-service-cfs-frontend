@@ -32,21 +32,21 @@ describe("<Admin />", () => {
 
     it("renders heading", async () => {
       expect(
-        await screen.findByRole("heading", { name: /Would you like to view user permissions for/ })
+        await screen.findByRole("heading", { name: /Manage user permissions/ })
       ).toBeInTheDocument();
     });
 
     it("renders by individual user option", async () => {
-      expect(await screen.findByRole("radio", { name: /An individual user/ })).toBeInTheDocument();
+      expect(await screen.findByRole("radio", { name: /View and change a user’s permissions/ })).toBeInTheDocument();
     });
 
     it("renders by funding stream option", async () => {
-      expect(await screen.findByRole("radio", { name: /A funding stream/ })).toBeInTheDocument();
+      expect(await screen.findByRole("radio", { name: /Download all user permissions for a funding stream as a CSV file/ })).toBeInTheDocument();
     });
 
     describe("when I select to administer an individual user", () => {
       beforeEach(async () => {
-        const option = screen.getByRole("radio", { name: /An individual user/ });
+        const option = screen.getByRole("radio", { name: /View and change a user’s permissions/ });
         userEvent.click(option);
 
         const button = screen.getByRole("button", { name: /Continue/ });
@@ -62,7 +62,7 @@ describe("<Admin />", () => {
 
     describe("when I select to administer a funding stream", () => {
       beforeEach(async () => {
-        const option = screen.getByRole("radio", { name: /A funding stream/ });
+        const option = screen.getByRole("radio", { name: /Download all user permissions for a funding stream as a CSV file/ });
         userEvent.click(option);
 
         const button = screen.getByRole("button", { name: /Continue/ });

@@ -1,83 +1,37 @@
 ﻿import React, { useState } from "react";
 import { useSelector } from "react-redux";
-
 import { Main } from "../../components/Main";
 import { MultipleErrorSummary } from "../../components/MultipleErrorSummary";
 import { Title } from "../../components/Title";
 import { WarningText } from "../../components/WarningText";
-import { getPermissionDescription } from "../../helpers/permissionsHelper";
-import { useFundingStreamPermissions } from "../../hooks/Permissions/useFundingStreamPermissions";
 import { useErrors } from "../../hooks/useErrors";
 import { IStoreState } from "../../reducers/rootReducer";
-import { getAdminUsersForFundingStream } from "../../services/userService";
 import { FundingStreamPermissions } from "../../types/FundingStreamPermissions";
-import { Permission, PermissionsCategories } from "../../types/Permission";
 import { Section } from "../../types/Sections";
+import { useHistory } from "react-router-dom";
 
 export function MyPermissions(): JSX.Element {
   const permissions: FundingStreamPermissions[] = useSelector(
     (state: IStoreState) => state.userState.fundingStreamPermissions
   );
-  const pageTitle = (document.title = "My user permissions");
-  const [currentFundingStream, setCurrentFundingStreamId] = useState<FundingStreamPermissions>();
-  const [adminUsers, setAdminUsers] = useState<string[] | undefined>(undefined);
-  const permitted: Permission[] = useFundingStreamPermissions(currentFundingStream);
+  const pageTitle = (document.title = "View your permissions");
   const { errors, addError } = useErrors();
-  const childPermissions: string[] = [Permission.CanReleaseFundingForStatement.toString(), Permission.CanReleaseFundingForPaymentOrContract.toString()];
+  const [selectedFundingStreamId, setSelectedFundingStreamId] = useState<string | undefined>();
+  const history = useHistory();
 
   function onFundingStreamChange(e: React.ChangeEvent<HTMLSelectElement>) {
-    const fundingStreamId = e.target.value;
-    loadFundingStreamAdmins(fundingStreamId);
-    setCurrentFundingStreamId(permissions.find((p) => p.fundingStreamId === fundingStreamId));
-  }
+  setSelectedFundingStreamId(e.target.value);
+}
 
-  function loadFundingStreamAdmins(fundingStreamId: string) {
-    getAdminUsersForFundingStream(fundingStreamId)
-      .then((result) =>
-        setAdminUsers(
-          result.data ? result.data.map((u) => u.username.trim()).filter((u) => u !== "") : undefined
-        )
-      )
-      .catch(() =>
-        addError({
-          error: `Unable to retrieve users for funding stream ${fundingStreamId}`,
-        })
-      );
-  }
-
-  const RequestExtraPermission = () => {
-    return (
-      <div className="govuk-grid-row govuk-!-margin-top-9">
-        <div className="govuk-grid-column-full">
-          <div className="form-group">
-            <h2 className="govuk-heading-l">Requesting Permissions</h2>
-            <p className="govuk-body">
-              An administrator for your funding stream can provide you with permissions. Contact a system
-              administrator if there are none listed.
-            </p>
-            {adminUsers && (
-              <>
-                <p className="govuk-body">
-                  Administrators for the {currentFundingStream?.fundingStreamName} funding stream are:
-                </p>
-                <ul className="govuk-list govuk-list--bullet">
-                  {adminUsers.map((user, index) => (
-                    <li key={index}>{user}</li>
-                  ))}
-                </ul>
-              </>
-            )}
-          </div>
-        </div>
-      </div>
-    );
-  };
-
+function goToPermissionsPage() {
+  if (!selectedFundingStreamId) return;
+  history.push(`/permissions/MyPermissions/${selectedFundingStreamId}/admin`);
+}
   return (
     <Main location={Section.Permissions}>
       <Title
         title={pageTitle}
-        description="View my user permissions for a funding stream"
+        description="Start typing to select a funding stream and view your approval, editing and release permissions."
         includeBackLink={true}
       />
 
@@ -93,22 +47,19 @@ export function MyPermissions(): JSX.Element {
         <section className="govuk-grid-row govuk-!-margin-top-2">
           <div className="govuk-grid-column-two-thirds">
             <div className="govuk-form-group">
-              <label id="funding-stream-hint" className="govuk-label" htmlFor="funding-stream">
-                Select funding stream
-              </label>
               <select
                 id="funding-stream"
                 name="funding-stream"
                 className="govuk-select"
+                value={selectedFundingStreamId ?? ""}
                 onChange={onFundingStreamChange}
                 aria-describedby="funding-stream-hint"
-                aria-label="select funding stream"
               >
-                <option></option>
+                <option value=""></option>
                 {permissions
                   .sort((a, b) =>
-                    (a.fundingStreamName ? a.fundingStreamName : a.fundingStreamId).localeCompare(
-                      b.fundingStreamName ? b.fundingStreamName : b.fundingStreamId
+                    (a.fundingStreamName ?? a.fundingStreamId).localeCompare(
+                      b.fundingStreamName ?? b.fundingStreamId
                     )
                   )
                   .map((p) => (
@@ -118,84 +69,20 @@ export function MyPermissions(): JSX.Element {
                   ))}
               </select>
             </div>
-          </div>
-        </section>
-      )}
-      {currentFundingStream && (
-        <section id="permissions" className="">
-          <div className="govuk-grid-row">
-            <div className="govuk-grid-column-full">
-              <h2 className="govuk-heading-s govuk-!-margin-top-5">
-                You have these permissions for the {currentFundingStream.fundingStreamName} funding stream in
-                the Calculate Funding Service
-              </h2>
-              {Object.keys(PermissionsCategories).map((cat, idx) => (
-                <PermissionCategoryContainer
-                  key={idx}
-                  categoryName={cat}
-                  categoryPermissions={PermissionsCategories[cat]}
-                  enabledPermissions={permitted}
-                  childPermissions = {childPermissions}
-                />
-              ))}
-            </div>
-          </div>
-        </section>
-      )}
+            
+             <button
+                type="button"
+                className="govuk-button govuk-!-margin-right-1"
+                onClick={goToPermissionsPage}
+              >
+                Continue
+              </button>
 
-      <RequestExtraPermission />
+          </div>
+        </section>
+      )}
     </Main>
   );
 }
 
-const PermissionCategoryContainer = ({
-  categoryName,
-  categoryPermissions,
-  enabledPermissions,
-  childPermissions
-}: {
-  categoryName: string;
-  categoryPermissions: Permission[];
-  enabledPermissions: Permission[];  
-  childPermissions: string[]
-}) => {
-  return (
-    <table className="govuk-table govuk-!-margin-top-5">
-      <caption className="govuk-table__caption">
-        <h2>{categoryName}</h2>
-      </caption>
-      <thead className="govuk-table__head">
-        <tr className="govuk-table__row">
-          <th scope="col" className="govuk-table__header ">
-            Permission
-          </th>
-          <th scope="col" className={`${categoryName === "Funding permissions" ? "govuk-table__header w-15" : "govuk-table__header"}`}>
-            My permissions
-          </th>
-          <th scope="col" className="govuk-table__header govuk-!-width-one-half">
-            Permission description
-          </th>
-        </tr>
-      </thead>
-      <tbody className="govuk-table__body">
-        {categoryPermissions.map((p, index) => (
-          <tr key={index} className="govuk-table__row">
-            <th scope="row" className={`${childPermissions.includes(p.toString()) ? "govuk-table__header pl-30" : "govuk-table__header" }`}>
-              {p}
-            </th>
-            {enabledPermissions.includes(p) ? (
-              <td className="govuk-table__cell">
-                <span className="govuk-visually-hidden">Yes</span>&#x2714;
-              </td>
-            ) : (
-              <td className="govuk-table__cell permissionsIcon">
-                <span className="govuk-visually-hidden">No</span>
-              </td>
-            )}
-            <td className="govuk-table__cell">{getPermissionDescription(p)}</td>
-          </tr>
-        ))}
-      </tbody>
-    </table>
-  );
-};
+

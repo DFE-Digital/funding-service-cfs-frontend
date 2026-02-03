@@ -24,7 +24,7 @@ describe("when permissions defined and user has one permission enabled", () => {
   });
 
   it("renders funding stream selections", async () => {
-    const combobox = await screen.findByRole("combobox", { name: /Select funding stream/i });
+    const combobox = await screen.findByRole("combobox");
     expect(within(combobox).getByRole("option", { name: /Direct School Grant/ })).toBeInTheDocument();
 
     // Use act to wrap state-changing event
@@ -32,27 +32,18 @@ describe("when permissions defined and user has one permission enabled", () => {
       userEvent.selectOptions(combobox, "DSG");
     });
 
+    expect(
+        screen.getByRole("button", { name: /Continue/i })
+      ).toBeInTheDocument();
+
     // Wait for the heading to appear after the selection change
     await waitFor(() => {
       expect(
         screen.getByRole("heading", {
-          name: /You have these permissions for the Direct School Grant funding stream in the Calculate Funding Service/,
+          name: /View your permissions/,
         })
       ).toBeInTheDocument();
     });
-
-    // Now we locate the row and check the permissions
-    const rowHeader = screen.getByRole("rowheader", { name: /Can create specifications/ });
-    const row = rowHeader.closest("tr") as HTMLTableRowElement;
-    
-    // Ensure the correct cell for "Yes" is present
-    expect(within(row).getByRole("cell", { name: /Yes/ })).toBeInTheDocument();
-
-    const yesCells = screen.queryAllByRole("cell", { name: /Yes/ });
-    expect(yesCells).toHaveLength(1);  // Assert there is only one "Yes" cell
-
-    const noCells = screen.queryAllByRole("cell", { name: /No/ });
-    expect(noCells.length).toBeGreaterThanOrEqual(1); // There should be at least one "No" cell
   });
 });
 

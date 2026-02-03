@@ -24,18 +24,6 @@ describe("<MyPermissions/>", () => {
       MyPermissionsTests.useSelectorSpy.mockClear();
     });
 
-    it("admin username is rendered", async () => {
-      const combobox = screen.getByRole("combobox", { name: /Select funding stream/i });
-      expect(within(combobox).getByRole("option", { name: /Direct School Grant/ })).toBeInTheDocument();
-
-      await act(async () => {
-        userEvent.selectOptions(combobox, "DSG");
-      });
-
-      await waitFor(() => {
-        expect(screen.getByText("Admin User")).toBeInTheDocument();
-      });
-    });
   });
 
   describe("given there is no admin user for the selected funding stream", () => {
@@ -100,7 +88,7 @@ describe("<MyPermissions/>", () => {
     });
 
     it("renders funding stream selections correctly", async () => {
-      const combobox = screen.getByRole("combobox", { name: /Select funding stream/i });
+      const combobox = screen.getByRole("combobox");
       expect(within(combobox).getByRole("option", { name: /Direct School Grant/ })).toBeInTheDocument();
 
       await act(async () => {
@@ -108,21 +96,16 @@ describe("<MyPermissions/>", () => {
       });
 
       await waitFor(() => {
-        Object.keys(PermissionsCategories).forEach((cat) => {
-          screen.getByRole("table", { name: cat });
-        });
+        expect(
+          screen.getByRole("button", { name: /Continue/i })
+        ).toBeInTheDocument();
       });
 
       expect(
         screen.getByRole("heading", {
-          name: /You have these permissions for the Direct School Grant funding stream in the Calculate Funding Service/,
+          name: /View your permissions/,
         })
       ).toBeInTheDocument();
-
-      const yesCells = screen.queryAllByRole("cell", { name: /Yes/ });
-      expect(yesCells).toHaveLength(0);
-      const noCells = screen.queryAllByRole("cell", { name: /No/ });
-      expect(noCells.length).toBeGreaterThanOrEqual(1);
     });
   });
 

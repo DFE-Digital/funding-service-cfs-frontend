@@ -14,7 +14,6 @@ export const SubHeader = React.memo(function () {
         </span>
       </p>
       </div>
-      <AdminNav />
     </div>
   );
 });

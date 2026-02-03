@@ -70,6 +70,8 @@ import { Admin } from "./pages/Permissions/Admin";
 import { FundingStreamPermissionsAdmin } from "./pages/Permissions/FundingStreamPermissionsAdmin";
 import { IndividualPermissionsAdmin } from "./pages/Permissions/IndividualPermissionsAdmin";
 import { MyPermissions } from "./pages/Permissions/MyPermissions";
+import { AdminHome } from "./pages/Permissions/AdminHome";
+import { FundingStreamPermissionsPage } from "./pages/Permissions/FundingStreamPermissionsPage";
 import { CreateSpecification } from "./pages/Specifications/CreateSpecification";
 import { EditSpecification } from "./pages/Specifications/EditSpecification";
 import { EditVariationPoints } from "./pages/Specifications/EditVariationPoints";
@@ -284,7 +286,12 @@ const App: React.FunctionComponent = () => {
 
 const permissionsRoutes = (
   <Route path="/Permissions">
-    <Route path="/Permissions/MyPermissions" component={MyPermissions} />
+    <Route path="/Permissions/ViewMyPermissions" component={MyPermissions} />
+    <Route path="/Permissions/AdminHome" component={AdminHome} />
+     <Route
+          path="/permissions/MyPermissions/:fundingStreamId/admin"
+          component={FundingStreamPermissionsPage}
+        />
     <Route path="/Permissions/Admin" component={Admin} />
     <Route path="/Permissions/Individual" component={IndividualPermissionsAdmin} />
     <Route path="/Permissions/FundingStream" component={FundingStreamPermissionsAdmin} />

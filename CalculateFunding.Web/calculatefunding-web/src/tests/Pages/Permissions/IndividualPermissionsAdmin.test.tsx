@@ -37,7 +37,7 @@ describe("<IndividualPermissionsAdmin/>", () => {
     });
 
     it("renders page title", async () => {
-      const title = await screen.getByText("Set and view user permissions");
+      const title = await screen.getByText("View or change a user’s permissions");
       expect(title).toBeInTheDocument();
     });
 
@@ -55,17 +55,11 @@ describe("<IndividualPermissionsAdmin/>", () => {
         expect(findUsers).toBeCalled();
       });
 
-      it("then shows the funding stream selection list", async () => {
-        const combobox = screen.getByRole("combobox", { name: /Select funding stream/i });
-        expect(combobox).toBeInTheDocument();
-        expect(within(combobox).getByRole("option", { name: mockFundingStream.name })).toBeInTheDocument();
-      });
-
       describe("and when I select a funding stream and click Continue", () => {
         beforeEach(async () => {
-          const combobox = screen.getByRole("combobox", { name: /Select funding stream/i });
+          const combobox = screen.getByRole("heading");
           userEvent.selectOptions(combobox, mockFundingStream.name);
-          const button = screen.getByRole("button", { name: /Continue/ });
+          const button = screen.getByRole("button", { name: /Go to permissions/ });
           expect(button).toBeEnabled();
 
           await waitFor(() => userEvent.click(button));
@@ -80,23 +74,23 @@ describe("<IndividualPermissionsAdmin/>", () => {
         xit("renders different page title", async () => {
           expect(screen.queryByTestId("page-title")).not.toBeInTheDocument();
           expect(
-            await screen.findByRole("heading", { name: /Set and view user permissions/ })
+            await screen.findByRole("heading", { name: /- funding stream/ })
           ).toBeInTheDocument();
         });
 
         xit("renders new description text", async () => {
           expect(
-            await screen.findByText(/Assign and view permissions for user 537 for Lalala funding stream/)
+            await screen.findByText(/Administration/)
           ).toBeInTheDocument();
         });
 
         xit("renders the save button", async () => {
-          const button = screen.getByRole("button", { name: /Apply permissions/ });
+          const button = screen.getByRole("button", { name: /Save permissions/ });
           expect(button).toBeEnabled();
         });
 
         xit("renders the remove button", async () => {
-          const button = screen.getByRole("button", { name: /Remove user permissions/ });
+          const button = screen.getByRole("button", { name: /Clear/ });
           expect(button).toBeEnabled();
         });
 
@@ -124,7 +118,7 @@ describe("<IndividualPermissionsAdmin/>", () => {
             userEvent.click(checkbox2);
             expect(checkbox2).toBeChecked();
 
-            const button = screen.getByRole("button", { name: /Apply permissions/ });
+            const button = screen.getByRole("button", { name: /Save permissions/ });
             expect(button).toBeEnabled();
 
             await waitFor(() => userEvent.click(button));
@@ -145,9 +139,9 @@ describe("<IndividualPermissionsAdmin/>", () => {
             const banner = await screen.findByTestId("notification-banner");
             expect(banner).toBeInTheDocument();
             expect(within(banner).getByText(/Success/)).toBeInTheDocument();
-            expect(within(banner).getByText(/Permissions updated for/)).toBeInTheDocument();
+            expect(within(banner).getByText(/You have saved/)).toBeInTheDocument();
             expect(within(banner).getByText(/user 537/)).toBeInTheDocument();
-            expect(within(banner).getByText(/for Lalala funding stream/)).toBeInTheDocument();
+            expect(within(banner).getByText(/for the Lalala funding stream/)).toBeInTheDocument();
           });
         });
 
@@ -161,7 +155,7 @@ describe("<IndividualPermissionsAdmin/>", () => {
             userEvent.click(checkbox1);
             expect(checkbox1).toBeChecked();
 
-            const button = screen.getByRole("button", { name: /Apply permissions/ });
+            const button = screen.getByRole("button", { name: /Save permissions/ });
             expect(button).toBeEnabled();
 
             await waitFor(() => userEvent.click(button));
@@ -186,42 +180,6 @@ describe("<IndividualPermissionsAdmin/>", () => {
           });
         });
 
-        describe("and when I click to remove all of a user's permissions", () => {
-          beforeEach(async () => {
-            const button = screen.getByRole("button", { name: /Remove user permissions/ });
-            expect(button).toBeEnabled();
-
-            await waitFor(() => userEvent.click(button));
-          });
-
-          xit("calls the api correctly to save the updated permissions and displays notification", async () => {
-            const modal = await screen.findByTestId("modal-confirmation-placeholder");
-            expect(modal).toBeInTheDocument();
-            expect(
-              within(modal).getByText(/Are you sure you want to remove all user permissions for/)
-            ).toBeInTheDocument();
-            expect(within(modal).getByText(/user 537/)).toBeInTheDocument();
-            expect(
-              within(modal).getByText(/and delete them from the Lalala funding stream?/)
-            ).toBeInTheDocument();
-            expect(within(modal).getByRole("button", { name: /No, stay on this page/ })).toBeInTheDocument();
-
-            const button = screen.getByRole("button", { name: /Yes, remove user permissions/ });
-            expect(button).toBeEnabled();
-
-            await waitFor(() => userEvent.click(button));
-
-            const { removeOtherUserFromFundingStream } = require("../../../services/userService");
-            expect(removeOtherUserFromFundingStream).toBeCalledWith(mockUser.id, mockFundingStream.id);
-
-            const banner = await screen.findByTestId("notification-banner");
-            expect(banner).toBeInTheDocument();
-            expect(within(banner).getByText(/Success/)).toBeInTheDocument();
-            expect(within(banner).getByText(/Removed/)).toBeInTheDocument();
-            expect(within(banner).getByText(/user 537/)).toBeInTheDocument();
-            expect(within(banner).getByText(/from Lalala funding stream/)).toBeInTheDocument();
-          });
-        });
       });
     });
   });

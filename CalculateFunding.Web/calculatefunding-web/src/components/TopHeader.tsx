@@ -2,13 +2,18 @@
 import { useSelector } from "react-redux";
 import { Link } from "react-router-dom";
 import { IStoreState } from "../reducers/rootReducer";
-import { FeatureFlagsState } from "../states/FeatureFlagsState";
 import { Section } from "../types/Sections";
 import CrownLogo from "../styles/govuk-frontend/govuk/assets/images/department-for-education_white.png";
+import { FundingStreamPermissions } from "../types/FundingStreamPermissions";
 
 const SafeLink = Link as any;
 
 export const TopHeader = React.memo(function (props: { location: Section }) {
+
+  const permissions: FundingStreamPermissions[] = useSelector(
+      (state: IStoreState) => state.userState.fundingStreamPermissions
+    );
+  const canAdminister = permissions && permissions.some((fs) => fs.canAdministerFundingStream);
 
   const windowLocation = window.location.href;
   let environment = "";
@@ -91,9 +96,18 @@ export const TopHeader = React.memo(function (props: { location: Section }) {
                   "govuk-service-navigation__item" +
                   (props.location === Section.Permissions ? " govuk-service-navigation__item--active" : "")
                 }>
-                <SafeLink className="govuk-service-navigation__link" to="/Permissions/MyPermissions">
-                  Permissions
-                </SafeLink>
+                  {canAdminister ? 
+                    (
+                      <SafeLink className="govuk-service-navigation__link" to="/Permissions/AdminHome">
+                        Permissions
+                      </SafeLink>
+                    )
+                  : (
+                      <SafeLink className="govuk-service-navigation__link" to="/Permissions/ViewMyPermissions">
+                        Permissions
+                      </SafeLink>
+                    )
+                  }
               </li>
               
             </ul>
