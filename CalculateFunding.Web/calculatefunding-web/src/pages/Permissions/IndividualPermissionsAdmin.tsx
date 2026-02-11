@@ -1,6 +1,6 @@
 ﻿import { AxiosError } from "axios";
 import { equals } from "ramda";
-import React, { MouseEvent, useMemo, useState } from "react";
+import React, { MouseEvent, useEffect, useMemo, useState } from "react";
 import { useQuery } from "react-query";
 import { useSelector } from "react-redux";
 import { useHistory } from "react-router";
@@ -106,13 +106,17 @@ export function IndividualPermissionsAdmin(): JSX.Element {
     setUser(match);
   };
 
-  const onFundingStreamSelect = (e: React.ChangeEvent<HTMLSelectElement>) => {
+ const onFundingStreamSelect = (name: string) => {
     clearErrorMessages();
     setNotification(undefined);
+    setSelectedFundingStream(undefined);
     setEditedPermissions(undefined);
     setOriginalPermissions(undefined);
-    setSelectedFundingStream(fundingStreamsForAdmin.find((fs) => fs.id === e.target.value));
-  };
+    if (!fundingStreamsForAdmin) return;
+
+    const match = fundingStreamsForAdmin.sort((a, b) => a.name.localeCompare(b.name)).find((fs) => fs.name === name);
+    setSelectedFundingStream(match);
+};
 
   const onSubmitCriteria = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -368,41 +372,6 @@ export function IndividualPermissionsAdmin(): JSX.Element {
     window.scrollTo(0, 0);
   };
 
-  const FundingStreamSelection = (props: {
-    selectedFundingStream: FundingStream | undefined;
-    fundingStreams: FundingStream[] | undefined;
-    callback: any;
-  }) => {
-    if (!props.fundingStreams) return null;
-
-    return (
-      <div className="govuk-form-group">
-        <label className="govuk-label" htmlFor="fundingStream">
-          <h2>Select funding stream</h2>
-        </label>
-        <div id="fundingStream" className="govuk-hint">
-          Start typing to select a funding stream you administer.
-        </div>
-        <select
-          id="fundingStream"
-          onChange={props.callback}
-          defaultValue={props.selectedFundingStream?.id}
-          name="fundingStream"
-          className="govuk-select"
-        >
-          <option></option>
-          {props.fundingStreams
-            .sort((a, b) => a.name.localeCompare(b.name))
-            .map((fs) => (
-              <option value={fs.id} defaultChecked={props.selectedFundingStream?.id === fs.id} key={fs.id}>
-                {fs.name}
-              </option>
-            ))}
-        </select>
-      </div>
-    );
-  };
-
   const UserPermissionDisplay = (props: {
     permission: Permission;
     enabledPermissions: Permission[] | undefined;
@@ -486,13 +455,21 @@ export function IndividualPermissionsAdmin(): JSX.Element {
                     )}
                   </div>
                 </div>
-                
-                  <FundingStreamSelection
-                    selectedFundingStream={selectedFundingStream}
-                    fundingStreams={fundingStreamsForAdmin}
-                    callback={onFundingStreamSelect}
-                  />
-                
+                <div className="govuk-form-group">
+                  <label className="govuk-label" htmlFor="fundingStream">
+                    <h2>Select funding stream</h2>
+                  </label>
+                  <div id="fundingStream" className="govuk-hint">
+                    Start typing to select a funding stream you administer.
+                  </div>
+                  {fundingStreamsForAdmin ? (
+                    <AutoComplete
+                      suggestions={fundingStreamsForAdmin.map(fs => fs.name)}
+                      callback={onFundingStreamSelect}
+                    />) : (
+                    <LoadingFieldStatus title="Loading..." />
+                  )}
+                </div>
                 <button type="submit" className="govuk-button govuk-!-margin-right-1">
                   {isLoadingUserPermissions ? (
                     <>
