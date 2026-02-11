@@ -9,6 +9,8 @@ import { IStoreState } from "../../reducers/rootReducer";
 import { FundingStreamPermissions } from "../../types/FundingStreamPermissions";
 import { Section } from "../../types/Sections";
 import { useHistory } from "react-router-dom";
+import { AutoComplete } from "components/AutoComplete";
+import { LoadingFieldStatus } from "components/LoadingFieldStatus";
 
 export function MyPermissions(): JSX.Element {
   const permissions: FundingStreamPermissions[] = useSelector(
@@ -19,12 +21,21 @@ export function MyPermissions(): JSX.Element {
   const [selectedFundingStreamId, setSelectedFundingStreamId] = useState<string | undefined>();
   const history = useHistory();
 
-  function onFundingStreamChange(e: React.ChangeEvent<HTMLSelectElement>) {
-  setSelectedFundingStreamId(e.target.value);
-}
+  const onFundingStreamChange = (name: string) => {
+    if (!permissions) return;
+    const match = permissions
+      .sort((a, b) => (a.fundingStreamName ?? a.fundingStreamId).localeCompare(b.fundingStreamName ?? b.fundingStreamId))
+      .find((fs) => fs.fundingStreamName === name);
+      
+    setSelectedFundingStreamId(match?.fundingStreamId ?? "");
+  };
 
-function goToPermissionsPage() {
-  if (!selectedFundingStreamId) return;
+  function goToPermissionsPage() {
+    if (!selectedFundingStreamId) {
+      addError({ error: "Select a funding stream", fieldName: "fundingStream" });
+      setSelectedFundingStreamId(undefined);
+      return;
+    }
   history.push(`/permissions/MyPermissions/${selectedFundingStreamId}/admin`);
 }
   return (
@@ -47,27 +58,25 @@ function goToPermissionsPage() {
         <section className="govuk-grid-row govuk-!-margin-top-2">
           <div className="govuk-grid-column-two-thirds">
             <div className="govuk-form-group">
-              <select
-                id="funding-stream"
-                name="funding-stream"
-                className="govuk-select"
-                value={selectedFundingStreamId ?? ""}
-                onChange={onFundingStreamChange}
-                aria-describedby="funding-stream-hint"
-              >
-                <option value=""></option>
-                {permissions
-                  .sort((a, b) =>
-                    (a.fundingStreamName ?? a.fundingStreamId).localeCompare(
-                      b.fundingStreamName ?? b.fundingStreamId
-                    )
-                  )
-                  .map((p) => (
-                    <option key={p.fundingStreamId} value={p.fundingStreamId}>
-                      {p.fundingStreamName}
-                    </option>
-                  ))}
-              </select>
+              <div className="govuk-form-group">
+                <label className="govuk-label" htmlFor="fundingStream">
+                  <h2>Select funding stream</h2>
+                </label>
+                <div id="fundingStream" className="govuk-hint">
+                  Start typing to select a funding stream you administer.
+                </div>
+                {permissions ? (
+                  <AutoComplete
+                    suggestions={permissions
+                      .sort((a, b) => (a.fundingStreamName ?? a.fundingStreamId)
+                        .localeCompare(b.fundingStreamName ?? b.fundingStreamId))
+                      .map((fs) => fs.fundingStreamName)
+                      .filter((name): name is string => !!name)} // <- filter undefined
+                    callback={onFundingStreamChange}
+                  />) : (
+                  <LoadingFieldStatus title="Loading..." />
+                )}
+              </div>
             </div>
             
              <button

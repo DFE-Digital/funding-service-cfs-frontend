@@ -55,8 +55,8 @@ useEffect(() => {
                     <div className="govuk-grid-column-full">
                       <div className="form-group">  
                         <p className="govuk-body">
-                          To get a new permission for this funding stream, start
-                          a Teams chat with an administrator:
+                                      To get a new permission for this funding stream,
+                                      send an email to an administrator:
                         </p>
 
                         <ul className="govuk-list govuk-list--bullet">
