@@ -1,11 +1,8 @@
-﻿import React, { useMemo, useRef, useState } from "react";
+﻿import React, { useMemo, useState } from "react";
 import { useSelector } from "react-redux";
-
-import { ConfirmationPanel } from "../../components/ConfirmationPanel";
 import { LoadingFieldStatus } from "../../components/LoadingFieldStatus";
 import { Main } from "../../components/Main";
 import { MultipleErrorSummary } from "../../components/MultipleErrorSummary";
-import { Title } from "../../components/Title";
 import { WarningText } from "../../components/WarningText";
 import { useErrors } from "../../hooks/useErrors";
 import { IStoreState } from "../../reducers/rootReducer";
@@ -17,7 +14,6 @@ import { FundingStream } from "../../types/viewFundingTypes";
 import { BackLink } from "components/BackLink";
 
 export function FundingStreamPermissionsAdmin() {
-  const pageTitle = (document.title = "Download all user permissions for a funding stream");
   const permissions: FundingStreamPermissions[] = useSelector(
     (state: IStoreState) => state.userState.fundingStreamPermissions
   );
@@ -47,12 +43,13 @@ export function FundingStreamPermissionsAdmin() {
     setLoading(false);
   }
 
+  const fundingStreamError = errors.find(e => e.fieldName === "fundingStream");
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     clearErrorMessages();
 
     if (!selectedFundingStream || selectedFundingStream.length === 0) {
-      addError({ error: "Select a funding stream" });
+      addError({ error: "Select a funding stream to continue", fieldName: "fundingStream" });
     } else {
       try {
         setLoading(true);
@@ -77,12 +74,12 @@ export function FundingStreamPermissionsAdmin() {
 
   return (
     <Main location={Section.Home}>
-      <MultipleErrorSummary errors={errors} />
-      <div className="govuk-grid-row">
+      <div className="govuk-grid-row govuk-!-margin-bottom-3">
         <div className="govuk-grid-column-full">
           <BackLink />
         </div>
       </div>
+      <MultipleErrorSummary errors={errors} />
         {!loading && report?.url && (
           <div className="govuk-notification-banner govuk-notification-banner--success" role="alert"
             aria-labelledby="govuk-notification-banner-title"
@@ -99,11 +96,7 @@ export function FundingStreamPermissionsAdmin() {
             </div>
           </div>
         )}
-      <Title
-        title={pageTitle}
-        description="Start typing to select a funding stream you administer and download its user permissions as a CSV file"
-        includeBackLink={false}
-      />
+
       {permissions && fundingStreams && fundingStreams.length === 0 && (
         <WarningText text="You don't have any admin permissions" className="govuk-!-margin-top-4" />
       )}
@@ -117,7 +110,22 @@ export function FundingStreamPermissionsAdmin() {
             noValidate={true}
             data-validate="permissions"
           >
-            <div className="govuk-form-group">
+            <div className={`govuk-form-group ${errors.filter((e) => e.fieldName === "fundingStream").length > 0
+                ? "govuk-form-group--error"
+                : ""
+              }`}>
+              <h1 className="govuk-heading-l govuk-!-margin-bottom-3 govuk-!-margin-top-3">
+                Download all user permissions for a funding stream
+              </h1>
+              <span className="govuk-caption-m govuk-!-margin-bottom-2">
+                Start typing to select a funding stream you administer and download its user permissions as a CSV file
+              </span>
+                              {fundingStreamError && (
+                  <p id="user-select-error" className="govuk-error-message">
+                    <span className="govuk-visually-hidden">Error:</span>
+                    {fundingStreamError.message || "Select a funding stream to continue"}
+                  </p>
+                )}
               <select id="fundingStream" onChange={onSelect} name="fundingStream" className="govuk-select">
                 <option> </option>
                 {fundingStreams
