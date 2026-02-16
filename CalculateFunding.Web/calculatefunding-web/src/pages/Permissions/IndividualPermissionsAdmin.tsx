@@ -3,7 +3,6 @@ import { equals } from "ramda";
 import React, { MouseEvent, useEffect, useMemo, useState } from "react";
 import { useQuery } from "react-query";
 import { useSelector } from "react-redux";
-import { useHistory } from "react-router";
 
 import { AutoComplete } from "../../components/AutoComplete";
 import { BackLink } from "../../components/BackLink";
@@ -11,10 +10,8 @@ import { ConfirmationModal } from "../../components/ConfirmationModal";
 import { LoadingFieldStatus } from "../../components/LoadingFieldStatus";
 import { Main } from "../../components/Main";
 import { MultipleErrorSummary } from "../../components/MultipleErrorSummary";
-import { NotificationBanner } from "../../components/NotificationBanner";
 import { Title } from "../../components/Title";
 import { WarningText } from "../../components/WarningText";
-import { getPermissionDescription } from "../../helpers/permissionsHelper";
 import { convertToSlug } from "../../helpers/stringHelper";
 import { milliseconds } from "../../helpers/TimeInMs";
 import { applyPermission, getEnabledPermissions } from "../../hooks/Permissions/useFundingStreamPermissions";
@@ -118,26 +115,34 @@ export function IndividualPermissionsAdmin(): JSX.Element {
     setSelectedFundingStream(match);
 };
 
+  const userError = errors.find(e => e.fieldName === "user-select");
+  const fundingStreamError = errors.find(e => e.fieldName === "fundingStream");
+
   const onSubmitCriteria = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     clearErrorMessages();
     setNotification(undefined);
 
+  let hasError = false;
+
     if (!user) {
       addError({ error: "Select a user", fieldName: "user-select" });
-      setEditedPermissions(undefined);
-      setOriginalPermissions(undefined);
-      return;
-    }
-    if (!selectedFundingStream) {
-      addError({ error: "Select a funding stream", fieldName: "fundingStream" });
-      setEditedPermissions(undefined);
-      setOriginalPermissions(undefined);
-      return;
+      hasError = true;
     }
 
+    if (!selectedFundingStream) {
+      addError({ error: "Select a funding stream", fieldName: "fundingStream" });
+      hasError = true;
+    }
+
+    if (hasError) {
+      setEditedPermissions(undefined);
+      setOriginalPermissions(undefined);
+      return;
+    }
     try {
       setIsLoadingUserPermissions(true);
+      if(user && selectedFundingStream){
       const response = await userService.getOtherUsersPermissionsForFundingStream(
         user.id,
         selectedFundingStream.id
@@ -146,7 +151,7 @@ export function IndividualPermissionsAdmin(): JSX.Element {
       setSelectedUserFundingStreamPermissions(permissions);
       const enabledPermissions: Permission[] = getEnabledPermissions(permissions);
       setEditedPermissions(enabledPermissions);
-      setOriginalPermissions(enabledPermissions);
+      setOriginalPermissions(enabledPermissions)};
     } catch (e: any) {
       addError({ error: e, description: "Error while fetching user's permissions" });
       setEditedPermissions(undefined);
@@ -414,12 +419,13 @@ export function IndividualPermissionsAdmin(): JSX.Element {
 
   return (
     <Main location={Section.Home}>
+      <BackLink />
       <MultipleErrorSummary errors={errors} />
 
       {!selectedUserFundingStreamPermissions && (
         <Title
           title={pageTitle}
-          includeBackLink={true}
+          includeBackLink={false}
         />
       )}
       {!!selectedUserFundingStreamPermissions && (
@@ -440,10 +446,20 @@ export function IndividualPermissionsAdmin(): JSX.Element {
           <div className="govuk-grid-column-full">
             <form id="criteria-form" onSubmit={onSubmitCriteria}>
               <fieldset className="govuk-fieldset">
-                <div className="govuk-form-group">
+                <div className={`govuk-form-group ${
+                  errors.filter((e) => e.fieldName === "user-select").length > 0
+                    ? "govuk-form-group--error"
+                    : ""
+                }`}>
                   <label className="govuk-label " id="user-permissions" htmlFor="user-select">
                     <h2>Select a user</h2>
                   </label>
+              {userError && (
+                <p id="user-select-error" className="govuk-error-message">
+                  <span className="govuk-visually-hidden">Error:</span>
+                  {userError.message || "Select a user to continue"}
+                </p>
+              )}
                   <div id="user-select" className="govuk-hint">
                     Start typing to select from a list of current CFS users.
                   </div>
@@ -455,10 +471,20 @@ export function IndividualPermissionsAdmin(): JSX.Element {
                     )}
                   </div>
                 </div>
-                <div className="govuk-form-group">
+                <div className={`govuk-form-group ${
+                  errors.filter((e) => e.fieldName === "fundingStream").length > 0
+                    ? "govuk-form-group--error"
+                    : ""
+                }`}>
                   <label className="govuk-label" htmlFor="fundingStream">
                     <h2>Select funding stream</h2>
                   </label>
+                  {fundingStreamError && (
+                    <p id="user-select-error" className="govuk-error-message">
+                      <span className="govuk-visually-hidden">Error:</span>
+                      {fundingStreamError.message || "Select a funding stream to continue"}
+                    </p>
+                  )}
                   <div id="fundingStream" className="govuk-hint">
                     Start typing to select a funding stream you administer.
                   </div>

@@ -2,7 +2,6 @@
 import { useSelector } from "react-redux";
 import { Main } from "../../components/Main";
 import { MultipleErrorSummary } from "../../components/MultipleErrorSummary";
-import { Title } from "../../components/Title";
 import { WarningText } from "../../components/WarningText";
 import { useErrors } from "../../hooks/useErrors";
 import { IStoreState } from "../../reducers/rootReducer";
@@ -11,16 +10,17 @@ import { Section } from "../../types/Sections";
 import { useHistory } from "react-router-dom";
 import { AutoComplete } from "components/AutoComplete";
 import { LoadingFieldStatus } from "components/LoadingFieldStatus";
+import { BackLink } from "components/BackLink";
 
 export function MyPermissions(): JSX.Element {
   const permissions: FundingStreamPermissions[] = useSelector(
     (state: IStoreState) => state.userState.fundingStreamPermissions
   );
-  const pageTitle = (document.title = "View your permissions");
   const { errors, addError } = useErrors();
   const [selectedFundingStreamId, setSelectedFundingStreamId] = useState<string | undefined>();
   const history = useHistory();
 
+  const fundingStreamError = errors.find(e => e.fieldName === "fundingStream");
   const onFundingStreamChange = (name: string) => {
     if (!permissions) return;
     const match = permissions
@@ -32,7 +32,7 @@ export function MyPermissions(): JSX.Element {
 
   function goToPermissionsPage() {
     if (!selectedFundingStreamId) {
-      addError({ error: "Select a funding stream", fieldName: "fundingStream" });
+      addError({ error: "Select a funding stream to continue", fieldName: "fundingStream" });
       setSelectedFundingStreamId(undefined);
       return;
     }
@@ -40,13 +40,9 @@ export function MyPermissions(): JSX.Element {
 }
   return (
     <Main location={Section.Permissions}>
-      <Title
-        title={pageTitle}
-        description="Start typing to select a funding stream and view your approval, editing and release permissions."
-        includeBackLink={true}
-      />
-
+      <BackLink />
       <MultipleErrorSummary errors={errors} />
+      
 
       {permissions && permissions.length === 0 && (
         <WarningText
@@ -57,14 +53,22 @@ export function MyPermissions(): JSX.Element {
       {permissions && permissions.length > 0 && (
         <section className="govuk-grid-row govuk-!-margin-top-2">
           <div className="govuk-grid-column-two-thirds">
-            <div className="govuk-form-group">
-              <div className="govuk-form-group">
-                <label className="govuk-label" htmlFor="fundingStream">
-                  <h2>Select funding stream</h2>
-                </label>
-                <div id="fundingStream" className="govuk-hint">
-                  Start typing to select a funding stream you administer.
-                </div>
+            <div className={`govuk-form-group ${errors.filter((e) => e.fieldName === "fundingStream").length > 0
+                ? "govuk-form-group--error"
+                : ""
+              }`}>
+              <h1 className="govuk-heading-xl govuk-!-margin-bottom-3 govuk-!-margin-top-3">
+                View your permissions
+              </h1>
+              <span className="govuk-caption-m govuk-!-margin-bottom-2">
+                Start typing to select a funding stream and view your approval, editing and release permissions.
+              </span>
+                {fundingStreamError && (
+                  <p id="user-select-error" className="govuk-error-message">
+                    <span className="govuk-visually-hidden">Error:</span>
+                    {fundingStreamError.message || "Select a funding stream to continue"}
+                  </p>
+                )}
                 {permissions ? (
                   <AutoComplete
                     suggestions={permissions
@@ -76,7 +80,6 @@ export function MyPermissions(): JSX.Element {
                   />) : (
                   <LoadingFieldStatus title="Loading..." />
                 )}
-              </div>
             </div>
             
              <button
