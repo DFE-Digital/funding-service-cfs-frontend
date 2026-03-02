@@ -68,7 +68,8 @@ import { Home } from "./pages/Home";
 import { Cookies } from "./pages/Cookies";
 import { Admin } from "./pages/Permissions/Admin";
 import { FundingStreamPermissionsAdmin } from "./pages/Permissions/FundingStreamPermissionsAdmin";
-import { IndividualPermissionsAdmin } from "./pages/Permissions/IndividualPermissionsAdmin";
+import { SelectIndividualPermissionsAdmin } from "./pages/Permissions/SelectIndividualPermissionsAdmin";
+import { ViewIndividualPermissionsAdmin } from "./pages/Permissions/ViewIndividualPermissionsAdmin";
 import { MyPermissions } from "./pages/Permissions/MyPermissions";
 import { AdminHome } from "./pages/Permissions/AdminHome";
 import { FundingStreamPermissionsPage } from "./pages/Permissions/FundingStreamPermissionsPage";
@@ -293,7 +294,8 @@ const permissionsRoutes = (
           component={FundingStreamPermissionsPage}
         />
     <Route path="/Permissions/Admin" component={Admin} />
-    <Route path="/Permissions/Individual" component={IndividualPermissionsAdmin} />
+    <Route path="/Permissions/Individual" component={SelectIndividualPermissionsAdmin} />
+    <Route path="/Permissions/View/Individual" component={ViewIndividualPermissionsAdmin} />
     <Route path="/Permissions/FundingStream" component={FundingStreamPermissionsAdmin} />
   </Route>
 );

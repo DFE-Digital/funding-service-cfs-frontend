@@ -37,7 +37,7 @@ describe("<IndividualPermissionsAdmin/>", () => {
     });
 
     it("renders page title", async () => {
-      const title = await screen.getByText("View or change a user’s permissions");
+      const title = await screen.getByText("View and change a user’s permissions");
       expect(title).toBeInTheDocument();
     });
 

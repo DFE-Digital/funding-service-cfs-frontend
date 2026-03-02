@@ -36,6 +36,7 @@ export function Admin() {
     [permissions]
   );
   const { errors, addError, clearErrorMessages } = useErrors();
+  const managePermissionsError = errors.find(e => e.fieldName === "managePermissions");
   const history = useHistory();
 
   function onChange(e: React.ChangeEvent<HTMLInputElement>) {
@@ -57,7 +58,7 @@ export function Admin() {
         history.push("/Permissions/FundingStream");
         break;
       default:
-        addError({ error: "Select how you would like to view user permissions" });
+        addError({ error: "Select an option to continue", fieldName: "managePermissions" });
         break;
     }
   }
@@ -82,12 +83,20 @@ export function Admin() {
           data-validate="permissions"
         >
           <fieldset className="govuk-fieldset" aria-describedby="view-permissions-heading">
-            <div className="govuk-form-group">
-              <Title
-                title={"Manage user permissions"}
-                description="View and change a user’s permissions or download all user permissions for a funding stream you administer."
-                includeBackLink={false}
-              />
+              <div 
+                className={`govuk-form-group ${errors.filter((e) => e.fieldName === "managePermissions").length > 0 
+                ? "govuk-form-group--error": ""}`}
+              >
+              <h1 className="govuk-heading-xl govuk-!-margin-bottom-3 govuk-!-margin-top-3">Manage user permission</h1>
+              {managePermissionsError && (
+                  <p id="view-permissions-type" className="govuk-error-message">
+                    <span className="govuk-visually-hidden">Error:</span>
+                    Select an option to continue
+                  </p>
+              )}
+              <div className="govuk-hint">
+                View and change a user’s permissions or download all user permissions for a funding stream you administer.
+              </div>
               <div className="govuk-radios">
                 <div className="govuk-radios__item">
                   <input
