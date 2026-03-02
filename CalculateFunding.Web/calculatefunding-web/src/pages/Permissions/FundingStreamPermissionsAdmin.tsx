@@ -12,6 +12,7 @@ import { ReportOnUsersWithFundingStreamPermissionsModel } from "../../types/Repo
 import { Section } from "../../types/Sections";
 import { FundingStream } from "../../types/viewFundingTypes";
 import { BackLink } from "components/BackLink";
+import { AutoComplete } from "components/AutoComplete";
 
 export function FundingStreamPermissionsAdmin() {
   const permissions: FundingStreamPermissions[] = useSelector(
@@ -32,15 +33,20 @@ export function FundingStreamPermissionsAdmin() {
     [permissions]
   );
   const { errors, addError, clearErrorMessages } = useErrors();
-  const [selectedFundingStream, setSelectedFundingStream] = useState<string>();
+  const [selectedFundingStream, setSelectedFundingStream] = useState<string | undefined>();
   const [loading, setLoading] = useState<boolean>(false);
   const [report, setReport] = useState<ReportOnUsersWithFundingStreamPermissionsModel>();
 
-  async function onSelect(e: React.ChangeEvent<HTMLSelectElement>) {
+  async function onSelect(name: string) {
     clearErrorMessages();
-    setSelectedFundingStream(e.target.value);
     setReport(undefined);
     setLoading(false);
+    if (!permissions) return;
+
+    const match = permissions
+    .sort((a, b) => (a.fundingStreamName ?? a.fundingStreamId).localeCompare(b.fundingStreamName ?? b.fundingStreamId))
+    .find((fs) => fs.fundingStreamName === name);
+    setSelectedFundingStream(match?.fundingStreamId ?? "");
   }
 
   const fundingStreamError = errors.find(e => e.fieldName === "fundingStream");
@@ -117,25 +123,22 @@ export function FundingStreamPermissionsAdmin() {
               <h1 className="govuk-heading-l govuk-!-margin-bottom-3 govuk-!-margin-top-3">
                 Download all user permissions for a funding stream
               </h1>
-              <span className="govuk-caption-m govuk-!-margin-bottom-2">
+              <span className="govuk-!-margin-bottom-2 govuk-hint">
                 Start typing to select a funding stream you administer and download its user permissions as a CSV file
               </span>
-                              {fundingStreamError && (
+                {fundingStreamError && (
                   <p id="user-select-error" className="govuk-error-message">
                     <span className="govuk-visually-hidden">Error:</span>
-                    {fundingStreamError.message || "Select a funding stream to continue"}
+                      Select a funding stream to continue
                   </p>
                 )}
-              <select id="fundingStream" onChange={onSelect} name="fundingStream" className="govuk-select">
-                <option> </option>
-                {fundingStreams
-                  .sort((a, b) => a.name.localeCompare(b.name))
-                  .map((fs) => (
-                    <option value={fs.id} key={fs.id}>
-                      {fs.name}
-                    </option>
-                  ))}
-              </select>
+              {fundingStreams ? (
+                <AutoComplete
+                  suggestions={fundingStreams.map(fs => fs.name)}
+                  callback={onSelect}
+                />) : (
+                <LoadingFieldStatus title="Loading..." />
+              )}
             </div>
             <button
               type="submit"

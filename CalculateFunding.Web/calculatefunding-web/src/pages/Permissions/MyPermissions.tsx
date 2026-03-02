@@ -57,16 +57,16 @@ export function MyPermissions(): JSX.Element {
                 ? "govuk-form-group--error"
                 : ""
               }`}>
-              <h1 className="govuk-heading-xl govuk-!-margin-bottom-3 govuk-!-margin-top-3">
+              <h1 className="govuk-heading-l govuk-!-margin-bottom-3 govuk-!-margin-top-3">
                 View your permissions
               </h1>
-              <span className="govuk-caption-m govuk-!-margin-bottom-2">
+              <span className=" govuk-!-margin-bottom-2 govuk-hint">
                 Start typing to select a funding stream and view your approval, editing and release permissions.
               </span>
                 {fundingStreamError && (
                   <p id="user-select-error" className="govuk-error-message">
                     <span className="govuk-visually-hidden">Error:</span>
-                    {fundingStreamError.message || "Select a funding stream to continue"}
+                    Select a funding stream to continue
                   </p>
                 )}
                 {permissions ? (
