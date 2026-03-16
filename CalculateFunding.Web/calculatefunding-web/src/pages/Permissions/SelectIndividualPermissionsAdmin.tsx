@@ -1,6 +1,6 @@
 ﻿import { AxiosError } from "axios";
 import { equals } from "ramda";
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { useQuery } from "react-query";
 import { useSelector } from "react-redux";
 
@@ -9,7 +9,6 @@ import { BackLink } from "../../components/BackLink";
 import { LoadingFieldStatus } from "../../components/LoadingFieldStatus";
 import { Main } from "../../components/Main";
 import { MultipleErrorSummary } from "../../components/MultipleErrorSummary";
-import { Title } from "../../components/Title";
 import { WarningText } from "../../components/WarningText";
 import { milliseconds } from "../../helpers/TimeInMs";
 import { useConfirmLeavePage } from "../../hooks/useConfirmLeavePage";
@@ -59,13 +58,6 @@ export function SelectIndividualPermissionsAdmin(): JSX.Element {
         }),
     }
   );
-  const users: string[] = useMemo(
-    () =>
-      !usersSearchResult?.users
-        ? []
-        : usersSearchResult.users.sort((a: { name: string; }, b: { name: string; }) => a.name.localeCompare(b.name)).map((u: { name: any; }) => u.name),
-    [usersSearchResult]
-  );
   const [isLoadingUserPermissions, setIsLoadingUserPermissions] = useState<boolean>(false);
   const [notification, setNotification] = useState<any | undefined>();
   const [user, setUser] = useState<UserSearchResultItem>();
@@ -74,9 +66,27 @@ export function SelectIndividualPermissionsAdmin(): JSX.Element {
     useState<FundingStreamPermissions>();
   const [originalPermissions, setOriginalPermissions] = useState<Permission[]>();
   const [editedPermissions, setEditedPermissions] = useState<Permission[]>();
-
+  const [currentUserName, setCurrentUserName] = useState<string>("");
   const history = useHistory();
   useConfirmLeavePage(!equals(originalPermissions, editedPermissions));
+  const permissions: FundingStreamPermissions[] = useSelector(
+    (state: IStoreState) => state.userState.fundingStreamPermissions
+  );
+
+  const currentUserId = permissions.map(p => p.userId).find(id => id && id.trim() !== "");
+
+    const users: string[] = useMemo(
+      () =>
+        !usersSearchResult?.users
+          ? []
+          : usersSearchResult.users
+            .filter((u: { id: string }) => u.id != currentUserId)
+              .sort((a: { name: string }, b: { name: string }) =>
+                a.name.localeCompare(b.name)
+              )
+            .map((u: { name: string }) => u.name),
+    [usersSearchResult, currentUserId]
+    );
 
   const onUserSelected = (name: string) => {
     clearErrorMessages();
