@@ -1,3 +1,4 @@
+import { ErrorMessage } from "types/ErrorMessage";
 import "../styles/AutoComplete.scss";
 
 import React, { MouseEvent, useEffect, useState } from "react";
@@ -14,7 +15,8 @@ export interface AutoCompleteProps {
   includePager?: boolean;
   callback: any;
   mode?: AutoCompleteMode;
-  componentId?: string
+  componentId?: string;
+  error?: ErrorMessage | undefined;
 }
 
 export function AutoComplete({
@@ -25,6 +27,7 @@ export function AutoComplete({
   callback,
   mode = AutoCompleteMode.Standard,
   componentId,
+  error,
 }: AutoCompleteProps) {
   function hideSuggestions(event: any) {
     if (event.target.className !== "autocomplete-option" && event.target.id !== "input-auto-complete" && event.target.id !== componentId) {
@@ -142,6 +145,8 @@ export function AutoComplete({
     callback(getId(filteredItem));
   };
 
+  const hasErrors = !!error;
+
   return (
     <>
       {includePager && (
@@ -162,7 +167,7 @@ export function AutoComplete({
       )}
       <div className="govuk-form-group" hidden={hidden}>
         <input
-          className="govuk-input"
+          className={`govuk-input ${hasErrors ? "govuk-input--error" : ""}`}
           id={componentId?? "input-auto-complete"}
           data-testid={componentId?? "input-auto-complete"}
           type="text"

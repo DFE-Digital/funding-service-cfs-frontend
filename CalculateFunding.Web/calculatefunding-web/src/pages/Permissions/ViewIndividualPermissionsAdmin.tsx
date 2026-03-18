@@ -1,4 +1,4 @@
-﻿import React, { useState } from "react";
+﻿import React, { useEffect, useMemo, useState } from "react";
 import { useLocation } from "react-router";
 import { equals } from "ramda";
 
@@ -16,6 +16,9 @@ import { Permission, PermissionsCategories } from "../../types/Permission";
 import { Section } from "../../types/Sections";
 import { UserSearchResultItem } from "../../types/Users/UserSearchResult";
 import { FundingStream } from "../../types/viewFundingTypes";
+import { useSelector } from "react-redux";
+import { IStoreState } from "reducers/rootReducer";
+import { User } from "types/User";
 
 export function ViewIndividualPermissionsAdmin(): JSX.Element {
   const { errors, addError, clearErrorMessages } = useErrors();
@@ -27,11 +30,16 @@ export function ViewIndividualPermissionsAdmin(): JSX.Element {
     permissions: FundingStreamPermissions;
   };
 
+  const currentUserpermissions: FundingStreamPermissions[] = useSelector(
+    (state: IStoreState) => state.userState.fundingStreamPermissions
+  );
+  
   const enabledPermissions = getEnabledPermissions(permissions);
 
   const [isSaving, setIsSaving] = useState(false);
   const [isRemoving, setIsRemoving] = useState(false);
   const [notification, setNotification] = useState<any>();
+  const [adminUsers, setAdminUsers] = useState<User[]>([]);
 
   const [selectedUserFundingStreamPermissions, setSelectedUserFundingStreamPermissions] =
     useState<FundingStreamPermissions>(permissions);
@@ -63,6 +71,21 @@ export function ViewIndividualPermissionsAdmin(): JSX.Element {
       ]
     }
   ];
+
+  const currentUserId = currentUserpermissions
+    .find(p => p.userId && p.userId.trim() !== "")?.userId;
+
+ // get admin's user emails
+  useEffect(() => {
+    if (!fundingStream?.id) return;
+    userService.getAdminUsersForFundingStream(fundingStream.id)
+      .then((result) =>
+       setAdminUsers(result.data ?? [])
+      );
+  }, [fundingStream]);
+
+  // Find when admin id matches with current user's id
+  const isAdmin = adminUsers.some(admin => admin.userId === currentUserId)
 
   useConfirmLeavePage(!equals(originalPermissions, editedPermissions));
 
@@ -264,7 +287,7 @@ export function ViewIndividualPermissionsAdmin(): JSX.Element {
     const words = permissionTitle.split(" ");
 
     let boldCount = 1;
-    if (props.permission === Permission.CanUploadDataSourceFiles) boldCount = 3;
+    if (props.permission === Permission.CanUploadDataSourceFiles || props.permission === Permission.CanAdministerFundingStream) boldCount = 3;
 
     const boldWords = words.slice(0, boldCount).join(" ");
     const restWords = words.slice(boldCount).join(" ");
@@ -306,7 +329,7 @@ export function ViewIndividualPermissionsAdmin(): JSX.Element {
               </legend>
 
               {Object.keys(PermissionsCategories).map((categoryName, idx) => {
-              if (categoryName.toLowerCase() === "administration") return null;
+              if (categoryName.toLowerCase() === "administration" && !isAdmin) return null;
 
                 return (
                   <div key={idx} className="govuk-form-group">

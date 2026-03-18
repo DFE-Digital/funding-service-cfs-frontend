@@ -76,7 +76,7 @@ export function MyPermissions(): JSX.Element {
                         .localeCompare(b.fundingStreamName ?? b.fundingStreamId))
                       .map((fs) => fs.fundingStreamName)
                       .filter((name): name is string => !!name)} // <- filter undefined
-                    callback={onFundingStreamChange}
+                    callback={onFundingStreamChange} error={fundingStreamError}
                   />) : (
                   <LoadingFieldStatus title="Loading..." />
                 )}
