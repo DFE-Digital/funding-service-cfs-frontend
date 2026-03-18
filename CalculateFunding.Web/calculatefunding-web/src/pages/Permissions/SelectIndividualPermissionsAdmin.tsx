@@ -196,7 +196,7 @@ export function SelectIndividualPermissionsAdmin(): JSX.Element {
                   )}
                   <div id="user-select" className="autocomplete-wrapper">
                     {users ? (
-                      <AutoComplete suggestions={users} callback={onUserSelected} />
+                      <AutoComplete suggestions={users} callback={onUserSelected} error={userError} />
                     ) : (
                       <LoadingFieldStatus title="Loading..." />
                     )}
@@ -222,7 +222,7 @@ export function SelectIndividualPermissionsAdmin(): JSX.Element {
                   {fundingStreamsForAdmin ? (
                     <AutoComplete
                       suggestions={fundingStreamsForAdmin.map(fs => fs.name)}
-                      callback={onFundingStreamSelect}
+                      callback={onFundingStreamSelect} error={fundingStreamError}
                     />) : (
                     <LoadingFieldStatus title="Loading..." />
                   )}

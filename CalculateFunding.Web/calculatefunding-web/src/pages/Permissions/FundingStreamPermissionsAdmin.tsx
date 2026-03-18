@@ -136,6 +136,7 @@ export function FundingStreamPermissionsAdmin() {
                 <AutoComplete
                   suggestions={fundingStreams.map(fs => fs.name)}
                   callback={onSelect}
+                  error={fundingStreamError}
                 />) : (
                 <LoadingFieldStatus title="Loading..." />
               )}

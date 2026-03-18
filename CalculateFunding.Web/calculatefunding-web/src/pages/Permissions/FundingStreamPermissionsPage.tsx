@@ -142,11 +142,7 @@ useEffect(() => {
 
                           let boldCount = 1;
 
-                          switch (permissionTitle) {
-                            case Permission.CanUploadDataSourceFiles:
-                              boldCount = 3;
-                              break;
-                          }
+                          if (permissionTitle === Permission.CanUploadDataSourceFiles || permissionTitle === Permission.CanAdministerFundingStream) boldCount = 3;
 
                           const boldWords = words.slice(0, boldCount).join(" ");
                           const restWords = words.slice(boldCount).join(" ");
