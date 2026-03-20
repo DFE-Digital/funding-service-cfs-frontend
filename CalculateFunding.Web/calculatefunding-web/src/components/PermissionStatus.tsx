@@ -48,7 +48,7 @@ export function PermissionStatus(props: PermissionStatusProps) {
             {missingPermissions.length > 0
               ? missingPermissions.join(", ")
               : props.requiredPermissions.join(", ")}
-            . <SafeLink to="/Permissions/MyPermissions">View my user permissions</SafeLink>
+            . <SafeLink to="/Permissions/ViewMyPermissions">View my user permissions</SafeLink>
           </span>
         </div>
       </div>
