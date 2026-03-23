@@ -39,7 +39,7 @@
     <PackageReference Include="CalculateFunding.Common.ApiClient.Results" Version="8.0.0" />
     <PackageReference Include="CalculateFunding.Common.ApiClient.Publishing" Version="9.0.0" />
     <PackageReference Include="CalculateFunding.Common.ApiClient.Specifications" Version="8.0.0" />
-    <PackageReference Include="CalculateFunding.Common.ApiClient.Users" Version="5.0.0" />
+    <PackageReference Include="CalculateFunding.Common.ApiClient.Users" Version="5.0.1" />
     <PackageReference Include="CalculateFunding.Common.Config.ApiClient.Calcs" Version="7.0.0" />
     <PackageReference Include="CalculateFunding.Common.Config.ApiClient.Datasets" Version="7.0.0" />
     <PackageReference Include="CalculateFunding.Common.Config.ApiClient.FDS" Version="2.0.0" />
