@@ -37,7 +37,6 @@ export function ViewIndividualPermissionsAdmin(): JSX.Element {
   const enabledPermissions = getEnabledPermissions(permissions);
 
   const [isSaving, setIsSaving] = useState(false);
-  const [isRemoving, setIsRemoving] = useState(false);
   const [notification, setNotification] = useState<any>();
   const [adminUsers, setAdminUsers] = useState<User[]>([]);
 
@@ -207,7 +206,7 @@ export function ViewIndividualPermissionsAdmin(): JSX.Element {
   };
 
   const onSaveUserPermissions = async () => {
-    if (isSaving || isRemoving) return;
+    if (isSaving) return;
 
     setIsSaving(true);
 
@@ -252,13 +251,10 @@ export function ViewIndividualPermissionsAdmin(): JSX.Element {
   };
 
   const onRemoveUserPermissions = async () => {
-    if (isSaving || isRemoving) return;
-
-    setIsRemoving(true);
+    if (isSaving) return;
 
     try {
-      await userService.removeOtherUserFromFundingStream(user.id, fundingStream.id);
-
+      setNotification(undefined);
       setOriginalPermissions([]);
       setEditedPermissions([]);
 
@@ -266,16 +262,13 @@ export function ViewIndividualPermissionsAdmin(): JSX.Element {
         buildPermissions({
           fundingStreamId: fundingStream.id,
           fundingStreamName: fundingStream.name,
-          setAllPermsEnabled: false
+          setAllPermsEnabled: false,
+          userId: user.id
         })
       );
     } catch (e: any) {
       addError({ error: e, description: "Error removing user's permissions" });
-    } finally {
-      setIsRemoving(false);
     }
-
-    window.scrollTo(0, 0);
   };
 
   const UserPermissionDisplay = (props: {
