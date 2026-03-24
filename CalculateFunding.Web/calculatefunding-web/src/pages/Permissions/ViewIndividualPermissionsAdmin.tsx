@@ -322,7 +322,6 @@ export function ViewIndividualPermissionsAdmin(): JSX.Element {
               </legend>
 
               {Object.keys(PermissionsCategories).map((categoryName, idx) => {
-              if (categoryName.toLowerCase() === "administration" && !isAdmin) return null;
 
                 return (
                   <div key={idx} className="govuk-form-group">
