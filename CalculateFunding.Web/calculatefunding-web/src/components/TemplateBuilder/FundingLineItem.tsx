@@ -102,7 +102,7 @@ export function FundingLineItem({
         clearErrorMessages(fieldName);
 
         if (type === FundingLineType.Payment && (!code || code.trim().length === 0)) {
-            addErrorMessage("Code must be not be blank for Payment type funding lines", fieldName);
+            addErrorMessage("Code must not be blank for Payment type funding lines", fieldName);
         }
     };
 
