@@ -177,6 +177,7 @@ export const cloneCalculation = async (
   targetCalculation.allowedEnumTypeValues = cloneDeep(sourceCalculation.allowedEnumTypeValues);
   targetCalculation.groupRate = cloneDeep(sourceCalculation.groupRate);
   targetCalculation.percentageChangeBetweenAandB = cloneDeep(sourceCalculation.percentageChangeBetweenAandB);
+  targetCalculation.externalCalculationName = cloneDeep(sourceCalculation.externalCalculationName);
 
   if (sourceCalculation.children && sourceCalculation.children.length > 0) {
     targetCalculation.children = cloneDeep(sourceCalculation.children);
@@ -337,6 +338,7 @@ function getCalculation(templateCalculation: TemplateCalculation, id: number, ke
     groupRate: templateCalculation.groupRate,
     percentageChangeBetweenAandB: templateCalculation.percentageChangeBetweenAandB,
     children: childCalculations,
+    externalCalculationName: templateCalculation.externalCalculationName
   };
 }
 
@@ -427,6 +429,7 @@ function getTemplateCalculation(calculation: Calculation) {
     groupRate: calculation.groupRate,
     percentageChangeBetweenAandB: calculation.percentageChangeBetweenAandB,
     calculations: childCalculations,
+    externalCalculationName: calculation.externalCalculationName ?? "",
   };
 
   return templateCalculation;

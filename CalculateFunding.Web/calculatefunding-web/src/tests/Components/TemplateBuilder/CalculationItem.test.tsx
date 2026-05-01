@@ -1,4 +1,4 @@
-import { render, fireEvent, waitFor, screen } from "@testing-library/react";
+import { render, fireEvent, screen, waitFor } from "@testing-library/react";
 import React from "react";
 
 import { CalculationItem } from "../../../components/TemplateBuilder/CalculationItem";
@@ -41,7 +41,95 @@ const allCalcs: CalculationDictionaryItem[] = [
     { id: "n5", templateCalculationId: 5, name: "My Calc 5", aggregationType: AggregrationType.Sum },
 ];
 
+const defaultProps = {
+  node: cashCalc,
+  calcs: allCalcs,
+  isEditMode: true,
+  updateNode: jest.fn(),
+  openSideBar: jest.fn(),
+  refreshNextId: jest.fn(),
+  deleteNode: jest.fn(),
+  cloneCalculation: jest.fn(),
+  allowDelete: true,
+};
+
+const renderComponent = (props = {}) => {
+  const mergedProps = { ...defaultProps, ...props };
+  render(<CalculationItem {...mergedProps} />);
+  return mergedProps; // useful if you want access to mocks
+};
+
+beforeEach(() => {
+  jest.clearAllMocks();
+});
+
 describe("<CalculationItem />", () => {
+
+    it("renders external calculation name input with default value", () => {
+    renderComponent({
+        node: {
+        ...cashCalc,
+        externalCalculationName: "Initial External Name",
+        },
+    });
+
+    const input = screen.getByLabelText(/external calculation name/i);
+    expect(input).toHaveValue("Initial External Name");
+    });
+
+    it("allows user to change external calculation name", () => {
+        renderComponent();
+
+        const input = screen.getByLabelText(/external calculation name/i);
+
+        fireEvent.change(input, { target: { value: "New External Name" } });
+
+        expect(input).toHaveValue("New External Name");
+    });
+
+    it("saves external calculation name when clicking save", () => {
+        const mockUpdate = jest.fn();
+
+        renderComponent({ updateNode: mockUpdate });
+
+        const input = screen.getByLabelText(/external calculation name/i);
+
+        fireEvent.change(input, { target: { value: "Saved External Name" } });
+
+        fireEvent.click(screen.getByRole("button", { name: /save and continue/i }));
+
+        expect(mockUpdate).toHaveBeenCalled();
+
+        const payload = mockUpdate.mock.calls[0][0];
+        expect(payload.externalCalculationName).toBe("Saved External Name");
+    });
+
+    it("allows external calculation name to be empty", () => {
+        const mockUpdate = jest.fn();
+
+        renderComponent({ updateNode: mockUpdate });
+
+        const input = screen.getByLabelText(/external calculation name/i);
+
+        fireEvent.change(input, { target: { value: "" } });
+
+        fireEvent.click(screen.getByRole("button", { name: /save and continue/i }));
+
+        expect(mockUpdate).toHaveBeenCalled();
+
+        const payload = mockUpdate.mock.calls[0][0];
+        expect(payload.externalCalculationName).toBe(undefined);
+    });
+
+    it("does not show error when external name is empty", () => {
+        renderComponent();
+
+        fireEvent.click(screen.getByRole("button", { name: /save and continue/i }));
+
+        expect(
+            screen.queryByText(/external name must not be blank/i)
+        ).not.toBeInTheDocument();
+    });
 
     it("renders aggregationType of None and valueFormat of String when type Enum selected", () => {
         render(
@@ -58,11 +146,14 @@ describe("<CalculationItem />", () => {
         />
         );
         expect(screen.queryByTestId("calculation-allowed-enum-values")).not.toBeInTheDocument();
-        fireEvent.change(screen.getByLabelText("Type"), { target: { value: "Enum" } });
-        expect(screen.getByLabelText("Aggregation Type")).toHaveValue("None");
-        expect(screen.getByLabelText("Aggregation Type").children).toHaveLength(1);
-        expect(screen.getByLabelText("Value Format")).toHaveValue("String");
-        expect(screen.getByLabelText("Value Format").children).toHaveLength(1);
+        fireEvent.change(screen.getByLabelText(/Type/i), { target: { value: "Enum" } });
+        waitFor(() => {
+            expect(screen.getByLabelText("Value Format")).toHaveValue("Enum");
+            expect(screen.getByLabelText("Aggregation Type")).toHaveValue("None");
+            expect(screen.getByLabelText("Aggregation Type").children).toHaveLength(1);
+            expect(screen.getByLabelText("Value Format")).toHaveValue("String");
+            expect(screen.getByLabelText("Value Format").children).toHaveLength(1);
+        });
     });
 
 //     it("renders allowedEnumTypeValues field when type Enum selected", () => {
@@ -98,7 +189,12 @@ describe("<CalculationItem />", () => {
         />
         );
         expect(screen.queryByTestId("add-tag")).not.toBeInTheDocument();
-        fireEvent.change(screen.getByLabelText("Type"), { target: { value: "Enum" } });
+        fireEvent.change(screen.getByRole('combobox', { name: /type/i }), {
+            target: { value: "Enum" }
+        });
+        waitFor(() => {
+            expect(screen.getByLabelText("Value Format")).toHaveValue("Enum");
+        });
         expect(screen.getByRole('option', { name: /enum/i })).toBeInTheDocument();
     });
 
@@ -136,7 +232,7 @@ describe("<CalculationItem />", () => {
             allowDelete={true}
         />
         );
-        fireEvent.change(screen.getByLabelText("Type"), { target: { value: "Enum" } });
+        fireEvent.change(screen.getByRole("combobox", { name: /type/i }), { target: { value: "Enum" } });
         fireEvent.click(screen.getByRole('button', {name: /save and continue/i}));
         expect(screen.getByText(/be careful\. this will delete all child nodes and clones\./i)).toBeInTheDocument();
     });
@@ -202,8 +298,12 @@ describe("<CalculationItem />", () => {
             allowDelete={true}
         />
         );
-        fireEvent.change(screen.getByLabelText("Type"), { target: { value: "Boolean" } });
-        expect(screen.getByLabelText("Value Format")).toHaveValue("Boolean");
+        fireEvent.change(screen.getByRole('combobox', { name: /type/i }), {
+            target: { value: "Boolean" }
+        });
+        waitFor(() => {
+            expect(screen.getByLabelText("Value Format")).toHaveValue("Boolean");
+        });
         expect(screen.getByLabelText("Value Format").children).toHaveLength(1);
     });
 
