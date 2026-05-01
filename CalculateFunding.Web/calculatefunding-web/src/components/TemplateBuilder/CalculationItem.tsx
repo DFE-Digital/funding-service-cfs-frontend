@@ -41,6 +41,7 @@ export function CalculationItem({
   allowDelete,
 }: CalculationItemProps) {
   const [name, setName] = useState<string>(node.name);
+  const [externalCalculationName, setExternalCalculationName] = useState<string | undefined>(node.externalCalculationName );
   const [type, setType] = useState<CalculationType>(node.type);
   const [allowedEnumTypeValues, setAllowedEnumTypeValues] = useState<string>(
     node.allowedEnumTypeValues || ""
@@ -97,6 +98,11 @@ export function CalculationItem({
     const newName = e.target.value;
     setName(newName);
     validateName(newName);
+  };
+
+  const handleExternalCalculationNameChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const value = e.target.value;
+    setExternalCalculationName(value);
   };
 
   const handleTypeChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
@@ -295,6 +301,7 @@ export function CalculationItem({
       groupRate: aggregationType !== AggregrationType.GroupRate ? undefined : getGroupRate(),
       percentageChangeBetweenAandB:
         aggregationType !== AggregrationType.PercentageChangeBetweenAandB ? undefined : getPercentageChange(),
+      externalCalculationName: externalCalculationName ? externalCalculationName.trim() : undefined
     };
 
     await updateNode(updatedNode);
@@ -488,13 +495,13 @@ export function CalculationItem({
           }`}
         >
           <label className="govuk-label" htmlFor="calculation-name">
-            Name
+            Internal Calculation Name
           </label>
           {isEditMode ? (
             <>
               {errors.filter((e) => e.fieldName === "calculation-name").length === 0 ? (
                 <span id="calculation-name-hint" className="govuk-hint">
-                  The name of the calculation
+                  The name of the calculation for use in calculations
                 </span>
               ) : (
                 errors.map(
@@ -522,6 +529,23 @@ export function CalculationItem({
               </span>
             </div>
           )}
+        </div>
+        <div className={`govuk-form-group`}>
+          <label className="govuk-label" htmlFor="external-name">
+            External Calculation Name (optional) 
+            <p id="calculation-type" className="govuk-hint govuk-!-margin-bottom-1">
+              Providers will see this in allocation statement
+            </p>
+          </label>
+          <input
+            className="govuk-input"
+            id="external-name"
+            name="external-name"
+            type="text"
+            value={externalCalculationName ?? ""}
+            onChange={handleExternalCalculationNameChange}
+            aria-describedby="calculation-name-hint"
+          />
         </div>
         <div
           className={`govuk-form-group ${

@@ -106,6 +106,7 @@ export interface Calculation {
   groupRate?: GroupRate;
   percentageChangeBetweenAandB?: PercentageChangeBetweenAandB;
   children?: Array<FundingLineOrCalculation>;
+  externalCalculationName?: string;
 }
 
 export interface TemplateCalculation {
@@ -119,6 +120,7 @@ export interface TemplateCalculation {
   groupRate?: GroupRate;
   percentageChangeBetweenAandB?: PercentageChangeBetweenAandB;
   calculations: Array<TemplateCalculation>;
+  externalCalculationName?: string;
 }
 
 export interface TemplateResponse {
@@ -272,6 +274,7 @@ export interface CalculationUpdateModel extends UpdateModel {
   allowedEnumTypeValues?: string;
   groupRate?: GroupRate;
   percentageChangeBetweenAandB?: PercentageChangeBetweenAandB;
+  externalCalculationName?: string;
 }
 
 export interface CalculationDictionaryItem {
