@@ -111,7 +111,7 @@ export function DatasetHistory({ match }: RouteComponentProps<DatasetHistoryRout
                   <p className="govuk-body govuk-!-margin-bottom-0">Updated data source</p>
                   <a
                     className="govuk-link"
-                    target="self"
+                    target="_self"
                     tabIndex={-1}
                     href={`/api/datasets/download-dataset-file/${version.datasetId}/${version.version}`}
                   >
@@ -122,7 +122,7 @@ export function DatasetHistory({ match }: RouteComponentProps<DatasetHistoryRout
                       <p className="govuk-body govuk-!-margin-bottom-0 govuk-!-margin-top-4">Merge file</p>
                       <a
                         className="govuk-link"
-                        target="self"
+                        target="_self"
                         tabIndex={-1}
                         href={`/api/datasets/download-merge-file/${version.datasetId}/${version.version}`}
                       >
