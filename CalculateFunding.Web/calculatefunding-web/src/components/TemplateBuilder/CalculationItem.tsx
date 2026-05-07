@@ -530,15 +530,15 @@ export function CalculationItem({
             </div>
           )}
         </div>
-        <div className={`govuk-form-group`}>
+        <div className="govuk-form-group">
           <label className="govuk-label" htmlFor="external-name">
             External Calculation Name (optional) 
-            <p id="calculation-type" className="govuk-hint govuk-!-margin-bottom-1">
+            <span id="calculation-type" className="govuk-hint govuk-!-margin-bottom-1 govuk-!-margin-top-1">
               Providers will see this in allocation statement
-            </p>
+            </span>
           </label>
           <input
-            className="govuk-input"
+            className="govuk-input govuk-!-margin-top-1"
             id="external-name"
             name="external-name"
             type="text"
