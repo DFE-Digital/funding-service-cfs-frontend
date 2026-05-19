@@ -87,7 +87,7 @@ export function Admin() {
                 className={`govuk-form-group ${errors.filter((e) => e.fieldName === "managePermissions").length > 0 
                 ? "govuk-form-group--error": ""}`}
               >
-              <h1 className="govuk-heading-xl govuk-!-margin-bottom-3 govuk-!-margin-top-3">Manage user permission</h1>
+              <h1 className="govuk-heading-xl govuk-!-margin-bottom-3 govuk-!-margin-top-3">Manage user permissions</h1>
               {managePermissionsError && (
                   <p id="view-permissions-type" className="govuk-error-message">
                     <span className="govuk-visually-hidden">Error:</span>

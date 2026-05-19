@@ -51,7 +51,7 @@ export const PermissionsCategories: { [key: string]: Permission[] } = {
     Permission.CanCreateProfilePattern,
     Permission.CanEditProfilePattern,
   ],
-  "Specification": [
+  "Specifications": [
     Permission.CanApproveSpecification,
     Permission.CanCreateSpecification,
     Permission.CanEditSpecification,

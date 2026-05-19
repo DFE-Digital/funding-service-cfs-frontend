@@ -127,13 +127,14 @@ export function FundingStreamPermissionsAdmin() {
                 Start typing to select a funding stream you administer and download its user permissions as a CSV file
               </span>
                 {fundingStreamError && (
-                  <p id="user-select-error" className="govuk-error-message">
+                  <p className="govuk-error-message">
                     <span className="govuk-visually-hidden">Error:</span>
                       Select a funding stream to continue
                   </p>
                 )}
               {fundingStreams ? (
                 <AutoComplete
+                  componentId="fundingStream"
                   suggestions={fundingStreams.map(fs => fs.name)}
                   callback={onSelect}
                   error={fundingStreamError}

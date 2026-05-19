@@ -64,13 +64,14 @@ export function MyPermissions(): JSX.Element {
                 Start typing to select a funding stream and view your approval, editing and release permissions.
               </span>
                 {fundingStreamError && (
-                  <p id="user-select-error" className="govuk-error-message">
+                  <p id="fundingStream-error" className="govuk-error-message">
                     <span className="govuk-visually-hidden">Error:</span>
                     Select a funding stream to continue
                   </p>
                 )}
                 {permissions ? (
                   <AutoComplete
+                    componentId="fundingStream"
                     suggestions={permissions
                       .sort((a, b) => (a.fundingStreamName ?? a.fundingStreamId)
                         .localeCompare(b.fundingStreamName ?? b.fundingStreamId))
