@@ -360,6 +360,27 @@ ul.autocomplete {
   }
 }
 
+.autocomplete-option {
+  cursor: pointer;
+
+  &:hover {
+    background-color: #1d70b8;
+    color: #fff;
+  }
+}
+
+/* keyboard highlight */
+.autocomplete-option--active {
+  background-color: #1d70b8;
+  color: #fff;
+}
+
+/* When ANY item is hovered, disable active highlight everywhere */
+.autocomplete:hover .autocomplete-option--active {
+  background-color: transparent;
+  color: inherit;
+}
+
 .right-align {
   float: right;
 }

@@ -185,18 +185,18 @@ export function SelectIndividualPermissionsAdmin(): JSX.Element {
                   <label className="govuk-label govuk-!-margin-top-2" id="user-permissions" htmlFor="user-select">
                     <h2 className="govuk-heading-m">Select a user</h2>
                   </label>
-                  <p id="user-select" className="govuk-hint govuk-!-margin-bottom-3">
+                  <p className="govuk-hint govuk-!-margin-bottom-3">
                     Start typing to select from a list of current CFS users.
                   </p>
                   {userError && (
-                    <p id="user-select-error" className="govuk-error-message">
+                    <p  className="govuk-error-message">
                       <span className="govuk-visually-hidden">Error:</span>
                       Select a user to continue
                     </p>
                   )}
-                  <div id="user-select" className="autocomplete-wrapper">
+                  <div className="autocomplete-wrapper">
                     {users ? (
-                      <AutoComplete suggestions={users} callback={onUserSelected} error={userError} />
+                      <AutoComplete componentId="user-select" suggestions={users} callback={onUserSelected} error={userError} />
                     ) : (
                       <LoadingFieldStatus title="Loading..." />
                     )}
@@ -208,19 +208,20 @@ export function SelectIndividualPermissionsAdmin(): JSX.Element {
                     : ""
                 }`}>
                   <label className="govuk-label" htmlFor="fundingStream">
-                    <h2 className="govuk-heading-m">Select funding stream</h2>
+                    <h2 className="govuk-heading-m">Select a funding stream</h2>
                   </label>
-                  <div id="fundingStream" className="govuk-hint govuk-!-margin-bottom-3">
+                  <div className="govuk-hint govuk-!-margin-bottom-3">
                     Start typing to select a funding stream you administer.
                   </div>
                   {fundingStreamError && (
-                    <p id="user-select-error" className="govuk-error-message">
+                    <p className="govuk-error-message">
                       <span className="govuk-visually-hidden">Error:</span>
                       Select a funding stream to continue
                     </p>
                   )}
                   {fundingStreamsForAdmin ? (
                     <AutoComplete
+                      componentId="fundingStream"
                       suggestions={fundingStreamsForAdmin.map(fs => fs.name)}
                       callback={onFundingStreamSelect} error={fundingStreamError}
                     />) : (

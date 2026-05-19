@@ -31,9 +31,12 @@ export function AutoComplete({
 }: AutoCompleteProps) {
   function hideSuggestions(event: any) {
     if (event.target.className !== "autocomplete-option" && event.target.id !== "input-auto-complete" && event.target.id !== componentId) {
-      setAutoCompleteState((prevState) => {
-        return { ...prevState, showSuggestions: false };
-      });
+      setAutoCompleteState(prev => ({
+      ...prev,
+      showSuggestions: false
+    }));
+
+    setCurrentSearchIndex(0);
     }
   }
 
@@ -80,9 +83,10 @@ export function AutoComplete({
 
   function onClickInput(e: MouseEvent<HTMLInputElement>) {
     const userSelect = e.currentTarget.value;
-    setAutoCompleteState((prevState) => {
-      return { ...prevState, showSuggestions: !autoCompleteState.showSuggestions };
-    });
+    setAutoCompleteState(prev => ({
+      ...prev,
+      showSuggestions: true
+    }));
     setSuggestions(userSelect);
   }
 
@@ -146,6 +150,73 @@ export function AutoComplete({
   };
 
   const hasErrors = !!error;
+  
+  const KEY = {
+  DOWN: "ArrowDown",
+  UP: "ArrowUp",
+  ENTER: "Enter",
+  ESC: "Escape",
+} as const;
+
+function onKeyDown(e: React.KeyboardEvent<HTMLInputElement>) {
+  const { filteredSuggestions, showSuggestions, userInput } = autoCompleteState;
+
+  const openSuggestions = () => {
+    if (filteredSuggestions.length === 0) {
+      setSuggestions(userInput);
+    }
+
+    setAutoCompleteState((prev) => ({
+      ...prev,
+      showSuggestions: true,
+    }));
+    setCurrentSearchIndex(0);
+  };
+
+  // Open dropdown first
+  if (!showSuggestions) {
+    if (e.key === KEY.DOWN) {
+      e.preventDefault();
+      openSuggestions();
+    }
+    return;
+  }
+
+  switch (e.key) {
+    case KEY.DOWN: {
+      e.preventDefault();
+      if (filteredSuggestions.length === 0) return;
+      setCurrentSearchIndex((prev) => (prev < filteredSuggestions.length - 1 ? prev + 1 : 0));
+      break;
+    }
+
+    case KEY.UP: {
+      e.preventDefault();
+      if (filteredSuggestions.length === 0) return;
+      setCurrentSearchIndex((prev) => (prev > 0 ? prev - 1 : filteredSuggestions.length - 1));
+      break;
+    }
+
+    case KEY.ENTER: {
+      e.preventDefault();
+      const selected = filteredSuggestions[currentSearchIndex];
+      if (!selected) return;
+      searchItem(getValue(selected), getId(selected));
+      break;
+    }
+
+    case KEY.ESC: {
+      setAutoCompleteState((prev) => ({
+        ...prev,
+        showSuggestions: false,
+      }));
+      break;
+    }
+
+    default:
+      break;
+  }
+}
 
   return (
     <>
@@ -176,15 +247,30 @@ export function AutoComplete({
           onChange={onChange}
           onClick={(e) => onClickInput(e as React.MouseEvent<HTMLInputElement>)}
           value={autoCompleteState.userInput}
+          role="combobox"
+          aria-autocomplete="list"
+          aria-expanded={autoCompleteState.showSuggestions}
+          aria-controls="autocomplete-list"
+          aria-activedescendant={
+            autoCompleteState.filteredSuggestions[currentSearchIndex]
+              ? `autocomplete-option-${currentSearchIndex}`
+              : undefined
+          }
+          onKeyDown={onKeyDown}
         />
-        <ul hidden={!autoCompleteState.showSuggestions} className="govuk-list autocomplete">
+        <ul hidden={!autoCompleteState.showSuggestions} className="govuk-list autocomplete" id="autocomplete-list" role="listbox" >
           {autoCompleteState.filteredSuggestions.map((fs, index) => {
             const value = getValue(fs);
             const id = getId(fs);
             return (
-              <li
-                className="autocomplete-option"
+            <li
+              className={`autocomplete-option ${
+                currentSearchIndex === index ? "autocomplete-option--active" : ""
+              }`}
                 key={index}
+                role="option"
+                id={`autocomplete-option-${index}`}
+                aria-selected={currentSearchIndex === index}
                 value={value}
                 data-id={id}
                 data-testid={id}
