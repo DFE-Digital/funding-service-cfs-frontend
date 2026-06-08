@@ -78,6 +78,7 @@ export function FundingLineItem({
      const handleExternalFundingLineNameChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const newName = e.target.value;
         setexternalFundingLineName(newName);
+        validateExternalFundingLineName(newName);
     };
 
     const handleTypeChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
@@ -110,6 +111,19 @@ export function FundingLineItem({
         return node.templateLineId.toString() === fundingLineId;
     }
 
+    const validateExternalFundingLineName = (externalFundingLineName: string | undefined) => {
+        const fieldName = "exfl-name";
+        const MAX_CHAR_LENGTH = 256;
+
+        clearErrorMessages(fieldName);
+
+        if (!externalFundingLineName) return;
+
+        if(externalFundingLineName.trim().length > MAX_CHAR_LENGTH){
+            addErrorMessage("External Funding Line Name cannot exceed " + MAX_CHAR_LENGTH + " characters.", fieldName);
+        }
+    };
+
     const validateFundingLineId = (id: string) => {
         const fieldName = "funding-line-id";
         clearErrorMessages(fieldName);
@@ -119,7 +133,7 @@ export function FundingLineItem({
         }
 
         if (id.trim().length === 0) {
-            addErrorMessage("Funding Line ID must not be blank", fieldName);
+            addErrorMessage("Funding Line ID must not be blank.", fieldName);
         } else {
             const regExp = /^[0-9\b]+$/;
             if (!regExp.test(id)) {
@@ -134,7 +148,7 @@ export function FundingLineItem({
     };
 
     const handleFundingLineIdChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        clearErrorMessages();
+        clearErrorMessages("funding-line-id");
         const newFundingLineId = e.target.value.trim();
         setFundingLineId(newFundingLineId);
         validateFundingLineId(newFundingLineId);
