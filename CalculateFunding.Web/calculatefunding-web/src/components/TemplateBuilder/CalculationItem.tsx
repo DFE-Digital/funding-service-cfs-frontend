@@ -583,7 +583,7 @@ export function CalculationItem({
                     )
                 )
               )}
-              <input maxLength={256}
+              <input
                 className="govuk-input govuk-!-margin-top-1"
                 id="external-name"
                 name="external-name"
