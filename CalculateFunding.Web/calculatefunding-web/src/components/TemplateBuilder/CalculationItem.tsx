@@ -85,14 +85,38 @@ export function CalculationItem({
     const nameTrimmed = name.trim();
 
     if (nameTrimmed.length === 0) {
-      addErrorMessage("Name must be not be blank", fieldName);
+      addErrorMessage("Name must be not be blank.", fieldName);
       isValid = false;
     } else if (calcs.some((calc) => calc.name.trim() === nameTrimmed)) {
-      addErrorMessage("This name is already in use by another calculation", fieldName);
+      addErrorMessage("This name is already in use by another calculation.", fieldName);
       isValid = false;
     }
     return isValid;
   };
+
+  const validateExternalName = (externalName: string | undefined) => {
+    const fieldName = "external-name";
+    clearErrorMessages(fieldName);
+
+    //handles null inputs
+    if (!externalName) return true;
+
+    let ex_name_length = externalName.trim().length;
+
+    if(ex_name_length === 0){
+      addErrorMessage("External Calculation Name cannot only contain spaces.", fieldName);
+      return false;
+    }
+    
+    if(ex_name_length > 256){
+      addErrorMessage("External Calculation Name must not exceed 256 characters.", fieldName);
+      return false;
+    }
+
+    return true;
+  };
+
+  
 
   const handleNameChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const newName = e.target.value;
@@ -103,6 +127,7 @@ export function CalculationItem({
   const handleExternalCalculationNameChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const value = e.target.value;
     setExternalCalculationName(value);
+    validateExternalName(value);
   };
 
   const handleTypeChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
@@ -238,7 +263,7 @@ export function CalculationItem({
   };
 
   const handleTemplateCalculationIdChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    clearErrorMessages();
+    clearErrorMessages("calculation-id");
     const newId = e.target.value.trim();
     setTemplateCalculationId(newId);
     validateCalculationId(newId);
@@ -454,6 +479,7 @@ export function CalculationItem({
     clearErrorMessages();
     const isValidCalc = validateCalculationId(calculationId);
     const isValidName = validateName(name);
+    const isValidExternalCalculationName = validateExternalName(externalCalculationName);
     const isValidEnums = validateAllowedEnumTypeValues(allowedEnumTypeValues);
     const isValidNumerator = validateGroupRateNumerator(numerator);
     const isValidDenominator = validateGroupRateDenominator(denominator);
@@ -466,6 +492,7 @@ export function CalculationItem({
       isValidEnumTypeValues &&
       isValidCalc &&
       isValidName &&
+      isValidExternalCalculationName &&
       isValidEnums &&
       isValidNumerator &&
       isValidDenominator &&
@@ -487,8 +514,8 @@ export function CalculationItem({
     <div data-testid="sidebar-fundingcalc">
       <h2 className="govuk-heading-l">{isEditMode ? "Edit" : ""} Calculation</h2>
       <fieldset className="govuk-fieldset" key={node.id}>
-        <div
-          className={`govuk-form-group ${
+        
+        <div className={`govuk-form-group ${
             errors.filter((e) => e.fieldName === "calculation-name").length > 0
               ? "govuk-form-group--error"
               : ""
@@ -530,23 +557,50 @@ export function CalculationItem({
             </div>
           )}
         </div>
-        <div className="govuk-form-group">
+
+
+        <div className={`govuk-form-group ${
+            errors.filter((e) => e.fieldName === "external-name").length > 0
+              ? "govuk-form-group--error"
+              : ""
+          }`}>
           <label className="govuk-label" htmlFor="external-name">
             External Calculation Name (optional) 
-            <span id="calculation-type" className="govuk-hint govuk-!-margin-bottom-1 govuk-!-margin-top-1">
-              Providers will see this in allocation statement
-            </span>
           </label>
-          <input
-            className="govuk-input govuk-!-margin-top-1"
-            id="external-name"
-            name="external-name"
-            type="text"
-            value={externalCalculationName ?? ""}
-            onChange={handleExternalCalculationNameChange}
-            aria-describedby="calculation-name-hint"
-          />
+          {isEditMode ? (
+            <>
+              {errors.filter((e) => e.fieldName === "external-name").length === 0 ? (
+                <span id="external-name-hint" className="govuk-hint">
+                  Providers will see this in allocation statement
+                </span>
+              ) : (
+                errors.map(
+                  (error) =>
+                    error.fieldName === "external-name" && (
+                      <span key={error.id} className="govuk-error-message govuk-!-margin-bottom-1">
+                        <span className="govuk-visually-hidden">Error:</span> {error.message}
+                      </span>
+                    )
+                )
+              )}
+              <input maxLength={256}
+                className="govuk-input govuk-!-margin-top-1"
+                id="external-name"
+                name="external-name"
+                type="text"
+                value={externalCalculationName ?? ""}
+                onChange={handleExternalCalculationNameChange}
+              />
+            </>
+          ) : (
+            <div className="govuk-form-group govuk-!-margin-bottom-6">
+              <span id="calc-name" className="govuk-hint">
+                {name}
+              </span>
+            </div>
+          )}
         </div>
+
         <div
           className={`govuk-form-group ${
             errors.filter((e) => e.fieldName === "calculation-id").length > 0 ? "govuk-form-group--error" : ""
