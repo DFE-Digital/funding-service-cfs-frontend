@@ -1,13 +1,12 @@
 ﻿import React, { useEffect, useState } from "react";
 import { useHistory } from "react-router";
 import { Link } from "react-router-dom";
-import { Breadcrumb, Breadcrumbs } from "../../components/Breadcrumbs";
+import { BackLink } from "../../components/BackLink";
 import { LoadingStatus } from "../../components/LoadingStatus";
 import { Main } from "../../components/Main";
 import { MultipleErrorSummary } from "../../components/MultipleErrorSummary";
 import { PermissionStatus } from "../../components/PermissionStatus";
-import { FundingStreamAndPeriodSelection } from "../../components/TemplateBuilder/FundingStreamAndPeriodSelection";
-import { Title } from "../../components/Title";
+import { AutoComplete } from "components/AutoComplete";
 import { useTemplatePermissions } from "../../hooks/TemplateBuilder/useTemplatePermissions";
 import { useEffectOnce } from "../../hooks/useEffectOnce";
 import {
@@ -21,6 +20,7 @@ import {
   TemplatePermissions,
 } from "../../types/TemplateBuilderDefinitions";
 import { FundingPeriod, FundingStream } from "../../types/viewFundingTypes";
+import { bool } from "prop-types";
 const SafeLink = Link as any;
 
 export const CreateTemplate = () => {
@@ -40,6 +40,11 @@ export const CreateTemplate = () => {
     TemplatePermissions.Create,
   ]);
   const history = useHistory();
+  const maxCharacters = 200;
+  const remainingCharacters = maxCharacters - description.length;
+  const fundingStreamError = errors.find(e => e.fieldName === "fundingStreamId");
+  const fundingPeriodError = errors.find(e => e.fieldName === "fundingPeriodId");
+
 
   const fetchData = async () => {
     const result = await getAllFundingStreamsWithAvailablePeriods();
@@ -65,11 +70,9 @@ export const CreateTemplate = () => {
         if (permitted.length > 0) {
           const permittedFundingStreams = permitted.map((item) => item.fundingStream);
           setFundingStreams(permittedFundingStreams);
-          if (permittedFundingStreams && permittedFundingStreams.length > 0) {
-            setSelectedFundingStreamId(permittedFundingStreams[0].id);
-          }
+          setEnableSaveButton(true);
         } else {
-          addErrorMessage("There are no funding streams to display", "fundingStreamId");
+          addErrorMessage("There are no funding streams to display");
         }
       };
       loadData();
@@ -84,13 +87,12 @@ export const CreateTemplate = () => {
     if (!fundingPeriods || fundingPeriods.length === 0) {
       addErrorMessage(
         "No funding periods available for this funding stream. You will not be able to select a funding period if a template for this funding stream and period already exists. Please select a different funding stream.",
-        "fundingPeriodId"
+        "fundingStreamId"
       );
       setEnableSaveButton(false);
       return;
     }
     setFundingPeriods(fundingPeriods);
-    setSelectedFundingPeriodId(fundingPeriods[0].id);
     setEnableSaveButton(true);
   }
 
@@ -119,14 +121,21 @@ export const CreateTemplate = () => {
     setDescription(description);
   };
 
-  const handleFundingStreamChange = (fundingStreamId: string) => {
+  const handleFundingStreamChange = (fundingStreamName: string) => {
     clearErrorMessages();
-    setSelectedFundingStreamId(fundingStreamId);
+    const fundingStream = fundingStreams.sort((a, b) => (a.name ?? a.id).localeCompare(b.name ?? b.id))
+    .find((fs) => fs.name === fundingStreamName);
+    setSelectedFundingStreamId(fundingStream?.id);
+    setSelectedFundingPeriodId(undefined);
+    setEnableSaveButton(true);
   };
 
-  const handleFundingPeriodChange = (fundingPeriodId: string) => {
+  const handleFundingPeriodChange = (fundingPeriodName: string) => {
     clearErrorMessages();
-    setSelectedFundingPeriodId(fundingPeriodId);
+    const fundingPeriod = fundingPeriods.sort((a, b) => (a.name ?? a.id).localeCompare(b.name ?? b.id))
+    .find((fs) => fs.name === fundingPeriodName);
+    setSelectedFundingPeriodId(fundingPeriod?.id);
+    setEnableSaveButton(true);
   };
 
   const handleSaveClick = async () => {
@@ -135,20 +144,27 @@ export const CreateTemplate = () => {
     }
     setEnableSaveButton(false);
     try {
-      if (selectedFundingStreamId === undefined) {
-        addErrorMessage("Funding stream is not defined", "fundingStreamId");
-        return;
+      let hasError = false;
+      if (!selectedFundingStreamId) {
+        addErrorMessage("Select a funding stream to continue", "fundingStreamId");
+        setSelectedFundingStreamId(undefined);
+        hasError = true;
       }
-      if (selectedFundingPeriodId === undefined) {
-        addErrorMessage("Funding period is not defined", "fundingPeriodId");
-        return;
+      if (!selectedFundingPeriodId) {
+        addErrorMessage("Select a funding period to continue", "fundingPeriodId");
+        setSelectedFundingPeriodId(undefined);
+        hasError = true;
       }
+      if (hasError) return;
+      
+      const fundingStreamId = selectedFundingStreamId as string;
+      const fundingPeriodId = selectedFundingPeriodId as string;
 
       setSaveMessage("Saving template...");
 
       const result = await createNewDraftTemplate(
-        selectedFundingStreamId,
-        selectedFundingPeriodId,
+        fundingStreamId,
+        fundingPeriodId,
         description
       );
       if (result.status === 201) {
@@ -169,13 +185,11 @@ export const CreateTemplate = () => {
 
   return (
     <Main location={Section.Templates}>
-      <Breadcrumbs>
-        <Breadcrumb name="Home" url="/" />
-        <Breadcrumb name={"Templates"} url={"/Templates/List"} />
-      </Breadcrumbs>
-      <PermissionStatus requiredPermissions={missingPermissions} hidden={isLoading} />
-      <MultipleErrorSummary errors={errors} />
-
+       <BackLink to={"/Templates/List"} />  
+      <div className="govuk-grid-row">
+         <div className="govuk-grid-column-two-thirds">
+          <PermissionStatus requiredPermissions={missingPermissions} hidden={isLoading} />
+          <MultipleErrorSummary errors={errors} />
       <LoadingStatus
         title={"Loading options..."}
         description={"Please wait whilst the options are loading"}
@@ -185,51 +199,105 @@ export const CreateTemplate = () => {
         <form id="createTemplate">
           {!isLoading && (
             <>
-              <Title title="Create a new template" titleCaption="Build a new funding policy template" />
-              <FundingStreamAndPeriodSelection
-                hideFundingStreamSelection={false}
-                fundingStreams={fundingStreams}
-                fundingPeriods={fundingPeriods}
-                errors={errors}
-                onFundingStreamChange={handleFundingStreamChange}
-                onFundingPeriodChange={handleFundingPeriodChange}
-              />
+            <h1 className="govuk-heading-l govuk-!-margin-top-4">
+              Create a template
+            </h1>
+            <div className={`govuk-form-group ${errors.filter((e) => e.fieldName === "fundingStreamId").length > 0
+                ? "govuk-form-group--error"
+                : ""
+              }`}>
+ <h2 className="govuk-label-wrapper">
+              <label className="govuk-label govuk-label--m" htmlFor="description">
+                Select a funding stream
+              </label>
+              </h2>
+              <div id="desc-char-hint" className="govuk-hint">
+                    Start typing to select a funding stream from the list
+              </div>
+               {fundingStreamError && (
+                  <p id="fundingStream-error" className="govuk-error-message">
+                    <span className="govuk-visually-hidden">Error:</span>
+                    Select a funding stream to continue
+                  </p>
+                )}
+          {fundingStreams.length > 0 && !isLoading && (
+            <AutoComplete
+                                componentId="fundingStreamId"
+                                suggestions={fundingStreams
+                                  .sort((a, b) => (a.name ?? a.id)
+                                    .localeCompare(b.name ?? b.id))
+                                  .map((fs) => fs.name)
+                                  .filter((name): name is string => !!name)} // <- filter undefined
+                                callback={handleFundingStreamChange} error={fundingStreamError}
+                              />
+          )}
+            </div>
+            <div className={`govuk-form-group ${errors.filter((e) => e.fieldName === "fundingPeriodId").length > 0
+                ? "govuk-form-group--error"
+                : ""
+              }`}>
+ <h2 className="govuk-label-wrapper">
+              <label className="govuk-label govuk-label--m" htmlFor="description">
+                Select a funding period
+              </label>
+              </h2>
+              <div id="desc-char-hint" className="govuk-hint">
+                    Start typing to select a funding period from the list
+              </div>
+               {fundingPeriodError && (
+                  <p id="fundingStream-error" className="govuk-error-message">
+                    <span className="govuk-visually-hidden">Error:</span>
+                    Select a funding period to continue
+                  </p>
+                )}
+          {fundingStreams.length > 0 && (!selectedFundingStreamId || fundingPeriods.length > 0 ) && !isLoading && (
+            <AutoComplete
+                                componentId="fundingPeriodId"
+                                suggestions={fundingPeriods
+                                  .sort((a, b) => (a.name ?? a.id)
+                                    .localeCompare(b.name ?? b.id))
+                                  .map((fs) => fs.name)
+                                  .filter((name): name is string => !!name)} // <- filter undefined
+                                callback={handleFundingPeriodChange} error={fundingPeriodError}
+                              />
+          )}
+              </div>
               <div className="govuk-grid-row">
                 <div className="govuk-grid-column-full govuk-form-group">
-                  <label className="govuk-label" htmlFor="description">
-                    Description
-                  </label>
+                  <h2 className="govuk-label-wrapper">
+                    <label className="govuk-label govuk-label--m" htmlFor="description">
+                      Add a template description
+                    </label>
+                  </h2>
+                  <div id="desc-char-hint" className="govuk-hint">
+                    Include information related to this template that might help you or other users later
+                  </div>
                   <textarea
-                    className="govuk-textarea"
+                    className="govuk-textarea govuk-js-character-count govuk-!-margin-bottom-1"
                     id="description"
                     rows={8}
                     aria-describedby="description-hint"
-                    maxLength={1000}
+                    maxLength={200}
                     onChange={handleDescriptionChange}
                   />
+                <div id="desc-char-info" className="govuk-hint govuk-character-count__message">
+                    You have {remainingCharacters} characters remaining
+              </div>
                 </div>
               </div>
               <div className="govuk-grid-row">
                 <div className="govuk-grid-column-full">
-                  {selectedFundingPeriodId && selectedFundingStreamId && (
+                  {(
                     <button
                       className="govuk-button"
                       data-testid="save"
                       onClick={handleSaveClick}
                       disabled={!enableSaveButton}
                     >
-                      Create Template
+                      Save
                     </button>
                   )}
                   &nbsp;
-                  <SafeLink
-                    id="cancel-create-template"
-                    to="/Templates/List"
-                    className="govuk-button govuk-button--secondary"
-                    data-module="govuk-button"
-                  >
-                    Cancel
-                  </SafeLink>
                   {saveMessage.length > 0 ? <span className="govuk-error-message">{saveMessage}</span> : null}
                 </div>
               </div>
@@ -237,6 +305,8 @@ export const CreateTemplate = () => {
           )}
         </form>
       )}
+        </div>
+      </div>
     </Main>
   );
 };

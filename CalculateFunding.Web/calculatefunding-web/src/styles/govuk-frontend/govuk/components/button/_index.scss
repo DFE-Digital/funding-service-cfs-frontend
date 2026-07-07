@@ -16,6 +16,12 @@
   $govuk-warning-button-hover-colour: govuk-shade($govuk-warning-button-colour, 20%);
   $govuk-warning-button-shadow-colour: govuk-shade($govuk-warning-button-colour, 60%);
   $govuk-warning-button-text-colour: govuk-colour("white");
+  
+  // Blue button variables
+  $govuk-Blue-button-colour: govuk-colour("blue");
+  $govuk-Blue-button-hover-colour: govuk-shade($govuk-Blue-button-colour, 20%);
+  $govuk-Blue-button-shadow-colour: govuk-shade($govuk-Blue-button-colour, 60%);
+  $govuk-Blue-button-text-colour: govuk-colour("white");
 
   // Because the shadow (s0) is visually 'part of' the button, we need to reduce
   // the height of the button to compensate by adjusting its padding (s1) and
@@ -233,6 +239,38 @@
 
       &[disabled] {
         background-color: $govuk-warning-button-colour;
+      }
+    }
+  }
+
+    .govuk-button--Blue {
+    background-color: $govuk-Blue-button-colour;
+    box-shadow: 0 $button-shadow-size 0 $govuk-Blue-button-shadow-colour;
+
+    &,
+    &:link,
+    &:visited,
+    &:active,
+    &:hover {
+      color: $govuk-Blue-button-text-colour;
+    }
+
+    // alphagov/govuk_template includes a specific a:link:focus selector
+    // designed to make unvisited links a slightly darker blue when focussed, so
+    // we need to override the text colour for that combination of selectors so
+    // so that unvisited links styled as buttons do not end up with dark blue
+    // text when focussed.
+    @include govuk-compatibility(govuk_template) {
+      &:link:focus {
+        color: $govuk-Blue-button-text-colour;
+      }
+    }
+
+    &:hover {
+      background-color: $govuk-Blue-button-hover-colour;
+
+      &[disabled] {
+        background-color: $govuk-Blue-button-colour;
       }
     }
   }

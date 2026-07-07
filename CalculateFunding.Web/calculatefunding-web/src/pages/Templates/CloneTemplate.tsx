@@ -3,8 +3,7 @@ import React, { useState } from "react";
 import { useHistory } from "react-router";
 import { useParams } from "react-router-dom";
 
-import { Breadcrumb, Breadcrumbs } from "../../components/Breadcrumbs";
-import { CancelLink } from "../../components/CancelLink";
+import { BackLink } from "../../components/BackLink";
 import { LoadingStatus } from "../../components/LoadingStatus";
 import { Main } from "../../components/Main";
 import { MultipleErrorSummary } from "../../components/MultipleErrorSummary";
@@ -22,6 +21,7 @@ import { ErrorMessage } from "../../types/ErrorMessage";
 import { Section } from "../../types/Sections";
 import { TemplatePermissions, TemplateResponse } from "../../types/TemplateBuilderDefinitions";
 import { FundingPeriod, FundingStream } from "../../types/viewFundingTypes";
+import { AutoComplete } from "components/AutoComplete";
 
 export interface TemplateVersionRoute {
   templateId: string;
@@ -43,6 +43,9 @@ export const CloneTemplate = () => {
     TemplatePermissions.Create,
   ]);
   const history = useHistory();
+  const maxCharacters = 200;
+  const remainingCharacters = maxCharacters - description.length;
+  const fundingPeriodError = errors.find(e => e.fieldName === "fundingPeriod");
 
   const fetchAvailableFundingConfigurations = async () => {
     const result = await getAllFundingStreamsWithAvailablePeriods();
@@ -135,13 +138,17 @@ export const CloneTemplate = () => {
       return;
     }
     setFundingPeriods(fundingPeriods);
-    setSelectedFundingPeriodId(fundingPeriods[0].id);
     setEnableSaveButton(true);
   }
 
-  const handleFundingPeriodChange = (fundingPeriodId: string) => {
+  const handleFundingPeriodChange = (fundingPeriodName: string) => {
     clearErrorMessages();
-    setSelectedFundingPeriodId(fundingPeriodId);
+
+    const fundingPeriod = fundingPeriods.sort((a, b) => (a.name ?? a.id).localeCompare(b.name ?? b.id))
+    .find((fs) => fs.name === fundingPeriodName);
+    
+    setSelectedFundingPeriodId(fundingPeriod?.id);
+    setEnableSaveButton(true);
   };
 
   const handleSaveClick = async () => {
@@ -150,8 +157,9 @@ export const CloneTemplate = () => {
     }
     setEnableSaveButton(false);
     try {
-      if (selectedFundingPeriodId === undefined) {
-        addErrorMessage("Funding period is not defined", "fundingPeriodId");
+      if (!selectedFundingPeriodId) {
+        addErrorMessage("Select a funding period to continue", "fundingPeriod");
+        setSelectedFundingPeriodId(undefined);
         return;
       }
 
@@ -182,26 +190,9 @@ export const CloneTemplate = () => {
 
   return (
     <Main location={Section.Templates}>
-      <Breadcrumbs>
-        <Breadcrumb name="Home" url="/" />
-        <Breadcrumb name={"Templates"} url={"/Templates/List"} />
-        <Breadcrumb
-          name={isLoading ? "Loading..." : templateToClone ? templateToClone.name : "Template"}
-          url={`/Templates/${templateId}/Edit`}
-        />
-        <Breadcrumb
-          name={
-            isLoading
-              ? "Loading..."
-              : templateToClone
-              ? `Version ${templateToClone.majorVersion}.${templateToClone.minorVersion}`
-              : ""
-          }
-          url={
-            templateToClone && `/Templates/${templateToClone.templateId}/Versions/${templateToClone.version}`
-          }
-        />
-      </Breadcrumbs>
+      <BackLink to={`/Templates/${templateId}/Edit?version=${version}`} />
+      <div className="govuk-grid-row">
+        <div className="govuk-grid-column-two-thirds">
       <PermissionStatus requiredPermissions={missingPermissions} hidden={isLoading} />
       <MultipleErrorSummary errors={canCreateTemplate ? errors : []} />
       <LoadingStatus
@@ -209,60 +200,95 @@ export const CloneTemplate = () => {
         description={"Please wait whilst the options are loading"}
         hidden={!isLoading}
       />
-      <Title
-        title="Clone a template"
-        titleCaption={
-          templateToClone &&
-          `Clone a template of ${templateToClone.name} version ${templateToClone.majorVersion}.${templateToClone.minorVersion}`
-        }
-      />
-
       {canCreateTemplate && (
         <form id="cloneTemplate">
-          {fundingStream && !isLoading && (
-            <FundingStreamAndPeriodSelection
-              hideFundingStreamSelection={true}
-              selectedFundingStreamId={fundingStream.id}
-              selectedFundingPeriodId={selectedFundingPeriodId}
-              fundingStreams={[fundingStream]}
-              fundingPeriods={fundingPeriods}
-              errors={errors}
-              onFundingPeriodChange={handleFundingPeriodChange}
-            />
+      <h1 className="govuk-heading-l govuk-!-margin-top-4">
+        <span className="govuk-caption-l">Templates</span>
+        Clone a template
+      </h1>
+      <h2 className="govuk-heading-m govuk-!-margin-top-6 govuk-!-margin-bottom-6">
+        Template name: {templateToClone?.name}
+      </h2>
+      <p className="govuk-body govuk-!-margin-top-6 govuk-!-margin-bottom-6">
+        <span className="govuk-tag govuk-tag--grey">
+          v{templateToClone?.majorVersion}.{templateToClone?.minorVersion} {templateToClone?.status}
+        </span>
+      </p>
+      <div className={`govuk-form-group ${errors.filter((e) => e.fieldName === "fundingPeriod").length > 0
+                ? "govuk-form-group--error"
+                : ""
+              }`}>
+ <h2 className="govuk-label-wrapper">
+              <label className="govuk-label govuk-label--m" htmlFor="description">
+                Select a funding period
+              </label>
+              </h2>
+              <div id="desc-char-hint" className="govuk-hint">
+                    Start typing to select a funding period from the list
+              </div>
+               {fundingPeriodError && (
+                  <p id="fundingStream-error" className="govuk-error-message">
+                    <span className="govuk-visually-hidden">Error:</span>
+                    Select a funding stream to continue
+                  </p>
+                )}
+          {fundingPeriods.length > 0 && !isLoading && (
+            <AutoComplete
+                                componentId="fundingPeriodId"
+                                suggestions={fundingPeriods
+                                  .sort((a, b) => (a.name ?? a.id)
+                                    .localeCompare(b.name ?? b.id))
+                                  .map((fs) => fs.name)
+                                  .filter((name): name is string => !!name)} // <- filter undefined
+                                callback={handleFundingPeriodChange} error={fundingPeriodError}
+                              />
           )}
+              </div>
+         
+
           <div className="govuk-grid-row">
             <div className="govuk-grid-column-full">
-              <label className="govuk-label" htmlFor="description">
-                Template description
+              <h2 className="govuk-label-wrapper">
+              <label className="govuk-label govuk-label--m" htmlFor="description">
+                Add a template description
               </label>
+              </h2>
+              <div id="desc-char-hint" className="govuk-hint">
+                    Include information related to this template that might help you or other users later
+              </div>
               <textarea
-                className="govuk-textarea"
+                className="govuk-textarea govuk-js-character-count govuk-!-margin-bottom-1"
                 id="description"
                 rows={8}
                 aria-describedby="description-hint"
-                maxLength={1000}
+                maxLength={200}
                 onChange={handleDescriptionChange}
               />
+              <div id="desc-char-info" className="govuk-hint govuk-character-count__message">
+                    You have {remainingCharacters} characters remaining
+              </div>
             </div>
           </div>
           <div className="govuk-grid-row">
             <div className="govuk-grid-column-full govuk-body-m">
-              {selectedFundingPeriodId && (
+              {(
                 <button
-                  className="govuk-button govuk-!-margin-right-2"
+                  className="govuk-button govuk-!-margin-top-5 govuk-!-margin-right-2"
                   data-testid="save"
                   onClick={handleSaveClick}
                   disabled={!enableSaveButton}
                 >
-                  Clone Template
+                  Clone
                 </button>
               )}
               {saveMessage.length > 0 ? <span className="govuk-error-message">{saveMessage}</span> : null}
-              <CancelLink to={`/Templates/${templateId}/Edit?version=${version}`} className="govuk-button govuk-button--secondary" />
             </div>
           </div>
         </form>
       )}
+        </div>
+      </div>
+
     </Main>
   );
 };
