@@ -1,204 +1,231 @@
-﻿import { render, screen, waitFor } from "@testing-library/react";
-import React from "react";
+﻿import React from "react";
 import * as redux from "react-redux";
+import { render, screen, waitFor, fireEvent } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
-import { QueryClientProviderTestWrapper } from "tests/Hooks/QueryClientProviderTestWrapper";
+import { createMemoryHistory } from "history";
+import { Router } from "react-router-dom";
 
 import { ListTemplates } from "../../../pages/Templates/ListTemplates";
-import { FundingStreamPermissions } from "../../../types/FundingStreamPermissions";
-import { fakery } from "../../fakes/fakery";
-import { buildPermissions } from "../../fakes/testFactories";
-import { waitForLoadingToFinish } from "../../testing-utils";
-import { useTemplateSearchUtils } from "../../testing-utils/useTemplateSearchUtils";
+import { useTemplateSearch } from "../../../hooks/TemplateBuilder/useTemplateSearch";
+import { useTemplatePermissions } from "../../../hooks/TemplateBuilder/useTemplatePermissions";
+import { TemplatePermissions, TemplateStatus } from "../../../types/TemplateBuilderDefinitions";
 
-describe("List Templates tests", () => {
+jest.mock("../../../hooks/TemplateBuilder/useTemplateSearch");
+jest.mock("../../../hooks/TemplateBuilder/useTemplatePermissions");
 
-  describe("List Templates when I don't have permissions to create templates", () => {
-    beforeEach(() => {
-      useSelectorSpy.mockReturnValue(noPermissionsState);
-      withTemplateSearchResponse([], {})
+const mockUseTemplateSearch = useTemplateSearch as jest.Mock;
+const mockUseTemplatePermissions = useTemplatePermissions as jest.Mock;
+
+const renderPage = () =>
+  render(
+    <MemoryRouter>
+      <ListTemplates />
+    </MemoryRouter>
+  );
+
+const mockTemplate1 = {
+  id: "111",
+  name: "Template #1",
+  lastUpdatedDate: "2026-01-01T10:00:00Z",
+  lastUpdatedAuthorName: "Alice",
+  currentMajorVersion: 1,
+  currentMinorVersion: 0,
+  status: TemplateStatus.Draft,
+};
+
+const mockTemplate2 = {
+  id: "222",
+  name: "Template #2",
+  lastUpdatedDate: "2026-01-02T10:00:00Z",
+  lastUpdatedAuthorName: "Bob",
+  currentMajorVersion: 2,
+  currentMinorVersion: 1,
+  status: TemplateStatus.Published,
+};
+
+describe("ListTemplates", () => {
+  afterEach(() => jest.clearAllMocks());
+
+  describe("permissions", () => {
+    it("shows create button when user can create templates", async () => {
+      mockUseTemplatePermissions.mockReturnValue({
+        canCreateTemplate: true,
+        missingPermissions: [],
+      });
+
+      mockUseTemplateSearch.mockReturnValue({
+        templateSearchResponse: { results: [] },
+        isLoadingTemplateSearchResults: false,
+      });
+
+      renderPage();
+
+      expect(await screen.findByTestId("create-template-link")).toBeInTheDocument();
     });
-    afterEach(() => jest.resetAllMocks())
 
-    it("does not render a create template link", async () => {
-      await renderListTemplatesPage();
-      expect(spy).toBeCalled();
+    it("does not show create button when user cannot create templates", async () => {
+      mockUseTemplatePermissions.mockReturnValue({
+        canCreateTemplate: false,
+        missingPermissions: ["Create"],
+      });
+
+      mockUseTemplateSearch.mockReturnValue({
+        templateSearchResponse: { results: [] },
+        isLoadingTemplateSearchResults: false,
+      });
+
+      renderPage();
+
       await waitFor(() => {
         expect(screen.queryByTestId("create-template-link")).not.toBeInTheDocument();
       });
-    });
 
-    it("does not render a permission status warning", async () => {
-      await renderListTemplatesPage();
-      await waitFor(() => expect(screen.queryByTestId("permission-alert-message")).toBeInTheDocument());
+      expect(screen.getByText(/read-only access/i)).toBeInTheDocument();
     });
   });
 
-  describe("List Templates when I have permissions to create templates", () => {
-    beforeEach(() => {
-      useSelectorSpy.mockReturnValue(permissionsState);
-      withTemplateSearchResponse([mockTemplate1, mockTemplate2], {})
-    });
-    afterEach(() => jest.resetAllMocks())
-
-    it("renders a create template link", async () => {
-      await renderListTemplatesPage();
-      await waitFor(() => {
-        expect(screen.queryByTestId("create-template-link")).toBeInTheDocument();
-        expect(screen.queryByTestId("create-template-link")).toHaveAttribute(
-          "href",
-          expect.stringMatching("/Templates/Create")
-        );
+  describe("loading state", () => {
+    it("shows loading indicator", () => {
+      mockUseTemplatePermissions.mockReturnValue({
+        canCreateTemplate: true,
+        missingPermissions: [],
       });
-    });
 
-    it("does not render a permission status warning", async () => {
-      await renderListTemplatesPage();
-      await waitFor(() => expect(screen.queryByTestId("permission-alert-message")).not.toBeInTheDocument());
+      mockUseTemplateSearch.mockReturnValue({
+        templateSearchResponse: null,
+        isLoadingTemplateSearchResults: true,
+      });
+
+      renderPage();
+
+      expect(screen.getByText(/loading templates list/i)).toBeInTheDocument();
     });
   });
 
-  describe("List Templates when there are NO templates to list", () => {
-    beforeEach(() => {
-      useSelectorSpy.mockReturnValue(permissionsState);
-      withTemplateSearchResponse([], {})
-    });
-    afterEach(() => jest.clearAllMocks());
+  describe("empty results", () => {
+    it("shows empty state when no results returned", async () => {
+      mockUseTemplatePermissions.mockReturnValue({
+        canCreateTemplate: true,
+        missingPermissions: [],
+      });
 
-    it("does not render the table of results", async () => {
-      await renderListTemplatesPage();
-      await waitFor(() => expect(spy).toBeCalled());
+      mockUseTemplateSearch.mockReturnValue({
+        templateSearchResponse: { results: [] },
+        isLoadingTemplateSearchResults: false,
+      });
+
+      renderPage();
+
+      expect(await screen.findByText(/showing 0 results/i)).toBeInTheDocument();
       expect(screen.queryByTestId("template-results")).not.toBeInTheDocument();
     });
-
-    it("renders the no results message", async () => {
-      await renderListTemplatesPage();
-      await waitFor(() => expect(spy).toBeCalled());
-      expect(screen.queryAllByText("There are no records to match your search")).toHaveLength(1);
-    });
-
-    it("does not render the pagination controls", async () => {
-      await renderListTemplatesPage();
-
-      await waitFor(() => expect(spy).toBeCalled());
-      expect(screen.queryByText(/Next/)).toBeNull();
-    });
   });
 
-  describe("List Templates when there are templates to list", () => {
-    beforeEach(() => {
-      useSelectorSpy.mockReturnValue(permissionsState);
-      withTemplateSearchResponse([mockTemplate1, mockTemplate2], {})
-    });
-    afterEach(() => jest.clearAllMocks());
+  describe("with results", () => {
+    it("renders templates table", async () => {
+      mockUseTemplatePermissions.mockReturnValue({
+        canCreateTemplate: true,
+        missingPermissions: [],
+      });
 
-    it("fetches template data using searchForTemplates", async () => {
-      await renderListTemplatesPage();
-      await waitFor(() => expect(spy).toBeCalled());
-    });
+      mockUseTemplateSearch.mockReturnValue({
+        templateSearchResponse: {
+          results: [mockTemplate1, mockTemplate2],
+          pagerState: { currentPage: 1, lastPage: 2 },
+          startItemNumber: 1,
+          endItemNumber: 2,
+          totalCount: 2,
+        },
+        isLoadingTemplateSearchResults: false,
+      });
 
-    it("does not render a permission status warning", async () => {
-      await renderListTemplatesPage();
-      await waitFor(() => expect(spy).toBeCalled());
-      await waitForLoadingToFinish();
-
-      expect(screen.queryByTestId("permission-alert-message")).not.toBeInTheDocument();
-    });
-
-    it("renders the two template results", async () => {
-      await renderListTemplatesPage();
-      await waitFor(() => expect(spy).toBeCalled());
-      await waitForLoadingToFinish();
+      renderPage();
 
       expect(await screen.findByTestId("template-results")).toBeInTheDocument();
-      expect(screen.queryByText(/Template #1/)).toBeInTheDocument();
-      expect(screen.queryByText(/Template #2/)).toBeInTheDocument();
-      expect(document.querySelectorAll("[data-testid^='template-result-']")).toHaveLength(2);
-      expect(screen.getByTestId(`template-result-${mockTemplate1.id}`)).toBeInTheDocument();
-      expect(screen.getByTestId(`template-result-${mockTemplate2.id}`)).toBeInTheDocument();
+
+      expect(screen.getByText("Template #1")).toBeInTheDocument();
+      expect(screen.getByText("Template #2")).toBeInTheDocument();
+
+      expect(screen.getByTestId("template-result-111")).toBeInTheDocument();
+      expect(screen.getByTestId("template-result-222")).toBeInTheDocument();
     });
 
-    it("renders the template status as 'In Progress' when Draft and current", async () => {
-      await renderListTemplatesPage();
-      await waitFor(() => expect(spy).toBeCalled());
-      await waitForLoadingToFinish();
+    it("renders pagination and results summary", async () => {
+      mockUseTemplatePermissions.mockReturnValue({
+        canCreateTemplate: true,
+        missingPermissions: [],
+      });
 
-      expect(await screen.findByTestId("template-results")).toBeInTheDocument();
-      expect(document.querySelectorAll("[data-testid^='template-result-']")[0]).toHaveTextContent(
-        "In Progress"
-      );
+      mockUseTemplateSearch.mockReturnValue({
+        templateSearchResponse: {
+          results: [mockTemplate1],
+          pagerState: { currentPage: 1, lastPage: 5 },
+          startItemNumber: 1,
+          endItemNumber: 1,
+          totalCount: 10,
+        },
+        isLoadingTemplateSearchResults: false,
+      });
+
+      renderPage();
+
+      expect(await screen.findByText(/showing 1 to 1 of 10 results/i)).toBeInTheDocument();
     });
 
-    it("renders link to edit template", async () => {
-      await renderListTemplatesPage();
-      await waitFor(() => expect(spy).toBeCalled());
-      await waitForLoadingToFinish();
+    it("navigates when template name clicked", async () => {
+      const history = createMemoryHistory();
 
-      expect(await screen.findByTestId("template-results")).toBeInTheDocument();
-      expect(screen.getByTestId(`template-link-${mockTemplate1.id}`)).toHaveAttribute(
-        "href",
-        `/Templates/${mockTemplate1.id}/Edit`
+      mockUseTemplatePermissions.mockReturnValue({
+        canCreateTemplate: true,
+        missingPermissions: [],
+      });
+
+      mockUseTemplateSearch.mockReturnValue({
+        templateSearchResponse: {
+          results: [mockTemplate1],
+        },
+        isLoadingTemplateSearchResults: false,
+      });
+
+      render(
+        <Router history={history}>
+          <ListTemplates />
+        </Router>
       );
-      expect(screen.getByTestId(`template-link-${mockTemplate2.id}`)).toHaveAttribute(
-        "href",
-        `/Templates/${mockTemplate2.id}/Edit`
-      );
+
+      const link = await screen.findByText("Template #1");
+      fireEvent.click(link);
+
+      expect(history.location.pathname).toBe("/Templates/111/Edit");
     });
 
-    it("renders link to template versions", async () => {
-      await renderListTemplatesPage();
-      await waitFor(() => expect(spy).toBeCalled());
-      await waitForLoadingToFinish();
+    it("adds disableUndo when shift-clicking template", async () => {
+      const history = createMemoryHistory();
 
-      expect(await screen.findByTestId("template-results")).toBeInTheDocument();
-      expect(screen.getByTestId(`versions-link-${mockTemplate1.id}`)).toHaveAttribute(
-        "href",
-        `/Templates/${mockTemplate1.id}/Versions`
+      mockUseTemplatePermissions.mockReturnValue({
+        canCreateTemplate: true,
+        missingPermissions: [],
+      });
+
+      mockUseTemplateSearch.mockReturnValue({
+        templateSearchResponse: {
+          results: [mockTemplate1],
+        },
+        isLoadingTemplateSearchResults: false,
+      });
+
+      render(
+        <Router history={history}>
+          <ListTemplates />
+        </Router>
       );
-      expect(screen.getByTestId(`versions-link-${mockTemplate2.id}`)).toHaveAttribute(
-        "href",
-        `/Templates/${mockTemplate2.id}/Versions`
-      );
+
+      const link = await screen.findByText("Template #1");
+
+      fireEvent.click(link, { shiftKey: true });
+
+      expect(history.location.pathname).toBe("/Templates/111/Edit");
+      expect(history.location.search).toContain("disableUndo=true");
     });
   });
-
-  const useSelectorSpy = jest.spyOn(redux, "useSelector");
-
-  const mockTemplate1 = fakery.makeTemplateSearchResult({
-    id: "1111111",
-    name: "Template #1",
-    fundingStreamId: "DSG",
-    fundingPeriodId: "1920",
-  });
-  const mockTemplate2 = fakery.makeTemplateSearchResult({
-    id: "2222222",
-    name: "Template #2",
-    fundingStreamName: "Potions and Spells Grant",
-    fundingPeriodName: "2019-2020",
-  });
-
-  const noPermissionsState: FundingStreamPermissions[] = [buildPermissions({ fundingStreamId: "DSG" })];
-  const permissionsState: FundingStreamPermissions[] = [
-    buildPermissions({
-      fundingStreamId: "DSG",
-      actions: [
-        (p) => (p.canCreateTemplates = true),
-        (p) => (p.canEditTemplates = true),
-        (p) => (p.canApproveTemplates = true),
-      ],
-    }),
-  ];
-
-  const { spy, withTemplateSearchResponse } = useTemplateSearchUtils;
-
-  const renderListTemplatesPage = async () => {
-    return render(
-      <MemoryRouter>
-        <QueryClientProviderTestWrapper>
-          <ListTemplates/>
-        </QueryClientProviderTestWrapper>
-      </MemoryRouter>
-    );
-  };
-
 });

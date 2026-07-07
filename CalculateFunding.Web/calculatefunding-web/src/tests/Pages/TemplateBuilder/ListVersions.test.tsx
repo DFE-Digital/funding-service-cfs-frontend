@@ -5,62 +5,133 @@ import { MemoryRouter } from "react-router-dom";
 import { ListVersions } from "../../../pages/Templates/ListVersions";
 import { fakery } from "../../fakes/fakery";
 import { QueryClientProviderTestWrapper } from "../../Hooks/QueryClientProviderTestWrapper";
-import { showDebugMain } from "../../testing-utils";
 import { useTemplateUtils } from "../../testing-utils/useTemplateUtils";
 import { useTemplateVersionsUtils } from "../../testing-utils/useTemplateVersionsUtils";
+import { TemplateStatus } from "types/TemplateBuilderDefinitions";
 
-describe("Template Versions page when there are two versions and I have no permissions ", () => {
-
-  beforeEach(() => {
-    useTemplateVersionsUtils
-      .withTemplateVersionsResponse(
-        [
-          fakery.makeTemplateVersion({ version: 1, fundingStreamName: "Stream 1" }),
-          fakery.makeTemplateVersion({ version: 2, fundingStreamName: "Stream 2" })
-        ]);
-    useTemplateUtils.withTemplateResponse(fakery.makeTemplate({}));
-  });
-
+describe("ListVersions", () => {
   afterEach(() => {
     jest.resetAllMocks();
   });
 
-  it("does render versions list correctly", async () => {
-    renderPage();
-    showDebugMain()
-    await waitFor(() => {
-      expect(screen.getByTestId("version-1")).toBeInTheDocument();
-      expect(screen.getByTestId("version-2")).toBeInTheDocument();
-    });
-  });
-
-  describe("Template Versions page displays no results when filtered search returns no versions", () => {
-
+  describe("when versions exist", () => {
     beforeEach(() => {
-      useTemplateVersionsUtils
-        .withTemplateVersionsResponse(
-          []);
+      useTemplateVersionsUtils.withTemplateVersionsResponse([
+  fakery.makeTemplateVersion({
+    version: 1,
+    majorVersion: 1,
+    minorVersion: 0,
+    status: TemplateStatus.Draft,
+  }),
+  fakery.makeTemplateVersion({
+    version: 2,
+    majorVersion: 2,
+    minorVersion: 0,
+    status: TemplateStatus.Published,
+  }),
+]);
+
       useTemplateUtils.withTemplateResponse(fakery.makeTemplate({}));
     });
 
-    afterEach(() => {
-      jest.resetAllMocks();
+    it("renders the page heading correctly", async () => {
+      renderPage();
+
+      expect(
+        screen.getByRole("heading", {
+          name: "Check the template version history",
+        })
+      ).toBeInTheDocument();
+
+      expect(
+        screen.getByText(
+          "Check template version details or restore a previous template version."
+        )
+      ).toBeInTheDocument();
     });
 
-    it("does render no results correctly", async () => {
+    it("renders versions list correctly", async () => {
       renderPage();
+
+      await waitFor(() => {
+        expect(screen.getByTestId("version-1")).toBeInTheDocument();
+        expect(screen.getByTestId("version-2")).toBeInTheDocument();
+      });
+    });
+
+    it("renders updated version labels", async () => {
+      renderPage();
+
+      await waitFor(() => {
+        expect(screen.getByText("V1.0")).toBeInTheDocument();
+        expect(screen.getByText("V2.0")).toBeInTheDocument();
+      });
+    });
+
+  it("renders filter sidebar", async () => {
+  renderPage();
+
+  expect(await screen.findByText("Filters")).toBeInTheDocument();
+  expect(screen.getByText("Selected filters")).toBeInTheDocument();
+
+  expect(await screen.findByTestId("status-1")).toBeInTheDocument();
+  expect(await screen.findByTestId("status-2")).toBeInTheDocument();
+
+  expect(screen.getByText("Published")).toBeInTheDocument();
+});
+  });
+
+  describe("when filtered search returns no versions", () => {
+    beforeEach(() => {
+      useTemplateVersionsUtils.withTemplateVersionsResponse([]);
+      useTemplateUtils.withTemplateResponse(fakery.makeTemplate({}));
+    });
+
+    it("renders no results correctly", async () => {
+      renderPage();
+
       await waitFor(() => {
         expect(screen.getByTestId("no-results")).toBeVisible();
-        expect(screen.queryByText("There are no records to match your search")).toBeInTheDocument();
+        expect(
+          screen.getByText("There are no records to match your search")
+        ).toBeInTheDocument();
       });
+    });
+  });
+
+  describe("when loading", () => {
+  beforeEach(() => {
+    useTemplateUtils.spy.mockReturnValue({
+      template: undefined,
+      isLoadingTemplate: true,
+    });
+
+    useTemplateVersionsUtils.spy.mockReturnValue({
+      templateVersions: undefined,
+      isLoadingTemplateVersions: true,
+    });
+  });
+
+    it("renders loading state only", () => {
+      renderPage();
+
+      expect(screen.getByText("Loading")).toBeInTheDocument();
+      expect(
+        screen.getByText("Please wait whilst the template versions are loading")
+      ).toBeInTheDocument();
+
+      expect(
+        screen.queryByText("Check the template version history")
+      ).not.toBeInTheDocument();
     });
   });
 });
 
-const renderPage = () => render(
-  <MemoryRouter>
-    <QueryClientProviderTestWrapper>
-      <ListVersions/>
-    </QueryClientProviderTestWrapper>
-  </MemoryRouter>
-);
+const renderPage = () =>
+  render(
+    <MemoryRouter>
+      <QueryClientProviderTestWrapper>
+        <ListVersions />
+      </QueryClientProviderTestWrapper>
+    </MemoryRouter>
+  );

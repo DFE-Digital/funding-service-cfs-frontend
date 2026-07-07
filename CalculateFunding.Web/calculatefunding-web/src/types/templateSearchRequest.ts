@@ -14,4 +14,7 @@ export interface TemplateSearchRequest {
   searchFields?: [];
   overrideFacetFields?: [];
   currentPage: number;
+  fundingStreams: string[];
+  fundingPeriods: string[];
+  statuses: string[];
 }

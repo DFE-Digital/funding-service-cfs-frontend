@@ -9,6 +9,7 @@ import { MemoryRouter } from "react-router-dom";
 import { FundingStreamPermissions } from "../../../types/FundingStreamPermissions";
 import { TemplateResponse } from "../../../types/TemplateBuilderDefinitions";
 import { buildPermissions } from "../../fakes/testFactories";
+import userEvent from "@testing-library/user-event";
 
 const fetchMock = new MockAdapter(axios);
 const useSelectorSpy = jest.spyOn(redux, "useSelector");
@@ -145,9 +146,11 @@ describe("Clone Template page when I have create permissions ", () => {
     await waitFor(() => {
       expect(screen.queryByText("Select a funding stream")).not.toBeInTheDocument();
       expect(screen.getByText("Select a funding period")).toBeInTheDocument();
-      expect(screen.getByTestId("fundingPeriodId")).toBeInTheDocument();
-      expect(document.querySelector("option")).toBeInTheDocument();
-      expect(screen.getByDisplayValue("Period 2021")).toBeInTheDocument();
+      const autocompleteInput = screen.getByTestId("fundingPeriodId");
+      expect(autocompleteInput).toBeInTheDocument();
+      userEvent.click(autocompleteInput);
+      const options = screen.getAllByRole("option");
+      expect(options[0]).toHaveTextContent("Period 2021");
     });
   });
 });
@@ -207,4 +210,39 @@ describe("Clone Template page when a funding stream exists but I don't have perm
       expect(document.querySelector("option")).not.toBeInTheDocument();
     });
   });
+});
+
+describe("Character limit and Counter of the description textarea", () => {
+it("renders description textarea with 200 character limit", async () => {
+  renderCloneTemplatePage();
+
+  const textarea = await screen.findByRole("textbox");
+  expect(textarea).toHaveAttribute("maxLength", "200");
+  expect(screen.getByText("You have 200 characters remaining")).toBeInTheDocument();
+});
+
+it("updates remaining character count as user types", async () => {
+  renderCloneTemplatePage();
+
+  const textarea = await screen.findByRole("textbox");
+  userEvent.type(textarea, "hello");
+
+  await waitFor(() => {
+    expect(screen.getByText("You have 195 characters remaining")).toBeInTheDocument();
+  });
+});
+
+it("does not allow more than 200 characters in the description", async () => {
+  renderCloneTemplatePage();
+
+  const textarea = (await screen.findByRole("textbox")) as HTMLTextAreaElement;
+  const longText = "a".repeat(250);
+
+  userEvent.type(textarea, longText);
+
+  await waitFor(() => {
+    expect(textarea.value.length).toBe(200);
+    expect(screen.getByText("You have 0 characters remaining")).toBeInTheDocument();
+  });
+});
 });
