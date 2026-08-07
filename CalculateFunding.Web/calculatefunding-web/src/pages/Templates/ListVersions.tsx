@@ -20,6 +20,7 @@ import { useToggle } from "../../hooks/useToggle";
 import { Section } from "../../types/Sections";
 import { TemplateStatus, TemplateVersionSearchQuery } from "../../types/TemplateBuilderDefinitions";
 import { BackLink } from "components/BackLink";
+import { TableNavBottom } from "components/TableNavBottom";
 
 export interface TemplateRoute {
   templateId: string;
@@ -88,6 +89,13 @@ export const ListVersions = () => {
   const collapseAllFilters = () => {
     setExpanded(false);
     setStatusExpanded(false);
+  };
+
+    const onChangePage = async (newPage: number) => {
+    setSearchCriteria(prev => ({
+      ...prev,
+      page: newPage
+    }));
   };
 
   const statusFilters = searchCriteria.statuses?.map((s) => s.toString()) ?? [];
@@ -223,6 +231,13 @@ export const ListVersions = () => {
                     })}
                   </tbody>
                 </table>
+                <TableNavBottom
+                  totalCount={templateVersions.totalCount}
+                  startItemNumber={(searchCriteria.page - 1) * itemsPerPage + 1}
+                  endItemNumber={(searchCriteria.page - 1) * itemsPerPage + templateVersions.pageResults.length}
+                  currentPage={searchCriteria.page}
+                  lastPage={Math.ceil(templateVersions.totalCount / itemsPerPage)}
+                  onPageChange={onChangePage}/>
               </>
             ) : (
               <div className="govuk-grid-column-two-thirds" data-testid="no-results">
