@@ -89,13 +89,7 @@ export const ListTemplates = () => {
     async () => {
       const response = await searchForTemplates(searchCriteria);
 
-      setAllTemplates((prev) => {
-        const combined = [...prev, ...response.data.results];
-
-        return combined.filter(
-          (template, index, self) => index === self.findIndex((t) => t.id === template.id)
-        );
-      });
+      setAllTemplates(response.data.results);
 
       return response.data;
     },
@@ -116,9 +110,13 @@ export const ListTemplates = () => {
 
   const [showFilters, setShowFilters] = useState(false);
 
-  const [fundingStreamFacets, setFundingStreamFacets] = useState<FacetValue[]>([]);
+  const [allFundingStreamFacets, setAllFundingStreamFacets] = useState<FacetValue[]>([]);
 
-  const [fundingPeriodFacets, setFundingPeriodFacets] = useState<FacetValue[]>([]);
+const [allFundingPeriodFacets, setAllFundingPeriodFacets] = useState<FacetValue[]>([]);
+
+const [fundingStreamFacets, setFundingStreamFacets] = useState<FacetValue[]>([]);
+
+const [fundingPeriodFacets, setFundingPeriodFacets] = useState<FacetValue[]>([]);
 
   const [statusFacets, setStatusFacets] = useState<FacetValue[]>([]);
 
@@ -228,17 +226,25 @@ export const ListTemplates = () => {
     }));
   };
 
-  const filterByFundingStreams = (searchTerm: string) => {
-    setFundingStreamFacets((prev) =>
-      prev.filter((x) => x.name.toLowerCase().includes(searchTerm.toLowerCase()))
-    );
-  };
+const filterByFundingStreams = (searchTerm: string) => {
+  const search = searchTerm.toLowerCase();
 
-  const filterByFundingPeriods = (searchTerm: string) => {
-    setFundingPeriodFacets((prev) =>
-      prev.filter((x) => x.name.toLowerCase().includes(searchTerm.toLowerCase()))
-    );
-  };
+  setFundingStreamFacets(
+    allFundingStreamFacets.filter((facet) =>
+      facet.name.toLowerCase().includes(search)
+    )
+  );
+};
+
+const filterByFundingPeriods = (searchTerm: string) => {
+  const search = searchTerm.toLowerCase();
+
+  setFundingPeriodFacets(
+    allFundingPeriodFacets.filter((facet) =>
+      facet.name.toLowerCase().includes(search)
+    )
+  );
+};
 
   const [currentPage, setCurrentPage] = useState(1);
 
@@ -265,41 +271,124 @@ export const ListTemplates = () => {
     return matchesSearch && matchesFundingStream && matchesFundingPeriod && matchesStatus;
   });
 
-  useEffect(() => {
-    if (!templateSearchResponse?.facets) {
-      return;
-    }
+useEffect(() => {
+  if (!allTemplates.length) {
+    setAllFundingStreamFacets([]);
+    setAllFundingPeriodFacets([]);
+    setFundingStreamFacets([]);
+    setFundingPeriodFacets([]);
+    setStatusFacets([]);
+    return;
+  }
 
-    const fundingStreamFacet = templateSearchResponse.facets.find((x) => x.name === "fundingStreamName");
+  const fundingStreamCounts = allTemplates.reduce(
+    (acc, template) => {
+      const name = template.fundingStreamName;
 
-    const fundingPeriodFacet = templateSearchResponse.facets.find((x) => x.name === "fundingPeriodName");
-
-    const statuses = allTemplates.reduce((acc, template) => {
-      const existing = acc.find((x: { name: any }) => x.name === template.status);
-
-      if (existing) {
-        existing.count++;
-      } else {
-        acc.push({
-          name: template.status,
-          count: 1,
-        });
+      if (!name) {
+        return acc;
       }
 
+      acc[name] = (acc[name] || 0) + 1;
+
       return acc;
-    }, [] as FacetValue[]);
+    },
+    {} as Record<string, number>
+  );
 
-    setStatusFacets(statuses);
+  const fundingPeriodCounts = allTemplates.reduce(
+    (acc, template) => {
+      const name = template.fundingPeriodName;
 
-    setFundingStreamFacets(fundingStreamFacet?.facetValues ?? []);
+      if (!name) {
+        return acc;
+      }
 
-    setFundingPeriodFacets(fundingPeriodFacet?.facetValues ?? []);
-  }, [templateSearchResponse, allTemplates]);
+      acc[name] = (acc[name] || 0) + 1;
+
+      return acc;
+    },
+    {} as Record<string, number>
+  );
+
+  const statusCounts = allTemplates.reduce(
+    (acc, template) => {
+      const name = template.status;
+
+      if (!name) {
+        return acc;
+      }
+
+      acc[name] = (acc[name] || 0) + 1;
+
+      return acc;
+    },
+    {} as Record<string, number>
+  );
+
+  const fundingStreams: FacetValue[] = Object.entries(
+  fundingStreamCounts
+).map(([name, count]) => ({
+  name,
+  count: Number(count),
+}));
+
+const fundingPeriods: FacetValue[] = Object.entries(
+  fundingPeriodCounts
+).map(([name, count]) => ({
+  name,
+  count: Number(count),
+}));
+
+const statuses: FacetValue[] = Object.entries(statusCounts).map(
+  ([name, count]) => ({
+    name,
+    count: Number(count),
+  })
+);
+
+  setAllFundingStreamFacets(fundingStreams);
+  setAllFundingPeriodFacets(fundingPeriods);
+
+  setFundingStreamFacets(fundingStreams);
+  setFundingPeriodFacets(fundingPeriods);
+
+  setStatusFacets(statuses);
+}, [allTemplates]);
+  
   const pagedTemplates = filteredTemplates.slice((currentPage - 1) * pageSize, currentPage * pageSize);
 
   const startItem = filteredTemplates.length === 0 ? 0 : (currentPage - 1) * pageSize + 1;
 
   const endItem = Math.min(currentPage * pageSize, filteredTemplates.length);
+
+const clearAllFilters = () => {
+  const form = document.getElementById("searchTemplates") as HTMLFormElement;
+
+  if (form) {
+    form.reset();
+  }
+
+  setSearchInput("");
+
+  setSearchCriteria({
+    pageNumber: 1,
+    searchTerm: "",
+    top: 99999,
+    includeFacets: true,
+    countOnly: false,
+    currentPage: 1,
+    fundingStreams: [],
+    fundingPeriods: [],
+    statuses: [],
+  });
+
+  setFundingStreamFacets(allFundingStreamFacets);
+  setFundingPeriodFacets(allFundingPeriodFacets);
+
+  setCurrentPage(1);
+};
+
   return (
     <Main location={Section.Templates}>
       <div className="govuk-width-container">
@@ -354,31 +443,35 @@ export const ListTemplates = () => {
             Find a template to view or edit
           </label>
 
-          <div className="govuk-button-group">
-            <input
-              id="template-search"
-              className="govuk-input govuk-!-width-one-half"
-              type="text"
-              value={searchInput}
-              onChange={(e) => setSearchInput(e.target.value)}
-            />
+       <div className="govuk-button-group">
+  <input
+    id="template-search"
+    className="govuk-input govuk-!-width-one-half"
+    type="text"
+    value={searchInput}
+    onChange={(e) => {
+      const value = e.target.value;
 
-            <button
-              type="button"
-              className="govuk-button govuk-button--Blue govuk-!-margin-right-3 govuk-!-margin-left-1"
-              onClick={() => filterBySearchTerm(searchInput)}
-            >
-              Search
-            </button>
+      setSearchInput(value);
+    }}
+  />
 
-            <button
-              type="button"
-              className="govuk-button govuk-button--secondary"
-              onClick={() => setShowFilters(!showFilters)}
-            >
-              {showFilters ? "Hide filters" : "Show filters"}
-            </button>
-          </div>
+    <button
+    type="button"
+    className="govuk-button govuk-button--Blue govuk-!-margin-right-3 govuk-!-margin-left-1"
+    onClick={() => filterBySearchTerm(searchInput)}
+  >
+    Search
+  </button>
+
+  <button
+    type="button"
+    className="govuk-button govuk-button--secondary"
+    onClick={() => setShowFilters(!showFilters)}
+  >
+    {showFilters ? "Hide filters" : "Show filters"}
+  </button>
+</div>
         </div>
 
         <div className="govuk-grid-row">
@@ -391,29 +484,7 @@ export const ListTemplates = () => {
 
                 <SearchFilterSelectionPanel
                   title="Selected filters"
-                  handleClearSearch={() => {
-                    setSearchInput("");
-
-                    setSearchCriteria({
-                      pageNumber: 1,
-
-                      searchTerm: "",
-
-                      top: 99999,
-
-                      includeFacets: true,
-
-                      countOnly: false,
-
-                      currentPage: 1,
-
-                      fundingStreams: [],
-
-                      fundingPeriods: [],
-
-                      statuses: [],
-                    });
-                  }}
+                  handleClearSearch={clearAllFilters}
                   selectedFundingStreamFilters={searchCriteria.fundingStreams}
                   selectedFundingPeriodFilters={searchCriteria.fundingPeriods}
                   selectedStatusFilters={searchCriteria.statuses}
