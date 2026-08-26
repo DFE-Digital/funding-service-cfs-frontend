@@ -40,6 +40,10 @@ namespace CalculateFunding.Frontend.Controllers
             _authorizationHelper = authorizationHelper;
         }
 
+        /// <summary>
+        /// Get Selections For Specifications SelectedForFunding
+        /// </summary>
+        /// <returns></returns>
         [HttpGet]
         [Route("api/specs/funding-selections")]
         public async Task<IActionResult> GetSelectionsForSpecificationsSelectedForFunding()
