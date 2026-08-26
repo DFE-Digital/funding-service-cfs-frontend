@@ -1,79 +1,208 @@
 name: $(Rev:r)
 
 pool:
-  vmImage: windows-2022
+  vmImage: ubuntu-latest
 
 trigger:
   branches:
     include:
-    - master
-    - providers
-    - fdps
-    - releases/*
+      - master
+      - providers
+      - fdps
+      - releases/*
+  paths:
+    include:
+      - CalculateFunding.Web/*
+      - CalculateFunding.Frontend/*
+      - CalculateFunding.FrontEnd.UnitTests/*
 
 variables:
 - name: BuildConfiguration
-  value: release
-- name: BuildPlatform
-  value: 'any cpu'
-- name: DOTNET_SKIP_FIRST_TIME_EXPERIENCE
-  value: '1'
-- name: 'projectFolder'
-  value: 'CalculateFunding.Web/calculatefunding-web'
+  value: Release
+
+- name: projectFolder
+  value: CalculateFunding.Web/calculatefunding-web
+
 - name: vstsFeed
   value: 'ecf37bc0-472b-47bf-91e3-6774809fd194' 
+
+# Docker / ACR
+- name: dockerRegistryServiceConnection
+  value: CFS-DEV-ACR
+
+- name: imageRepository
+  value: calculatefunding-frontend
+
+- name: imageTag
+  value: $(Build.BuildId)
+
+- name: patToken
+  value: $(System.AccessToken)
+
 - group: 'Dotnet Core SDK Version'
 
-jobs:
-  - job:
-    displayName: 'Build, test and publish'
+stages:
+
+# ==================================================
+# STAGE 1 - DETECT CHANGES
+# ==================================================
+- stage: DetectChanges
+  displayName: Detect Changes
+
+  jobs:
+  - job: CheckChanges
+    displayName: Check Changed Folders
+
     steps:
+
+    - checkout: self
+      fetchDepth: 0
+
     - powershell: |
         $targetBranch = $env:SYSTEM_PULLREQUEST_TARGETBRANCH -replace "refs/heads/"
 
         Write-Host "Checking for differences between $targetBranch and current branch"
+
         $reactmergeCommitHash = git merge-base HEAD origin/$targetBranch
         $reactchangedFiles = @(git diff --name-only $reactmergeCommitHash -- CalculateFunding.Web/)
-        $reactchangedFiles
-        if($reactchangedFiles.Count -gt 0){
-         Write-Host "Changes to to react files, React Build tasks will run"
-        } else {
-         Write-Host "No changes to react files, React Build tasks will NOT run"
-         echo "##vso[task.setvariable variable=SkipBuildReactApp]true"
-        }
-      condition: and(succeeded(), eq(variables['Build.Reason'], 'PullRequest'))
-      displayName: "Check if calculatefunding.web folder contents has changed" 
 
-    - powershell: |
-        $targetBranch = $env:SYSTEM_PULLREQUEST_TARGETBRANCH -replace "refs/heads/"   
-        Write-Host "Checking for differences between $targetBranch and current branch"
-        $netmergeCommitHash = git merge-base HEAD origin/$targetBranch
-        $FrontEndchangedFiles = @(git diff --name-only $netmergeCommitHash -- CalculateFunding.Frontend/)
-        $FrontEndchangedFiles
-        if($FrontEndchangedFiles.Count -gt 0){
-         Write-Host "Changes to to FrontEnd files, .net tasks will run"
-        } else {
-         Write-Host "No changes to FrontEnd files"
-         echo "##vso[task.setvariable variable=Skipdotnettasks]true"
+        $reactchangedFiles
+
+        if($reactchangedFiles.Count -gt 0){
+          Write-Host "Changes to React files, React build will run"
         }
+        else{
+          Write-Host "No changes to React files"
+          Write-Host "##vso[task.setvariable variable=SkipBuildReactApp;isOutput=true]true"
+        }
+      displayName: Check if CalculateFunding.Web folder contents changed
+      name: ReactChanges
       condition: and(succeeded(), eq(variables['Build.Reason'], 'PullRequest'))
-      displayName: "Check if Frontend contents has changed" 
 
     - powershell: |
         $targetBranch = $env:SYSTEM_PULLREQUEST_TARGETBRANCH -replace "refs/heads/"
-        Write-Host "Checking for differences between $targetBranch and current branch"
-        $netunittestsmergeCommitHash = git merge-base HEAD origin/$targetBranch
-        $FrontEndUnitTestschangedFiles = @(git diff --name-only $netunittestsmergeCommitHash -- CalculateFunding.FrontEnd.UnitTests/)
-        $FrontEndUnitTestschangedFiles
-        if($FrontEndUnitTestschangedFiles.Count -gt 0){
-         Write-Host "Changes to to FrontEnd Unit Tests files, .net tasks will run"
-        } else {
-         Write-Host "No changes to FrontEnd Unit Tests files"
-         echo "##vso[task.setvariable variable=SkipdotnetUTtasks]true"
-        }
-      condition: and(succeeded(), eq(variables['Build.Reason'], 'PullRequest'))
-      displayName: "Check if Frontend Unit Tests contents has changed" 
 
+        Write-Host "Checking for differences between $targetBranch and current branch"
+
+        $netmergeCommitHash = git merge-base HEAD origin/$targetBranch
+        $FrontEndchangedFiles = @(git diff --name-only $netmergeCommitHash -- CalculateFunding.Frontend/)
+
+        $FrontEndchangedFiles
+
+        if($FrontEndchangedFiles.Count -gt 0){
+          Write-Host "Changes to FrontEnd files, .NET build will run"
+        }
+        else{
+          Write-Host "No changes to FrontEnd files"
+          Write-Host "##vso[task.setvariable variable=Skipdotnettasks;isOutput=true]true"
+        }
+      displayName: Check if FrontEnd contents changed
+      name: FrontendChanges
+      condition: and(succeeded(), eq(variables['Build.Reason'], 'PullRequest'))
+
+    - powershell: |
+        $targetBranch = $env:SYSTEM_PULLREQUEST_TARGETBRANCH -replace "refs/heads/"
+
+        Write-Host "Checking for differences between $targetBranch and current branch"
+
+        $mergeCommitHash = git merge-base HEAD origin/$targetBranch
+
+        $FrontEndUnitTestschangedFiles = @(git diff --name-only $mergeCommitHash -- CalculateFunding.FrontEnd.UnitTests/)
+
+        $FrontEndUnitTestschangedFiles
+
+        if($FrontEndUnitTestschangedFiles.Count -gt 0){
+          Write-Host "Changes to FrontEnd Unit Test files, .NET build will run"
+        }
+        else{
+          Write-Host "No changes to FrontEnd Unit Test files"
+          Write-Host "##vso[task.setvariable variable=SkipdotnetUTtasks;isOutput=true]true"
+        }
+      displayName: Check if FrontEnd Unit Tests contents changed
+      name: UnitTestChanges
+      condition: and(succeeded(), eq(variables['Build.Reason'], 'PullRequest'))
+
+# ==================================================
+# STAGE 2 - BUILD & PUSH DOCKER IMAGE
+# ==================================================
+- stage: Build
+  displayName: Build and Push Docker Image
+  dependsOn: DetectChanges
+
+  variables:
+
+        SkipBuildReactApp: $[ stageDependencies.DetectChanges.CheckChanges.outputs['ReactChanges.SkipBuildReactApp'] ]
+
+        Skipdotnettasks: $[ stageDependencies.DetectChanges.CheckChanges.outputs['FrontendChanges.Skipdotnettasks'] ]
+
+        SkipdotnetUTtasks: $[ stageDependencies.DetectChanges.CheckChanges.outputs['UnitTestChanges.SkipdotnetUTtasks'] ]
+
+  jobs:
+  - job: DockerBuild
+    displayName: Build Frontend Image
+
+    steps:
+
+    - task: Docker@2
+      displayName: Build Frontend Docker Image
+      condition: |
+        or(
+          ne(variables['Build.Reason'], 'PullRequest'),
+          ne(variables['SkipBuildReactApp'], 'true'),
+          ne(variables['Skipdotnettasks'], 'true'),
+          ne(variables['SkipdotnetUTtasks'], 'true')
+        )
+      inputs:
+        command: build
+        containerRegistry: $(dockerRegistryServiceConnection)
+        repository: $(imageRepository)
+        Dockerfile: $(Build.SourcesDirectory)/CalculateFunding.Frontend/Dockerfile
+        buildContext: $(Build.SourcesDirectory)
+        arguments: >
+          --build-arg BUILD_NUMBER=$(Build.BuildNumber)
+          --build-arg FEED_PAT=$(patToken)
+        tags: |
+          $(imageTag)
+          latest
+
+    - task: Docker@2
+      displayName: Push Frontend Docker Image
+      # condition: eq(variables['BuildFunction'], 'true')
+      inputs:
+        command: push
+        containerRegistry: $(dockerRegistryServiceConnection)
+        repository: $(imageRepository)
+        tags: |
+          $(imageTag)
+          latest
+
+# ==================================================
+# STAGE 3 - PUBLISH DEPLOYMENT FILES
+# ==================================================
+- stage: Publish
+  displayName: Publish Artifacts
+  dependsOn: Build
+  condition: succeeded()
+
+  jobs:
+  - job: PublishArtifacts
+
+    steps:
+    #  # uncommnent below code when we doesnot required windows build it will run only liunx 
+    # - task: CopyFiles@2
+    #   displayName: Copy DevOps Files
+    #   inputs:
+    #     SourceFolder: DevOps
+    #     Contents: '**/*.*'
+    #     TargetFolder: '$(Build.ArtifactStagingDirectory)/DevOps'
+
+    # - task: PublishBuildArtifacts@1
+    #   displayName: Publish Artifact
+    #   inputs:
+    #     PathtoPublish: '$(Build.ArtifactStagingDirectory)'
+    #     ArtifactName: drop
+    
+    # remove below code when we doesnot required windows build
     - task: NodeTool@0
       displayName: 'Use Node 20.x'
       inputs:
@@ -152,7 +281,7 @@ jobs:
     - task: CopyFiles@2
       displayName: 'Copy Files to: CalculateFunding.Frontend/wwwroot/app'
       inputs:
-        SourceFolder: '${{ variables.projectFolder }}/Build'
+        SourceFolder: '${{ variables.projectFolder }}/build'
         TargetFolder: CalculateFunding.Frontend/wwwroot/app
       condition: and(succeeded(), ne(variables['SkipBuildReactApp'], 'true'))
 
