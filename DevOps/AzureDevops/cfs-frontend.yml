@@ -165,16 +165,16 @@ stages:
           $(imageTag)
           latest
 
-    - task: Docker@2
-      displayName: Push Frontend Docker Image
-      # condition: eq(variables['BuildFunction'], 'true')
-      inputs:
-        command: push
-        containerRegistry: $(dockerRegistryServiceConnection)
-        repository: $(imageRepository)
-        tags: |
-          $(imageTag)
-          latest
+    # - task: Docker@2
+    #   displayName: Push Frontend Docker Image
+    #   # condition: eq(variables['BuildFunction'], 'true')
+    #   inputs:
+    #     command: push
+    #     containerRegistry: $(dockerRegistryServiceConnection)
+    #     repository: $(imageRepository)
+    #     tags: |
+    #       $(imageTag)
+    #       latest
 
 # ==================================================
 # STAGE 3 - PUBLISH DEPLOYMENT FILES
