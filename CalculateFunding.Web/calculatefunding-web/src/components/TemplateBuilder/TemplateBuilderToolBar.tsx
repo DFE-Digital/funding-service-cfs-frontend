@@ -21,13 +21,17 @@ export function TemplateBuilderToolBar({
   isFullScreen,
   setIsFullScreen,
 }: TemplateBuilderToolBarProps) {
-  const handleZoomIn = () => {
-    setChartScale(chartScale < 0 ? chartScale * -1.1 : chartScale * 1.1);
-  };
+const handleZoomIn = () => {
+  setChartScale((currentScale) =>
+    currentScale < 0 ? currentScale * -1.1 : currentScale * 1.1
+  );
+};
 
-  const handleZoomOut = () => {
-    setChartScale(chartScale < 0 ? chartScale * 1.1 : chartScale * -1.1);
-  };
+const handleZoomOut = () => {
+  setChartScale((currentScale) =>
+    currentScale < 0 ? currentScale * 1.1 : currentScale * -1.1
+  );
+};
 
   const handleFullScreen = () => {
     setIsFullScreen(!isFullScreen);
