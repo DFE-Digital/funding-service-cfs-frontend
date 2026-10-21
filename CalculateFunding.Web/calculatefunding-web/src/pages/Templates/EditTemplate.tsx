@@ -243,9 +243,10 @@ export function EditTemplate() {
     }
   };
 
-  const readSelectedNode = (node: FundingLineOrCalculationSelectedItem) => {
-    setSelectedNodes(new Set([node]));
-  };
+const readSelectedNode = (node: FundingLineOrCalculationSelectedItem) => {
+  setSelectedNodes(new Set([node]));
+  setFocusNodeId(node.value.id);
+};
 
   const clearSelectedNode = () => {
     setSelectedNodes(new Set());

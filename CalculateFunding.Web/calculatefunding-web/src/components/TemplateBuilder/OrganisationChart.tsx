@@ -101,22 +101,38 @@ const OrganisationChart = forwardRef<HTMLDivElement, OrganisationChartProps>(
     const [cursor, setCursor] = useState("grab");
 const minZoom = zoomOutLimit ?? 0.05;
 const maxZoom = zoomInLimit ?? 1;
-    useEffect(() => {
-      if (!itemRefs || !itemRefs.current || focusNodeId === undefined) return;
-      if (focusNodeId.length === 0) {
-        clearSelectedNodeInfo();
-        return;
-      }
-      setTransform("");
-      sendSelectedNodeInfo(focusNodeId);
-      setTimeout(() => {
-        (itemRefs.current as any)[focusNodeId].current?.scrollIntoView({
-          behavior: "smooth",
-          block: "center",
-          inline: "center",
-        });
-      }, 500);
-    }, [focusNodeId]); // eslint-disable-line react-hooks/exhaustive-deps
+useEffect(() => {
+  if (!itemRefs?.current || focusNodeId === undefined) return;
+
+  if (focusNodeId.length === 0) {
+    clearSelectedNodeInfo();
+    return;
+  }
+
+  sendSelectedNodeInfo(focusNodeId);
+
+  requestAnimationFrame(() => {
+    const nodeElement = (itemRefs.current as any)[focusNodeId]?.current;
+    const containerElement = container.current;
+
+    if (!nodeElement || !containerElement) return;
+
+    const nodeRect = nodeElement.getBoundingClientRect();
+    const containerRect = containerElement.getBoundingClientRect();
+
+    const nodeCenterX = nodeRect.left + nodeRect.width / 2;
+    const nodeCenterY = nodeRect.top + nodeRect.height / 2;
+
+    const containerCenterX = containerRect.left + containerRect.width / 2;
+    const containerCenterY = containerRect.top + containerRect.height / 2;
+
+    containerElement.scrollTo({
+      left: containerElement.scrollLeft + nodeCenterX - containerCenterX,
+      top: containerElement.scrollTop + nodeCenterY - containerCenterY,
+      behavior: "smooth",
+    });
+  });
+}, [focusNodeId]); // eslint-disable-line react-hooks/exhaustive-deps
 
     useEffect(() => {
       if (!chartScale) return;
