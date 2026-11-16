@@ -99,40 +99,23 @@ const OrganisationChart = forwardRef<HTMLDivElement, OrganisationChartProps>(
     const [transform, setTransform] = useState("");
     const [panning, setPanning] = useState(false);
     const [cursor, setCursor] = useState("grab");
-const minZoom = zoomOutLimit ?? 0.05;
-const maxZoom = zoomInLimit ?? 1;
-useEffect(() => {
-  if (!itemRefs?.current || focusNodeId === undefined) return;
 
-  if (focusNodeId.length === 0) {
-    clearSelectedNodeInfo();
-    return;
-  }
-
-  sendSelectedNodeInfo(focusNodeId);
-
-  requestAnimationFrame(() => {
-    const nodeElement = (itemRefs.current as any)[focusNodeId]?.current;
-    const containerElement = container.current;
-
-    if (!nodeElement || !containerElement) return;
-
-    const nodeRect = nodeElement.getBoundingClientRect();
-    const containerRect = containerElement.getBoundingClientRect();
-
-    const nodeCenterX = nodeRect.left + nodeRect.width / 2;
-    const nodeCenterY = nodeRect.top + nodeRect.height / 2;
-
-    const containerCenterX = containerRect.left + containerRect.width / 2;
-    const containerCenterY = containerRect.top + containerRect.height / 2;
-
-    containerElement.scrollTo({
-      left: containerElement.scrollLeft + nodeCenterX - containerCenterX,
-      top: containerElement.scrollTop + nodeCenterY - containerCenterY,
-      behavior: "smooth",
-    });
-  });
-}, [focusNodeId]); // eslint-disable-line react-hooks/exhaustive-deps
+    useEffect(() => {
+      if (!itemRefs || !itemRefs.current || focusNodeId === undefined) return;
+      if (focusNodeId.length === 0) {
+        clearSelectedNodeInfo();
+        return;
+      }
+      setTransform("");
+      sendSelectedNodeInfo(focusNodeId);
+      setTimeout(() => {
+        (itemRefs.current as any)[focusNodeId].current?.scrollIntoView({
+          behavior: "smooth",
+          block: "center",
+          inline: "center",
+        });
+      }, 500);
+    }, [focusNodeId]); // eslint-disable-line react-hooks/exhaustive-deps
 
     useEffect(() => {
       if (!chartScale) return;
@@ -141,16 +124,13 @@ useEffect(() => {
     }, [chartScale]); // eslint-disable-line react-hooks/exhaustive-deps
 
     useEffect(() => {
-      
-if (!targetScale) return;
-
-if (targetScale > maxZoom) {
-  targetScale = maxZoom;
-}
-
-if (targetScale < minZoom) {
-  targetScale = minZoom;
-}
+      if (!targetScale || !zoomOutLimit || !zoomInLimit) return;
+      if (targetScale > zoomInLimit) {
+        targetScale = zoomInLimit;
+      }
+      if (targetScale < zoomOutLimit) {
+        targetScale = zoomOutLimit;
+      }
       let matrix: Array<any> = [];
       if (transform === "") {
         setTransform("matrix(" + targetScale + ", 0, 0, " + targetScale + ", 0, 0)");
@@ -318,9 +298,13 @@ if (targetScale < minZoom) {
 
       const updatedScale = currentScale * newScale;
 
-     if (updatedScale < minZoom || updatedScale > maxZoom) {
-  return;
-}
+      if (
+        updatedScale < (zoomOutLimit ?? defaultProps.zoomOutLimit) ||
+        updatedScale > (zoomInLimit ?? defaultProps.zoomInLimit)
+      ) {
+        return;
+      }
+
       if (is3d) {
         matrix[0] = updatedScale;
         matrix[5] = updatedScale;
