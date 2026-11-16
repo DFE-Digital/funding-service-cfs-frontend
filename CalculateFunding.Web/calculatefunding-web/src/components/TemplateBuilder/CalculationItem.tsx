@@ -16,6 +16,23 @@ import {
   ValueFormatType,
 } from "../../types/TemplateBuilderDefinitions";
 import { TagEditor } from "../TagEditor";
+type FormulaOption = "" | "+" | "-" | "x" | "÷" | "Other";
+
+
+const formulaOptions = ["+", "-", "x", "÷"] as const;
+
+const getFormulaOption = (value: string): FormulaOption => {
+  const trimmedValue = value?.trim() ?? "";
+  if (!trimmedValue || trimmedValue === "Enter formula text") {
+    return "";
+  }
+
+return formulaOptions.includes(
+  trimmedValue as (typeof formulaOptions)[number]
+)
+  ? trimmedValue as FormulaOption
+  : "Other";
+};
 
 export interface CalculationItemProps {
   node: Calculation;
@@ -59,7 +76,24 @@ export function CalculationItem({
       ? node.percentageChangeBetweenAandB.calculationAggregationType
       : CalculationAggregationType.Sum
   );
-  const [formulaText, setFormulaText] = useState<string>(node.formulaText);
+const initialFormulaText =
+  node.formulaText?.trim() === "Enter formula text"
+    ? ""
+    : node.formulaText ?? "";
+
+const initialFormulaOption = getFormulaOption(initialFormulaText);
+
+const [formulaText, setFormulaText] = useState<string>(
+  initialFormulaText
+);
+
+const [formulaOption, setFormulaOption] = useState<FormulaOption>(
+  initialFormulaOption
+);
+
+const [otherFormulaText, setOtherFormulaText] = useState<string>(
+  initialFormulaOption === "Other" ? initialFormulaText : ""
+);
   const [valueFormat, setValueFormat] = useState<ValueFormatType>(node.valueFormat);
   const [aggregationType, setAggregationType] = useState<AggregrationType>(node.aggregationType);
   const [confirmDelete, setConfirmDelete] = useState<boolean>(false);
@@ -161,10 +195,30 @@ export function CalculationItem({
 
     setType(newType);
   };
+const handleFormulaOptionChange = (
+  e: React.ChangeEvent<HTMLSelectElement>
+) => {
+  const selectedOption = e.target.value as FormulaOption;
 
-  const handleFormulaTextChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setFormulaText(e.target.value);
-  };
+  setFormulaOption(selectedOption);
+
+  if (selectedOption === "Other") {
+    setFormulaText(otherFormulaText);
+  } else {
+    setFormulaText(selectedOption);
+    clearErrorMessages("calculation-formula-text");
+  }
+};
+
+const handleOtherFormulaTextChange = (
+  e: React.ChangeEvent<HTMLInputElement>
+) => {
+  const value = e.target.value.slice(0, 3);
+
+  setOtherFormulaText(value);
+  setFormulaText(value);
+  clearErrorMessages("calculation-formula-text");
+};
 
   const handleValueFormatChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
     const fieldName = "calculation-value-format";
@@ -474,10 +528,31 @@ export function CalculationItem({
 
     return true;
   };
+  const validateFormulaText = () => {
+  if (formulaOption === "Other" && !otherFormulaText.trim()) {
+    addErrorMessage(
+      "Enter an operation or select 'None'.",
+      "calculation-formula-text"
+    );
+    return false;
+  }
 
-  const validateForm = () => {
-    clearErrorMessages();
-    const isValidCalc = validateCalculationId(calculationId);
+  if (formulaOption === "Other" && otherFormulaText.length > 3) {
+    addErrorMessage(
+      "The operation must not exceed 3 characters.",
+      "calculation-formula-text"
+    );
+    return false;
+  }
+
+  return true;
+};
+
+const validateForm = () => {
+  clearErrorMessages();
+
+  const isValidFormulaText = validateFormulaText();
+  const isValidCalc = validateCalculationId(calculationId);
     const isValidName = validateName(name);
     const isValidExternalCalculationName = validateExternalName(externalCalculationName);
     const isValidEnums = validateAllowedEnumTypeValues(allowedEnumTypeValues);
@@ -498,7 +573,8 @@ export function CalculationItem({
       isValidDenominator &&
       isValidCalculationA &&
       isValidCalculationB &&
-      isValidValueFormat
+      isValidValueFormat &&
+      isValidFormulaText  
     );
   };
 
@@ -691,30 +767,87 @@ export function CalculationItem({
             )}
           </>
         )}
-        <div className="govuk-form-group">
-          <label className="govuk-label" htmlFor="calculation-formula-text">
-            Formula Text
+<div
+  className={`govuk-form-group ${
+    errors.some(
+      (error) => error.fieldName === "calculation-formula-text"
+    )
+      ? "govuk-form-group--error"
+      : ""
+  }`}
+>
+  <label className="govuk-label" htmlFor="calculation-formula-text">
+    Calculation operation
+  </label>
+
+  {isEditMode ? (
+    <>
+      <select
+        className="govuk-select"
+        id="calculation-formula-text"
+        name="calculation-formula-text"
+        value={formulaOption}
+        onChange={handleFormulaOptionChange}
+      >
+        <option value="">None</option>
+        <option value="+">+</option>
+        <option value="-">-</option>
+        <option value="x">x</option>
+        <option value="÷">÷</option>
+        <option value="Other">Other</option>
+      </select>
+
+      {formulaOption === "Other" && (
+        <div className="govuk-form-group govuk-!-margin-top-3">
+          <label
+            className="govuk-label"
+            htmlFor="calculation-formula-text-other"
+          >
+            Specify the operation
           </label>
-          {isEditMode ? (
-            <>
-              <input
-                className="govuk-input govuk-!-width-two-thirds"
-                id="calculation-formula-text"
-                name="calculation-formula-text"
-                type="text"
-                value={formulaText}
-                placeholder="Enter formula text"
-                onChange={handleFormulaTextChange}
-              />
-            </>
-          ) : (
-            <div className="govuk-form-group govuk-!-margin-bottom-6">
-              <span id="calculation-formula-text" className="govuk-hint">
-                {formulaText}
+
+          <span
+            id="calculation-formula-text-other-hint"
+            className="govuk-hint"
+          >
+            Use this field when +, -, x or ÷ do not apply
+          </span>
+
+          {errors
+            .filter(
+              (error) => error.fieldName === "calculation-formula-text"
+            )
+            .map((error) => (
+              <span
+                key={error.id}
+                className="govuk-error-message"
+              >
+                <span className="govuk-visually-hidden">Error:</span>{" "}
+                {error.message}
               </span>
-            </div>
-          )}
+            ))}
+
+          <input
+            className="govuk-input govuk-!-width-two-thirds"
+            id="calculation-formula-text-other"
+            name="calculation-formula-text-other"
+            type="text"
+            maxLength={3}
+            value={otherFormulaText}
+            onChange={handleOtherFormulaTextChange}
+            aria-describedby="calculation-formula-text-other-hint"
+          />
         </div>
+      )}
+    </>
+  ) : (
+    <div className="govuk-form-group govuk-!-margin-bottom-6">
+      <span id="calculation-formula-text" className="govuk-hint">
+        {formulaText}
+      </span>
+    </div>
+  )}
+</div>
         <div
           className={`govuk-form-group ${
             errors.filter((e) => e.fieldName === "calculation-value-format").length > 0
