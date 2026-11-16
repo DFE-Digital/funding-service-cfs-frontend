@@ -243,31 +243,97 @@ const OrganisationChart = forwardRef<HTMLDivElement, OrganisationChartProps>(
     };
 
     const updateChartScale = (newScale: number) => {
-      if (zoomInLimit && zoomOutLimit) {
-        let matrix: Array<any> = [];
-        let targetScale = 1;
-        if (transform === "") {
-          setTransform("matrix(" + newScale + ", 0, 0, " + newScale + ", 0, 0)");
-        } else {
-          matrix = transform.split(",");
-          if (transform.indexOf("3d") === -1) {
-            targetScale = Math.abs(Number.parseFloat(matrix[3]) * newScale);
-            if (targetScale > zoomOutLimit && targetScale < zoomInLimit) {
-              matrix[0] = "matrix(" + targetScale;
-              matrix[3] = targetScale;
-              setTransform(matrix.join(","));
-            }
-          } else {
-            targetScale = Math.abs(Number.parseFloat(matrix[5]) * newScale);
-            if (targetScale > zoomOutLimit && targetScale < zoomInLimit) {
-              matrix[0] = "matrix3d(" + targetScale;
-              matrix[5] = targetScale;
-              setTransform(matrix.join(","));
-            }
-          }
-        }
+      if (!chart.current || !container.current) return;
+
+      const chartElement = chart.current;
+      const containerElement = container.current;
+
+      const chartRectBefore = chartElement.getBoundingClientRect();
+      const containerRect = containerElement.getBoundingClientRect();
+
+      const viewportCenterX = containerRect.left + containerRect.width / 2;
+
+      const viewportCenterY = containerRect.top + containerRect.height / 2;
+
+      const chartCenterX = chartRectBefore.left + chartRectBefore.width / 2;
+
+      const chartCenterY = chartRectBefore.top + chartRectBefore.height / 2;
+
+      const anchorOffsetX = viewportCenterX - chartCenterX;
+      const anchorOffsetY = viewportCenterY - chartCenterY;
+
+      if (!transform) {
+        setTransform(`matrix(${newScale}, 0, 0, ${newScale}, 0, 0)`);
+
+        requestAnimationFrame(() => {
+          if (!chart.current || !container.current) return;
+
+          const chartRectAfter = chart.current.getBoundingClientRect();
+
+          const newChartCenterX = chartRectAfter.left + chartRectAfter.width / 2;
+
+          const newChartCenterY = chartRectAfter.top + chartRectAfter.height / 2;
+
+          const newAnchorX = newChartCenterX + anchorOffsetX * newScale;
+
+          const newAnchorY = newChartCenterY + anchorOffsetY * newScale;
+
+          container.current.scrollLeft += newAnchorX - viewportCenterX;
+
+          container.current.scrollTop += newAnchorY - viewportCenterY;
+        });
+
+        return;
       }
-      chart && chart.current && chart.current.scrollIntoView({ block: "center", inline: "center" });
+
+      const matrixMatch = transform.match(/matrix(3d)?\(([^)]+)\)/);
+
+      if (!matrixMatch) return;
+
+      const is3d = matrixMatch[1] === "3d";
+      const matrix = matrixMatch[2].split(",").map(Number);
+      
+
+      const currentScale = Math.abs(matrix[0]);
+
+      const updatedScale = currentScale * newScale;
+
+      if (
+        updatedScale < (zoomOutLimit ?? defaultProps.zoomOutLimit) ||
+        updatedScale > (zoomInLimit ?? defaultProps.zoomInLimit)
+      ) {
+        return;
+      }
+
+      if (is3d) {
+        matrix[0] = updatedScale;
+        matrix[5] = updatedScale;
+      } else {
+        matrix[0] = updatedScale;
+        matrix[3] = updatedScale;
+      }
+
+      setTransform(`matrix${is3d ? "3d" : ""}(${matrix.join(",")})`);
+
+      requestAnimationFrame(() => {
+        if (!chart.current || !container.current) return;
+
+        const chartRectAfter = chart.current.getBoundingClientRect();
+
+        const newChartCenterX = chartRectAfter.left + chartRectAfter.width / 2;
+
+        const newChartCenterY = chartRectAfter.top + chartRectAfter.height / 2;
+
+        const actualScaleRatio = updatedScale / currentScale;
+
+        const newAnchorX = newChartCenterX + anchorOffsetX * actualScaleRatio;
+
+        const newAnchorY = newChartCenterY + anchorOffsetY * actualScaleRatio;
+
+        container.current.scrollLeft += newAnchorX - viewportCenterX;
+
+        container.current.scrollTop += newAnchorY - viewportCenterY;
+      });
     };
 
     const zoomHandler = (e: { deltaY: number }) => {
