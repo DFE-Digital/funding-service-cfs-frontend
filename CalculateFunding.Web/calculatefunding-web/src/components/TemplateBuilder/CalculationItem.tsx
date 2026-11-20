@@ -671,7 +671,7 @@ const validateForm = () => {
           ) : (
             <div className="govuk-form-group govuk-!-margin-bottom-6">
               <span id="calc-name" className="govuk-hint">
-                {name}
+                {externalCalculationName ?? ""}
               </span>
             </div>
           )}
